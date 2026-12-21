@@ -514,8 +514,8 @@ importers:
         specifier: ^4.0.3
         version: 4.0.3
       hono:
-        specifier: ^4.13.19
-        version: 4.13.19
+        specifier: ^5.0.4
+        version: 5.0.4
       i18next:
         specifier: ^27.2.16
         version: 27.2.16(typescript@7.1.2)
@@ -661,7 +661,7 @@ importers:
     dependencies:
       '@hono/zod-openapi':
         specifier: ^1.6.5
-        version: 1.6.5(hono@4.13.19)(zod@4.6.7)
+        version: 1.6.5(hono@5.0.4)(zod@4.6.7)
       '@novu/api':
         specifier: ^3.22.0
         version: 3.22.0
@@ -678,8 +678,8 @@ importers:
         specifier: ^4.0.7
         version: 4.0.7(ws@8.23.4)
       hono:
-        specifier: ^4.13.19
-        version: 4.13.19
+        specifier: ^5.0.4
+        version: 5.0.4
       i18next:
         specifier: ^27.2.16
         version: 27.2.16(typescript@7.1.2)
@@ -7670,9 +7670,9 @@ packages:
   hey-listen@1.0.8:
     resolution: {integrity: sha512-COpmrF2NOg4TBWUJ5UVyaCU2A88wEMkUPK4hNqyCkqHbxT92BbvfjoSozkAIIm6XhicGlJHhFdullInrdhwU8Q==}
 
-  hono@4.13.19:
-    resolution: {integrity: sha512-KmXvQAXwcAHV+muzbIwoJ23niEB5nMoDVr9WcRkU8mvjUECm/1+7v4Jgp7P7a+H6MLFrh+vXrGonGrGS+RQfkA==}
-    engines: {node: '>=16.9.0'}
+  hono@5.0.4:
+    resolution: {integrity: sha512-W/f29eDpgufXaNC7fciTRv5kWzK8clsJ5a6iK2qqqFA/z+t+Px7XkzV57TTwwOPLZEi2eCzYBEePyJ/vHQQ4nQ==}
+    engines: {node: '>=22.12.0'}
 
   hosted-git-info@7.0.2:
     resolution: {integrity: sha512-puUZAUKT5m8Zzvs72XWy3HtvVbTWljRE66cP60bxJzAqf2DgICo7lYTY2IHUmLnNpjYvw5bvmoHvPc0QO2a62w==}
@@ -12262,17 +12262,17 @@ snapshots:
       react-native: 0.88.2(patch_hash=7b8208dd1323ccabd5a2c934664f26c1c9f97b85aa0774b968aaa8cb717f3d58)(@babel/core@7.29.7)(@react-native-community/cli@21.1.2(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.7))(@types/react@19.3.4)(react@19.3.1)
       react-native-webview: 14.0.1(react-native@0.88.2(patch_hash=7b8208dd1323ccabd5a2c934664f26c1c9f97b85aa0774b968aaa8cb717f3d58)(@babel/core@7.29.7)(@react-native-community/cli@21.1.2(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.7))(@types/react@19.3.4)(react@19.3.1))(react@19.3.1)
 
-  '@hono/zod-openapi@1.6.5(hono@4.13.19)(zod@4.6.7)':
+  '@hono/zod-openapi@1.6.5(hono@5.0.4)(zod@4.6.7)':
     dependencies:
       '@asteasolutions/zod-to-openapi': 9.1.0(zod@4.6.7)
-      '@hono/zod-validator': 0.9.2(hono@4.13.19)(zod@4.6.7)
-      hono: 4.13.19
+      '@hono/zod-validator': 0.9.2(hono@5.0.4)(zod@4.6.7)
+      hono: 5.0.4
       openapi3-ts: 4.6.1
       zod: 4.6.7
 
-  '@hono/zod-validator@0.9.2(hono@4.13.19)(zod@4.6.7)':
+  '@hono/zod-validator@0.9.2(hono@5.0.4)(zod@4.6.7)':
     dependencies:
-      hono: 4.13.19
+      hono: 5.0.4
       zod: 4.6.7
 
   '@hookform/resolvers@7.0.24(@standard-schema/spec@1.1.0)(ajv-formats@3.0.1(ajv@8.20.0))(ajv@8.20.0)(joi@17.13.9)(react-hook-form@7.94.0(@types/react@19.3.4)(react@19.3.1))(zod@4.6.7)':
@@ -17787,7 +17787,7 @@ snapshots:
 
   hey-listen@1.0.8: {}
 
-  hono@4.13.19: {}
+  hono@5.0.4: {}
 
   hosted-git-info@7.0.2:
     dependencies:

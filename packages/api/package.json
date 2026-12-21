@@ -31,7 +31,7 @@
     "@prostcounter/shared": "workspace:*",
     "@supabase/supabase-js": "^2.121.0",
     "@vercel/functions": "^4.0.7",
-    "hono": "^4.13.19",
+    "hono": "^5.0.4",
     "i18next": "^27.2.16",
     "next": "16.5.3",
     "pino": "^10.4.0",
