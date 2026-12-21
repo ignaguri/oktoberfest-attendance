@@ -102,6 +102,13 @@ const nextConfig: NextConfig = {
           source: "/.well-known/security.txt",
           destination: "/api/security.txt",
         },
+        {
+          // Not in afterFiles with the rest: by then Vercel has turned client
+          // navigations and prefetches of "/" into /index.rsc and /index.segments,
+          // which the /en rules cannot map, so they 404 or fall back to HTML.
+          source: "/",
+          destination: "/en",
+        },
       ],
       // Every page lives under app/[lang]/ so the root layout can put the right
       // language on <html>; nothing above a route param can read one. These map
@@ -126,13 +133,10 @@ const nextConfig: NextConfig = {
         },
         // Already-prefixed marketing URLs (/de, /de/download) are their own
         // internal form, so they are left alone and everything else gets /en.
+        // /en itself is skipped because "/" was already rewritten to it above.
         {
-          source: "/:path((?!de$|es$|de/|es/|api/|serwist/).*)",
+          source: "/:path((?!en$|de$|es$|de/|es/|api/|serwist/).*)",
           destination: "/en/:path",
-        },
-        {
-          source: "/",
-          destination: "/en",
         },
       ],
     };
