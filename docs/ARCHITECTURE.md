@@ -22,7 +22,7 @@
 | Layer               | Technology                  | Purpose                                         |
 | ------------------- | --------------------------- | ----------------------------------------------- |
 | **Frontend**        | Next.js 15.4.6 (App Router) | PWA web application                             |
-| **API**             | Hono 4.11 + OpenAPI         | Type-safe REST API                              |
+| **API**             | Hono 5 + OpenAPI            | Type-safe REST API                              |
 | **Database**        | Supabase (PostgreSQL)       | Auth, data, storage, realtime                   |
 | **State**           | TanStack Query v5           | Server state with provider-agnostic abstraction |
 | **Validation**      | Zod 4.2                     | Runtime type validation & schemas               |

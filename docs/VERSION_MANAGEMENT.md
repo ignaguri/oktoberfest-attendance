@@ -240,7 +240,7 @@ git config core.hooksPath
 chmod +x scripts/version.js
 
 # Verify Node.js version
-node --version  # Should be 18+
+node --version  # Should be 26.x
 ```
 
 #### Conventional Commit Validation Fails
