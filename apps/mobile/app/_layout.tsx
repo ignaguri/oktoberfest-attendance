@@ -21,6 +21,7 @@ import { vexo } from "vexo-analytics";
 import { UnlockToastHost } from "@/components/achievements/unlock-toast-host";
 import { ErrorBoundary } from "@/components/error-boundary";
 import { FeedbackPromptHandler } from "@/components/feedback/feedback-prompt-handler";
+import { useIsGameScreen } from "@/components/game/use-is-game-screen";
 import { NotificationAskProvider } from "@/components/notifications/NotificationAskProvider";
 import { NotificationPermissionPrompt } from "@/components/notifications/NotificationPermissionPrompt";
 import { NovuAutoSubscriber } from "@/components/notifications/NovuAutoSubscriber";
@@ -196,6 +197,7 @@ function NotificationPromptHandler() {
   const { register } = usePushRegistration();
   const [showPrompt, setShowPrompt] = useState(false);
   const canShowLaunchPopups = useCanShowLaunchPopups();
+  const isGameScreen = useIsGameScreen();
 
   useEffect(() => {
     // Show prompt if user is authenticated, hasn't seen prompt, and permission is undetermined
@@ -227,7 +229,7 @@ function NotificationPromptHandler() {
 
   return (
     <NotificationPermissionPrompt
-      isOpen={showPrompt && canShowLaunchPopups}
+      isOpen={showPrompt && canShowLaunchPopups && !isGameScreen}
       onClose={() => setShowPrompt(false)}
       onEnable={handleEnable}
       onSkip={handleSkip}
@@ -293,6 +295,7 @@ function WatchInstallPromptHandler() {
   const [hasBeenShown, setHasBeenShown] = useState<boolean | null>(null);
   const [showPrompt, setShowPrompt] = useState(false);
   const canShowLaunchPopups = useCanShowLaunchPopups();
+  const isGameScreen = useIsGameScreen();
 
   useEffect(() => {
     if (Platform.OS !== "ios") return;
@@ -330,7 +333,7 @@ function WatchInstallPromptHandler() {
 
   return (
     <WatchInstallPrompt
-      isOpen={showPrompt && canShowLaunchPopups}
+      isOpen={showPrompt && canShowLaunchPopups && !isGameScreen}
       onClose={dismiss}
       onInstall={handleInstall}
       onSkip={dismiss}
@@ -359,8 +362,9 @@ function StoreUpdatePromptHandler() {
   const { isStoreUpdateAvailable, isBelowMinimum, openStore } = useStoreUpdate();
   const [dismissed, setDismissed] = useState(false);
   const canShowLaunchPopups = useCanShowLaunchPopups();
+  const isGameScreen = useIsGameScreen();
 
-  const showPrompt = isStoreUpdateAvailable && !dismissed && canShowLaunchPopups;
+  const showPrompt = isStoreUpdateAvailable && !dismissed && canShowLaunchPopups && !isGameScreen;
 
   // A build below the supported floor cannot authenticate at all, so it gets
   // the blunter copy. Still dismissible: this warns, it does not lock the app.

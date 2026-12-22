@@ -10,12 +10,12 @@
 
 import { useTranslation } from "@prostcounter/shared/i18n";
 import { cn } from "@prostcounter/ui";
-import { useSegments } from "expo-router";
 import { AlertCircle, CheckCircle, Cloud, CloudOff, RefreshCw } from "lucide-react-native";
 import { useCallback, useState } from "react";
 import { Platform, Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { useIsGameScreen } from "@/components/game/use-is-game-screen";
 import { HStack } from "@/components/ui/hstack";
 import { MugLoader } from "@/components/ui/mug-loader";
 import { Text } from "@/components/ui/text";
@@ -37,7 +37,7 @@ export function SyncStatusBar({ onViewErrors, alwaysShow = false }: SyncStatusBa
     useOfflineSafe();
 
   const [isRetrying, setIsRetrying] = useState(false);
-  const isGameScreen = useSegments()[0] === "play";
+  const isGameScreen = useIsGameScreen();
 
   const handleRetry = useCallback(async () => {
     setIsRetrying(true);

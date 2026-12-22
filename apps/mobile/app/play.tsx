@@ -31,7 +31,7 @@ export default function PlayScreen() {
 
   return (
     <SafeAreaView className="flex-1 bg-black">
-      <StatusBar hidden />
+      {isFocused && <StatusBar hidden />}
       <View className="flex-1">
         {isFocused && (
           <WebView<object>
