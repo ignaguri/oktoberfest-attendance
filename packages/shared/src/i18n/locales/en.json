@@ -117,6 +117,7 @@
       "groups": "Groups",
       "friends": "Friends",
       "leaderboard": "Global Leaderboard",
+      "play": "Play",
       "achievements": "Achievements",
       "profile": "Profile Settings",
       "map": "Festival Map",
@@ -3843,7 +3844,8 @@
       "achievements": "Achievements",
       "settings": "Settings",
       "calendar": "Calendar",
-      "leaderboard": "Leaderboard"
+      "leaderboard": "Leaderboard",
+      "play": "Play"
     }
   },
   "landing": {
@@ -4307,5 +4309,16 @@
       "festivalEnded": "Festival has ended",
       "notLogged": "Not logged"
     }
+  },
+  "game": {
+    "title": "Beer-Garden Rush",
+    "description": "Pour, carry and serve before your guests lose patience. Your best scores count on your groups' boards.",
+    "tagline": "Pour, carry and serve",
+    "yourBest": "Your best: <score>{{score}}</score>",
+    "play": "Play",
+    "yourBests": "Your best scores",
+    "frameTitle": "Beer-Garden Rush game",
+    "close": "Close the game",
+    "saveFailed": "Couldn't save your score."
   }
 }

@@ -3,6 +3,7 @@ import {
   Calendar,
   CalendarSync,
   Download,
+  Gamepad2,
   LogOut,
   MapPin,
   Medal,
@@ -71,6 +72,13 @@ const menuItemsConfig: MenuItem[] = [
     section: "navigation",
   },
   {
+    id: "play",
+    labelKey: "common.menu.play",
+    href: "/play",
+    icon: <Gamepad2 className="h-4 w-4" />,
+    section: "navigation",
+  },
+  {
     id: "achievements",
     labelKey: "common.menu.achievements",
     href: "/achievements",
@@ -131,7 +139,7 @@ const menuSectionsConfig: MenuSection[] = [
   {
     id: "navigation",
     labelKey: "common.menu.navigation",
-    items: ["attendance", "groups", "friends", "leaderboard", "achievements"],
+    items: ["attendance", "groups", "friends", "leaderboard", "play", "achievements"],
   },
   {
     id: "settings",

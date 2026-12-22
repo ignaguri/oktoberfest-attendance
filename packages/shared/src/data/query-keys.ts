@@ -60,6 +60,12 @@ export class QueryKeys {
   static groupLeaderboard = (groupId: string, criteriaId: number, festivalId: string) =>
     ["leaderboard", "group", groupId, criteriaId, festivalId] as const;
 
+  // Game queries
+  static gameContext = () => ["game", "context"] as const;
+  static groupGameLeaderboard = (groupId: string) => ["game", "group", groupId] as const;
+  /** Prefix covering every group's game boards, for invalidation after a new best. */
+  static groupGameLeaderboardAll = () => ["game", "group"] as const;
+
   // Notification queries
   static notifications = () => ["notifications"] as const;
   static notificationPreferences = (userId: string) =>
