@@ -1,4 +1,10 @@
+import { Platform } from "react-native";
+
 export const changelog: Record<string, string[]> = {
+  "1.13.0": [
+    "Play Beer-Garden Rush, our waiter game: pour, carry and serve before your guests lose patience",
+    ...(Platform.OS === "ios" ? ["The app now fits the iPhone Duo, folded and unfolded"] : []),
+  ],
   "1.10.0": [
     "Your festival Wrapped: relive it as a story and share the cards, with a countdown on Home and past ones in your Profile",
     "Tag friends in your photos, and get notified when someone reacts to yours",
