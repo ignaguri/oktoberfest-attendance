@@ -6,7 +6,7 @@ export default function PrivacyPolicy() {
       <div className="prose prose-lg max-w-none space-y-6">
         <p className="mb-8 text-sm text-gray-600">
           <strong>Last updated:</strong>{" "}
-          {new Date("2026-09-28").toLocaleDateString("en-US", {
+          {new Date("2026-12-22").toLocaleDateString("en-US", {
             year: "numeric",
             month: "long",
             day: "numeric",
@@ -48,6 +48,7 @@ export default function PrivacyPolicy() {
             <li>Beer consumption records and attendance data</li>
             <li>Photos you choose to upload related to your festival attendance</li>
             <li>Group memberships and competition participation</li>
+            <li>Your best scores in Beer-Garden Rush, if you play it while signed in</li>
           </ul>
 
           <h3 className="mt-6 mb-3 text-xl font-medium">2.2 Information from Social Login</h3>
@@ -171,6 +172,7 @@ export default function PrivacyPolicy() {
           <ul className="ml-4 list-inside list-disc space-y-2">
             <li>Your username and statistics are visible to other users in leaderboards</li>
             <li>Photos and attendance data are visible to members of groups you join</li>
+            <li>Your best Beer-Garden Rush scores are visible to members of groups you join</li>
             <li>Achievement information may be visible to other users</li>
             <li>
               When you enable location sharing, your real-time location is visible to members of the
@@ -248,6 +250,7 @@ export default function PrivacyPolicy() {
               <li className="ml-4">- Beer consumption records and attendance data</li>
               <li className="ml-4">- Photos and tent visits</li>
               <li className="ml-4">- Group memberships and achievements</li>
+              <li className="ml-4">- Beer-Garden Rush scores</li>
               <li className="ml-4">- Profile information and account settings</li>
               <li>• You will be immediately signed out and redirected to the homepage</li>
             </ul>
