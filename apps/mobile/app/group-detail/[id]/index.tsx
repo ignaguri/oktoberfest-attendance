@@ -1,6 +1,7 @@
 import { buildGroupInviteUrl } from "@prostcounter/shared";
 import { useFestival } from "@prostcounter/shared/contexts";
 import {
+  useGroupGameLeaderboard,
   useGroupLeaderboard,
   useGroupSettings,
   useIncomingJoinRequests,
@@ -29,6 +30,7 @@ import { useCallback, useState } from "react";
 import { Linking, RefreshControl, ScrollView, Share } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 
+import { GroupGameBoard } from "@/components/game/group-game-board";
 import { QRCodeSheet } from "@/components/groups/qr-code-sheet";
 import type { SortOrder } from "@/components/shared/leaderboard";
 import { Leaderboard } from "@/components/shared/leaderboard";
@@ -106,13 +108,16 @@ export default function GroupDetailScreen() {
     isRefetching: isRefetchingLeaderboard,
   } = useGroupLeaderboard(id || "", criteriaId, currentFestival?.id || "");
 
+  const { refetch: refetchGameBoards, isRefetching: isRefetchingGameBoards } =
+    useGroupGameLeaderboard(id || "");
+
   const isCreator = user?.id === group?.createdBy;
   const { data: incomingJoinRequests } = useIncomingJoinRequests(isCreator);
   const pendingJoinRequestCount = (
     (incomingJoinRequests as GroupJoinRequest[] | null) ?? []
   ).filter((request) => request.groupId === id).length;
   const isLoading = isLoadingGroup || isLoadingLeaderboard;
-  const isRefetching = isRefetchingGroup || isRefetchingLeaderboard;
+  const isRefetching = isRefetchingGroup || isRefetchingLeaderboard || isRefetchingGameBoards;
 
   // QR Code sheet state
   const [isQRCodeOpen, setIsQRCodeOpen] = useState(false);
@@ -212,7 +217,8 @@ export default function GroupDetailScreen() {
   const onRefresh = useCallback(() => {
     refetchGroup();
     refetchLeaderboard();
-  }, [refetchGroup, refetchLeaderboard]);
+    refetchGameBoards();
+  }, [refetchGroup, refetchLeaderboard, refetchGameBoards]);
 
   // Loading state
   if (isLoading && !group) {
@@ -273,7 +279,12 @@ export default function GroupDetailScreen() {
                     </Text>
                   </HStack>
                 </VStack>
-                <Badge action="warning" variant="solid" size="md" className="max-w-full bg-primary-500">
+                <Badge
+                  action="warning"
+                  variant="solid"
+                  size="md"
+                  className="max-w-full bg-primary-500"
+                >
                   <Trophy size={12} color={IconColors.white} />
                   <BadgeText className="ml-1 shrink text-white">{criteriaLabel}</BadgeText>
                 </Badge>
@@ -363,6 +374,8 @@ export default function GroupDetailScreen() {
               sortOrder={sortOrder}
             />
           </VStack>
+
+          <GroupGameBoard groupId={group.id} />
         </VStack>
       </ScrollView>
 
