@@ -305,17 +305,17 @@ export function useLeaveGroup() {
           );
         }
       },
-      onSettled: (_data, _error, variables) => {
+      onSettled: (_data, error, variables) => {
         if (!variables) return;
         const { groupId } = variables;
-        // Always invalidate to ensure cache is in sync
-        invalidateQueries(["group", groupId]);
-        invalidateQueries(["group", groupId, "members"]);
+        // After leaving, the API answers 404 for this group, so the screens still
+        // mounted must not reload it.
+        const groupOptions = { refetch: error !== null };
+        invalidateQueries(["group", groupId], groupOptions);
         invalidateQueries(["user", "current", "groups"]);
         invalidateQueries(["user"]);
         invalidateQueries(["groups"]);
-        invalidateQueries(["leaderboard", "group", groupId]);
-        invalidateQueries(QueryKeys.groupGallery(groupId));
+        invalidateQueries(["leaderboard", "group", groupId], groupOptions);
         invalidateQueries(["activity-feed"]);
       },
     },

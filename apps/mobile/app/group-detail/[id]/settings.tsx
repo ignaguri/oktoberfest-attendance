@@ -210,7 +210,8 @@ export default function GroupSettingsScreen() {
             groupId: id!,
             userId: user?.id || "",
           });
-          router.replace("/(tabs)/groups");
+          // Not replace: that would stack a second (tabs) navigator.
+          router.dismissTo("/(tabs)/groups");
         } catch (error) {
           logger.error("Failed to leave group:", error);
           showDialog(t("common.status.error"), t("common.errors.generic"), "destructive");

@@ -90,7 +90,8 @@ export interface DataProvider {
     options?: DataMutationOptions<TData, TVariables>,
   ) => DataMutationResult<TData, TVariables>;
 
-  invalidateQueries: (queryKey?: readonly unknown[]) => void;
+  /** `refetch: false` only marks queries stale, so mounted ones do not reload. */
+  invalidateQueries: (queryKey?: readonly unknown[], options?: { refetch?: boolean }) => void;
   setQueryData: <T>(queryKey: readonly unknown[], data: T) => void;
   getQueryData: <T>(queryKey: readonly unknown[]) => T | undefined;
 }
