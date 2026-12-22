@@ -8,7 +8,6 @@ import { Stack, useLocalSearchParams } from "expo-router";
 import { Camera } from "lucide-react-native";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
-  Dimensions,
   Image,
   type LayoutChangeEvent,
   Pressable,
@@ -28,12 +27,13 @@ import { Text } from "@/components/ui/text";
 import { View } from "@/components/ui/view";
 import { VStack } from "@/components/ui/vstack";
 import { BackgroundColors, IconColors } from "@/lib/constants/colors";
+import { photoTileSize } from "@/lib/layout/content-width";
+import { useContentWidth } from "@/lib/layout/use-content-width";
 import { getAvatarUrl, getBeerPictureUrl } from "@/lib/utils";
 
-const { width: SCREEN_WIDTH } = Dimensions.get("window");
-const NUM_COLUMNS = 3;
 const IMAGE_GAP = 4;
-const IMAGE_SIZE = (SCREEN_WIDTH - 32 - IMAGE_GAP * (NUM_COLUMNS - 1)) / NUM_COLUMNS;
+// Covers `p-4` on both sides
+const GRID_PADDING = 32;
 
 interface GalleryPhoto {
   id: string;
@@ -104,6 +104,9 @@ export default function GroupGalleryScreen() {
     id: string;
     url: string;
   } | null>(null);
+
+  const contentWidth = useContentWidth();
+  const imageSize = photoTileSize({ width: contentWidth - GRID_PADDING, gap: IMAGE_GAP });
 
   const scrollViewRef = useRef<ScrollViewInstance>(null);
   const dateTargetYRef = useRef<number | null>(null);
@@ -286,8 +289,8 @@ export default function GroupGalleryScreen() {
                           })}
                           accessibilityHint={t("groups.gallery.accessibility.tapToView")}
                           style={{
-                            width: IMAGE_SIZE,
-                            height: IMAGE_SIZE,
+                            width: imageSize,
+                            height: imageSize,
                             borderRadius: 8,
                             overflow: "hidden",
                             backgroundColor: BackgroundColors[100],

@@ -75,7 +75,7 @@ export default function ForgotPasswordScreen() {
   return (
     <SafeAreaView className="flex-1 bg-background-0">
       <KeyboardAvoidingView
-        className="flex-1"
+        className="w-full max-w-content flex-1 self-center"
         behavior={Platform.OS === "ios" ? "padding" : "height"}
       >
         <ScrollView

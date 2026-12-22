@@ -7,7 +7,7 @@ import { nativeTabBarHeight, tabScreenBottomPadding } from "./tab-bar-layout";
 export function useTabScreenBottomPadding({ hasCrowdFab }: { hasCrowdFab: boolean }): number {
   const insets = useSafeAreaInsets();
   return tabScreenBottomPadding({
-    tabBarHeight: nativeTabBarHeight(Platform.OS),
+    tabBarHeight: nativeTabBarHeight(Platform.OS, insets.right),
     insetBottom: insets.bottom,
     hasCrowdFab,
   });

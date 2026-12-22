@@ -6,7 +6,7 @@
  */
 
 import { useEffect, useMemo } from "react";
-import { Animated, Dimensions, StyleSheet } from "react-native";
+import { Animated, StyleSheet, useWindowDimensions } from "react-native";
 import Svg, { Defs, Mask, Rect } from "react-native-svg";
 
 import { Colors } from "@/lib/constants/colors";
@@ -16,8 +16,6 @@ import {
   TUTORIAL_SIZING,
   TUTORIAL_TIMING,
 } from "@/lib/tutorial";
-
-const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get("window");
 
 // Create AnimatedSvg outside component to avoid recreation on each render
 const AnimatedSvg = Animated.createAnimatedComponent(Svg);
@@ -30,6 +28,7 @@ interface TutorialSpotlightProps {
 }
 
 export function TutorialSpotlight({ targetMeasurement, visible }: TutorialSpotlightProps) {
+  const { width: windowWidth, height: windowHeight } = useWindowDimensions();
   const opacityAnim = useMemo(() => new Animated.Value(0), []);
 
   useEffect(() => {
@@ -46,16 +45,16 @@ export function TutorialSpotlight({ targetMeasurement, visible }: TutorialSpotli
   if (!targetMeasurement) {
     return (
       <AnimatedSvg
-        width={SCREEN_WIDTH}
-        height={SCREEN_HEIGHT}
+        width={windowWidth}
+        height={windowHeight}
         style={[StyleSheet.absoluteFill, { opacity: opacityAnim }]}
         pointerEvents="none"
       >
         <Rect
           x={0}
           y={0}
-          width={SCREEN_WIDTH}
-          height={SCREEN_HEIGHT}
+          width={windowWidth}
+          height={windowHeight}
           fill={`rgba(0, 0, 0, ${TUTORIAL_OPACITY.OVERLAY_OPACITY})`}
         />
       </AnimatedSvg>
@@ -74,8 +73,8 @@ export function TutorialSpotlight({ targetMeasurement, visible }: TutorialSpotli
 
   return (
     <AnimatedSvg
-      width={SCREEN_WIDTH}
-      height={SCREEN_HEIGHT}
+      width={windowWidth}
+      height={windowHeight}
       style={[StyleSheet.absoluteFill, { opacity: opacityAnim }]}
       pointerEvents="none"
     >
@@ -83,7 +82,7 @@ export function TutorialSpotlight({ targetMeasurement, visible }: TutorialSpotli
         {/* Mask: white = visible, black = transparent */}
         <Mask id="spotlight-mask">
           {/* Full white background (everything visible/dimmed) */}
-          <Rect x={0} y={0} width={SCREEN_WIDTH} height={SCREEN_HEIGHT} fill="white" />
+          <Rect x={0} y={0} width={windowWidth} height={windowHeight} fill="white" />
           {/* Black rounded rect to create transparent cutout */}
           <Rect
             x={spotlightX}
@@ -101,8 +100,8 @@ export function TutorialSpotlight({ targetMeasurement, visible }: TutorialSpotli
       <Rect
         x={0}
         y={0}
-        width={SCREEN_WIDTH}
-        height={SCREEN_HEIGHT}
+        width={windowWidth}
+        height={windowHeight}
         fill={`rgba(0, 0, 0, ${TUTORIAL_OPACITY.OVERLAY_OPACITY})`}
         mask="url(#spotlight-mask)"
       />

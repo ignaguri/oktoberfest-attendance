@@ -10,6 +10,7 @@
 import { useTranslation } from "@prostcounter/shared/i18n";
 import { Redirect, Stack } from "expo-router";
 
+import { screenContentLayout } from "@/components/navigation/screen-content";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { useAdaptedProfile } from "@/lib/database/adapted-hooks";
 import { useOfflineReady } from "@/lib/database/offline-provider";
@@ -40,7 +41,7 @@ export default function AdminLayout() {
   }
 
   return (
-    <Stack screenOptions={defaultScreenOptions}>
+    <Stack screenOptions={defaultScreenOptions} screenLayout={screenContentLayout}>
       <Stack.Screen
         name="index"
         options={{

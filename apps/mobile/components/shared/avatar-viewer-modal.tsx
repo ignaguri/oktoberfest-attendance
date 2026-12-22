@@ -58,7 +58,7 @@ export function AvatarViewerModal({ visible, imageUrl, name, onClose }: AvatarVi
           accessibilityLabel={t("profile.avatar.fullSizeClose")}
           accessibilityHint={t("profile.avatar.fullSizeCloseHint")}
           className="absolute right-4 rounded-full bg-black/50 p-2"
-          style={{ top: Math.max(insets.top, 12) }}
+          style={{ top: Math.max(insets.top, 12), marginRight: insets.right }}
         >
           <X size={24} color={Colors.white} />
         </Pressable>

@@ -3,6 +3,8 @@ import { Stack } from "expo-router";
 
 import { defaultScreenOptions } from "@/lib/navigation/header-config";
 
+import { screenContentLayout } from "./screen-content";
+
 interface TabStackLayoutProps {
   titleKey: string;
   headerShown?: boolean;
@@ -22,6 +24,7 @@ export function TabStackLayout({ titleKey, headerShown = true }: TabStackLayoutP
         headerShown,
         headerLeft: () => null, // No back button on tab roots
       }}
+      screenLayout={screenContentLayout}
     >
       <Stack.Screen name="index" options={{ title: t(titleKey) }} />
     </Stack>

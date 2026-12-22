@@ -15,13 +15,13 @@ import { Send, Trash2, X } from "lucide-react-native";
 import React, { useCallback, useMemo, useState } from "react";
 import {
   ActivityIndicator,
-  Dimensions,
   FlatList,
   Image,
   KeyboardAvoidingView,
   Modal,
   Platform,
   Pressable,
+  useWindowDimensions,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -35,9 +35,12 @@ import { View } from "@/components/ui/view";
 import { VStack } from "@/components/ui/vstack";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { Colors, IconColors } from "@/lib/constants/colors";
+import { useSafeWidth } from "@/lib/layout/use-content-width";
 import { getAvatarUrl } from "@/lib/utils";
 
-const { width: SCREEN_WIDTH } = Dimensions.get("window");
+const PHOTO_ASPECT_RATIO = 0.75;
+// Leaves room for reactions and comments when the window is wider than tall
+const MAX_PHOTO_HEIGHT_RATIO = 0.5;
 
 interface PhotoDetailModalProps {
   visible: boolean;
@@ -58,6 +61,8 @@ export function PhotoDetailModal({
   const { t } = useTranslation();
   const { user } = useAuth();
   const insets = useSafeAreaInsets();
+  const { height: windowHeight } = useWindowDimensions();
+  const safeWidth = useSafeWidth();
   const router = useRouter();
   const [imageLoading, setImageLoading] = useState(true);
   const [commentText, setCommentText] = useState("");
@@ -203,7 +208,10 @@ export function PhotoDetailModal({
         behavior={Platform.OS === "ios" ? "padding" : "height"}
         className="flex-1"
       >
-        <View className="flex-1 bg-white">
+        <View
+          className="flex-1 bg-white"
+          style={{ paddingLeft: insets.left, paddingRight: insets.right }}
+        >
           {/* Header with close button */}
           <View
             className="flex-row items-center justify-between border-b border-outline-200 px-4 pb-2"
@@ -233,8 +241,11 @@ export function PhotoDetailModal({
             <Image
               source={{ uri: photoUrl }}
               style={{
-                width: SCREEN_WIDTH,
-                height: SCREEN_WIDTH * 0.75,
+                width: "100%",
+                height: Math.min(
+                  safeWidth * PHOTO_ASPECT_RATIO,
+                  windowHeight * MAX_PHOTO_HEIGHT_RATIO,
+                ),
               }}
               resizeMode="contain"
               onLoadStart={() => setImageLoading(true)}

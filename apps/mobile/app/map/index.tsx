@@ -217,7 +217,7 @@ export default function MapScreen() {
         }}
       />
       <ScrollView
-        className="flex-1 bg-white"
+        className="flex-1 bg-background-50"
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{
           paddingBottom: insets.bottom + 16,
