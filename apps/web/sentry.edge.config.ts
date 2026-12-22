@@ -6,9 +6,10 @@
 import * as Sentry from "@sentry/nextjs";
 
 import { APP_VERSION } from "./lib/version";
-import { sentryDataCollection, sentryEnvironment } from "./lib/sentry-options";
+import { isSentryEnabled, sentryDataCollection, sentryEnvironment } from "./lib/sentry-options";
 
 Sentry.init({
+  enabled: isSentryEnabled,
   dsn: "https://976065906ffaab22c65cb37405653cea@o4507997605527552.ingest.de.sentry.io/4507997611098192",
 
   // Define how likely traces are sampled. Adjust this value in production, or use tracesSampler for greater control.

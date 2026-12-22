@@ -1,7 +1,7 @@
-import { QueryClient } from "@tanstack/react-query";
-import { describe, expect, it } from "vitest";
+import { QueryClient, QueryObserver } from "@tanstack/react-query";
+import { describe, expect, it, vi } from "vitest";
 
-import { mapQueryOptions } from "../react-query-provider";
+import { mapQueryOptions, toInvalidateFilters } from "../react-query-provider";
 
 /**
  * Regression test for the retry-clobber bug (PROST-COUNTER-86 follow-up).
@@ -75,5 +75,26 @@ describe("mapQueryOptions", () => {
 
     expect(staleTime({ state: { data: "fresh" } })).toBe(1000);
     expect(staleTime({ state: { data: "locked" } })).toBe(0);
+  });
+});
+
+describe("toInvalidateFilters", () => {
+  it.each([
+    { title: "reloads a mounted query by default", options: undefined, fetches: 2 },
+    { title: "does not reload it with refetch: false", options: { refetch: false }, fetches: 1 },
+  ])("$title", async ({ options, fetches }) => {
+    const queryClient = new QueryClient();
+    const queryFn = vi.fn(async () => "group");
+    const observer = new QueryObserver(queryClient, {
+      queryKey: ["group", "g1", "members"],
+      queryFn,
+    });
+    const unsubscribe = observer.subscribe(() => {});
+    await vi.waitFor(() => expect(observer.getCurrentResult().data).toBe("group"));
+
+    await queryClient.invalidateQueries(toInvalidateFilters(["group", "g1"], options));
+
+    expect(queryFn).toHaveBeenCalledTimes(fetches);
+    unsubscribe();
   });
 });

@@ -190,7 +190,12 @@ describe("shouldOpenPendingContextualAsk", () => {
 describe("isPushServiceUnavailableError", () => {
   it("matches an Android device that cannot register with FCM", () => {
     expect(
-      isPushServiceUnavailableError(new Error("Fetching the token failed: FCM Registration failed!")),
+      isPushServiceUnavailableError(
+        new Error("Fetching the token failed: FCM Registration failed!"),
+      ),
+    ).toBe(true);
+    expect(
+      isPushServiceUnavailableError(new Error("java.io.IOException: TOO_MANY_REGISTRATIONS")),
     ).toBe(true);
   });
 

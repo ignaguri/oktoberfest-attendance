@@ -6,6 +6,7 @@ import * as Sentry from "@sentry/nextjs";
 
 import { APP_VERSION } from "./lib/version";
 import {
+  isSentryEnabled,
   sentryDataCollection,
   sentryEnvironment,
   shouldReportHonoError,
@@ -13,6 +14,7 @@ import {
 import { INVALID_CREDENTIALS_MESSAGE } from "./utils/sentry";
 
 Sentry.init({
+  enabled: isSentryEnabled,
   dsn: "https://976065906ffaab22c65cb37405653cea@o4507997605527552.ingest.de.sentry.io/4507997611098192",
 
   // A failed sign-in throws out of the login server action so the form can show

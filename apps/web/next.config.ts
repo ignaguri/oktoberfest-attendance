@@ -1,4 +1,5 @@
 import { withSentryConfig } from "@sentry/nextjs/config";
+import { execFileSync } from "child_process";
 import { config } from "dotenv";
 import { existsSync, readFileSync } from "fs";
 import { join } from "path";
@@ -20,10 +21,18 @@ const nextConfig: NextConfig = {
     APP_VERSION: packageJson.version,
   },
   reactStrictMode: true,
+  compiler: {
+    // After the compile, because the worker precaches .next/static. Inside
+    // `next build`, because Vercel copies public/ before the build ends.
+    runAfterProductionCompile: async ({ projectDir }) => {
+      execFileSync(process.execPath, ["scripts/build-sw.mjs"], {
+        cwd: projectDir,
+        stdio: "inherit",
+      });
+    },
+  },
   // Transpile shared packages for proper bundling
   transpilePackages: ["@prostcounter/ui"],
-  // Exclude test-only packages from server bundles to prevent ESM/CommonJS issues
-  serverExternalPackages: ["esbuild-wasm", "esbuild", "@esbuild/darwin-arm64"],
   // The share-card renderer reads these with fs at request time, so the API
   // function has to carry them (packages/api/src/share-cards/assets.ts).
   outputFileTracingIncludes: {
@@ -34,10 +43,6 @@ const nextConfig: NextConfig = {
   },
   // Turbopack configuration
   turbopack: {
-    resolveAlias: {
-      // Prevent Turbopack from trying to bundle esbuild binaries
-      esbuild: "esbuild-wasm",
-    },
     resolveExtensions: [".js", ".jsx", ".ts", ".tsx", ".json", ".mjs", ".cjs"],
   },
   // The internal `[lang]` shapes are not public URLs, but they do resolve, so
@@ -70,6 +75,11 @@ const nextConfig: NextConfig = {
               "script-src 'self' 'unsafe-eval' 'unsafe-inline' https://vercel.live https://va.vercel-scripts.com https://www.gstatic.com https://fcm.googleapis.com https://www.googleapis.com https://www.googletagmanager.com https://hcaptcha.com https://*.hcaptcha.com",
           },
         ],
+      },
+      {
+        // The worker lives in /serwist/ but controls the whole site.
+        source: "/serwist/sw.js",
+        headers: [{ key: "Service-Worker-Allowed", value: "/" }],
       },
       {
         source: "/.well-known/:path*",
@@ -135,7 +145,7 @@ const nextConfig: NextConfig = {
         // internal form, so they are left alone and everything else gets /en.
         // /en itself is skipped because "/" was already rewritten to it above.
         {
-          source: "/:path((?!en$|de$|es$|de/|es/|api/|serwist/).*)",
+          source: "/:path((?!en$|de$|es$|de/|es/|api/).*)",
           destination: "/en/:path",
         },
       ],
@@ -221,5 +231,4 @@ const sentryConfig = {
 };
 
 // Export the config with Sentry wrapper
-// Serwist is now handled via @serwist/turbopack route handler (app/serwist/[path]/route.ts)
 export default withSentryConfig(nextConfig, sentryConfig);

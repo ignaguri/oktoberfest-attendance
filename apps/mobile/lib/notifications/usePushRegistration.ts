@@ -36,8 +36,8 @@ export function usePushRegistration() {
 
       try {
         const token = await registerForPushNotifications();
+        // registerForPushNotifications already logged the reason.
         if (!token) {
-          logger.error("[Push] No token returned from registerForPushNotifications");
           if (!isSilent) {
             Alert.alert(t("common.status.error"), t("profile.notifications.noToken"));
           }

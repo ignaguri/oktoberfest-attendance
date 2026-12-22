@@ -9,6 +9,7 @@ import {
   useQuery as useReactQuery,
   useMutation as useReactMutation,
   useQueryClient,
+  type InvalidateQueryFilters,
   type UseQueryOptions,
   type UseMutationOptions,
 } from "@tanstack/react-query";
@@ -124,6 +125,35 @@ export function useMutation<TData, TVariables, TContext = unknown>(
   };
 }
 
+/** Exported for testing only, like `mapQueryOptions`. */
+export function toInvalidateFilters(
+  queryKey?: readonly unknown[],
+  options?: { refetch?: boolean },
+): InvalidateQueryFilters {
+  const refetchType = options?.refetch === false ? "none" : "active";
+  if (!queryKey) {
+    return { refetchType };
+  }
+
+  return {
+    refetchType,
+    // Use predicate to match queries that start with the given key prefix
+    predicate: (query) => {
+      const actualKey = query.queryKey;
+      if (!Array.isArray(actualKey) || actualKey.length < queryKey.length) {
+        return false;
+      }
+      // Check if the query key starts with the provided prefix
+      for (let i = 0; i < queryKey.length; i++) {
+        if (actualKey[i] !== queryKey[i]) {
+          return false;
+        }
+      }
+      return true;
+    },
+  };
+}
+
 /**
  * Hook to access React Query client functions through abstraction
  */
@@ -133,27 +163,8 @@ export function useDataProvider(): DataProvider {
   return {
     useQuery,
     useMutation,
-    invalidateQueries: (queryKey?: readonly unknown[]) => {
-      if (queryKey) {
-        // Use predicate to match queries that start with the given key prefix
-        queryClient.invalidateQueries({
-          predicate: (query) => {
-            const actualKey = query.queryKey;
-            if (!Array.isArray(actualKey) || actualKey.length < queryKey.length) {
-              return false;
-            }
-            // Check if the query key starts with the provided prefix
-            for (let i = 0; i < queryKey.length; i++) {
-              if (actualKey[i] !== queryKey[i]) {
-                return false;
-              }
-            }
-            return true;
-          },
-        });
-      } else {
-        queryClient.invalidateQueries();
-      }
+    invalidateQueries: (queryKey, options) => {
+      queryClient.invalidateQueries(toInvalidateFilters(queryKey, options));
     },
     setQueryData: <T>(queryKey: readonly unknown[], data: T) => {
       queryClient.setQueryData(queryKey, data);
@@ -171,8 +182,8 @@ export function useInvalidateQueries() {
   const { invalidateQueries } = useDataProvider();
 
   return useCallback(
-    (queryKey?: readonly unknown[]) => {
-      invalidateQueries(queryKey);
+    (queryKey?: readonly unknown[], options?: { refetch?: boolean }) => {
+      invalidateQueries(queryKey, options);
     },
     [invalidateQueries],
   );
