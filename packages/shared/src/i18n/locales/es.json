@@ -4377,6 +4377,7 @@
     "yourBest": "Tu mejor puntaje: <score>{{score}}</score>",
     "play": "Jugar",
     "yourBests": "Tus mejores puntajes",
+    "boardEmpty": "Todavía no jugó nadie.",
     "frameTitle": "El juego Beer-Garden Rush",
     "close": "Cerrar el juego",
     "saveFailed": "No pudimos guardar tu puntaje."

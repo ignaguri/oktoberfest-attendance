@@ -7,6 +7,7 @@ import { useParams } from "next/navigation";
 import { Link } from "next-view-transitions";
 import { toast } from "sonner";
 
+import { GroupGameBoard } from "@/components/Game/GroupGameBoard";
 import { Leaderboard } from "@/components/Leaderboard";
 import LoadingSpinner from "@/components/LoadingSpinner";
 import QRButton from "@/components/QR/QRButton";
@@ -200,6 +201,8 @@ export default function GroupPage() {
             />
           </div>
         </div>
+
+        <GroupGameBoard groupId={groupId} />
       </div>
     </div>
   );

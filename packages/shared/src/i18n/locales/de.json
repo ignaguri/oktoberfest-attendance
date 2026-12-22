@@ -4554,6 +4554,7 @@
     "yourBest": "Dein Bestwert: <score>{{score}}</score>",
     "play": "Spielen",
     "yourBests": "Deine Bestwerte",
+    "boardEmpty": "Hier hat noch niemand gespielt.",
     "frameTitle": "Das Spiel Beer-Garden Rush",
     "close": "Spiel schließen",
     "saveFailed": "Dein Ergebnis konnte nicht gespeichert werden."

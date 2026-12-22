@@ -388,6 +388,7 @@ export function useRemoveMember() {
         invalidateQueries(QueryKeys.group(groupId));
         // Invalidate group leaderboards only (more specific than all leaderboards)
         invalidateQueries(["leaderboard", "group", groupId]);
+        invalidateQueries(QueryKeys.groupGameLeaderboard(groupId));
       },
     },
   );

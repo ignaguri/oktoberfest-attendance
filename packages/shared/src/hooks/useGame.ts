@@ -49,6 +49,10 @@ export function useGroupGameLeaderboard(groupId: string) {
         await apiClient.groups.gameLeaderboard(groupId);
       return response.boards;
     },
-    { enabled: !!groupId },
+    {
+      enabled: !!groupId,
+      staleTime: 30 * 1000, // 30 seconds, like the group's drinks leaderboard
+      refetchOnWindowFocus: true,
+    },
   );
 }

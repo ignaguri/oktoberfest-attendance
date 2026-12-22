@@ -4317,6 +4317,7 @@
     "yourBest": "Your best: <score>{{score}}</score>",
     "play": "Play",
     "yourBests": "Your best scores",
+    "boardEmpty": "Nobody has played this one yet.",
     "frameTitle": "Beer-Garden Rush game",
     "close": "Close the game",
     "saveFailed": "Couldn't save your score."
