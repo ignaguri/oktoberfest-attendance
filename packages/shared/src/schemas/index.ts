@@ -7,6 +7,7 @@ export * from "./attendance.schema";
 export * from "./live-activity.schema";
 export * from "./festival.schema";
 export * from "./tent.schema";
+export * from "./game.schema";
 export * from "./group.schema";
 export * from "./group-invitation.schema";
 export * from "./leaderboard.schema";

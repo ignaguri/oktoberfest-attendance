@@ -998,6 +998,46 @@ export type Database = {
           },
         ]
       }
+      game_scores: {
+        Row: {
+          achieved_at: string
+          board: string
+          garden: string
+          points: number
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          achieved_at?: string
+          board: string
+          garden: string
+          points: number
+          user_id: string
+        }
+        Update: {
+          achieved_at?: string
+          board?: string
+          garden?: string
+          points?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "game_scores_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "leaderboard"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "game_scores_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       group_invitations: {
         Row: {
           created_at: string
@@ -3305,6 +3345,10 @@ export type Database = {
       set_photo_tags: {
         Args: { p_photo_id: string; p_user_ids: string[] }
         Returns: string[]
+      }
+      submit_game_score: {
+        Args: { p_board: string; p_garden: string; p_points: number }
+        Returns: undefined
       }
       tier_to_rarity: {
         Args: { p_tier: number }

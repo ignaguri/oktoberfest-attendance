@@ -56,6 +56,7 @@ import type {
   FriendActionResponse,
   FriendRequestCountResponse,
   FriendshipStatusCheck,
+  GameContextResponse,
   GetAchievementLeaderboardResponse,
   GetAchievementsWithProgressResponse,
   GetCalendarEventsResponse,
@@ -75,6 +76,7 @@ import type {
   GetWrappedResponse,
   Group,
   GroupActionResponse,
+  GroupGameLeaderboardResponse,
   GroupMessageType,
   GroupWithMembers,
   Highlights,
@@ -112,6 +114,8 @@ import type {
   SubmitCrowdReportResponse,
   SubmitFeedbackBody,
   SubmitFeedbackResponse,
+  SubmitGameScoreInput,
+  SubmitGameScoreResponse,
   TutorialStatus,
   UpdateAdminAttendanceInput,
   UpdateAdminConsumptionInput,
@@ -589,6 +593,33 @@ export function createTypedApiClient(config: ApiClientConfig) {
     },
 
     /**
+     * Beer-Garden Rush API
+     */
+    game: {
+      async context(): Promise<GameContextResponse> {
+        const headers = await getAuthHeaders();
+        const response = await fetchWithLogging("GET", `${baseUrl}/v1/game/context`, { headers });
+        if (!response.ok) {
+          await extractApiError(response, "Failed to fetch game context");
+        }
+        return parseJsonResponse<GameContextResponse>(response);
+      },
+
+      async submitScore(data: SubmitGameScoreInput): Promise<SubmitGameScoreResponse> {
+        const headers = await getAuthHeaders();
+        const response = await fetchWithLogging("POST", `${baseUrl}/v1/game/scores`, {
+          method: "POST",
+          headers,
+          body: JSON.stringify(data),
+        });
+        if (!response.ok) {
+          await extractApiError(response, "Failed to submit game score");
+        }
+        return parseJsonResponse<SubmitGameScoreResponse>(response);
+      },
+    },
+
+    /**
      * Groups API
      */
     groups: {
@@ -854,6 +885,19 @@ export function createTypedApiClient(config: ApiClientConfig) {
           await extractApiError(response, "Failed to fetch group leaderboard");
         }
         return parseJsonResponse<LeaderboardResponse>(response);
+      },
+
+      async gameLeaderboard(groupId: string): Promise<GroupGameLeaderboardResponse> {
+        const headers = await getAuthHeaders();
+        const response = await fetchWithLogging(
+          "GET",
+          `${baseUrl}/v1/groups/${groupId}/game-leaderboard`,
+          { headers },
+        );
+        if (!response.ok) {
+          await extractApiError(response, "Failed to fetch group game leaderboard");
+        }
+        return parseJsonResponse<GroupGameLeaderboardResponse>(response);
       },
 
       async update(
