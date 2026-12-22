@@ -10,6 +10,7 @@
 
 import { useTranslation } from "@prostcounter/shared/i18n";
 import { cn } from "@prostcounter/ui";
+import { useSegments } from "expo-router";
 import { AlertCircle, CheckCircle, Cloud, CloudOff, RefreshCw } from "lucide-react-native";
 import { useCallback, useState } from "react";
 import { Platform, Pressable, View } from "react-native";
@@ -36,6 +37,7 @@ export function SyncStatusBar({ onViewErrors, alwaysShow = false }: SyncStatusBa
     useOfflineSafe();
 
   const [isRetrying, setIsRetrying] = useState(false);
+  const isGameScreen = useSegments()[0] === "play";
 
   const handleRetry = useCallback(async () => {
     setIsRetrying(true);
@@ -46,8 +48,8 @@ export function SyncStatusBar({ onViewErrors, alwaysShow = false }: SyncStatusBa
     }
   }, [sync]);
 
-  // Don't render if offline provider not available
-  if (!isReady && !alwaysShow) {
+  // Don't render over the game, or if offline provider not available
+  if (isGameScreen || (!isReady && !alwaysShow)) {
     return null;
   }
 

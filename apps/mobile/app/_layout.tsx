@@ -525,6 +525,17 @@ export default function RootLayout() {
                                               }}
                                             />
                                             <Stack.Screen
+                                              name="play"
+                                              options={{
+                                                headerShown: false,
+                                                // Not a modal: toasts would show behind it
+                                                presentation: "card",
+                                                animation: "fade",
+                                                // A swipe from the edge must not end a run (iOS)
+                                                gestureEnabled: false,
+                                              }}
+                                            />
+                                            <Stack.Screen
                                               name="join-group/[token]"
                                               options={{
                                                 headerShown: false,

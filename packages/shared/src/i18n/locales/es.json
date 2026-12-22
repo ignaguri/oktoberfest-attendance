@@ -4378,6 +4378,8 @@
     "play": "Jugar",
     "yourBests": "Tus mejores puntajes",
     "boardEmpty": "Todavía no jugó nadie.",
+    "playHint": "Abre el juego a pantalla completa",
+    "loadFailed": "No pudimos cargar el juego. Revisá tu conexión.",
     "frameTitle": "El juego Beer-Garden Rush",
     "close": "Cerrar el juego",
     "saveFailed": "No pudimos guardar tu puntaje."

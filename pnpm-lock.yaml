@@ -269,6 +269,9 @@ importers:
       expo-router:
         specifier: ~58.1.1
         version: 58.1.1(a193cd3cf9c84b8dc273719bcdf4cc9d)
+      expo-screen-orientation:
+        specifier: ~58.0.4
+        version: 58.0.4(expo@58.1.4)(react-native@0.88.2(patch_hash=7b8208dd1323ccabd5a2c934664f26c1c9f97b85aa0774b968aaa8cb717f3d58)(@babel/core@7.29.7)(@react-native-community/cli@21.1.2(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.7))(@types/react@19.3.4)(react@19.3.1))
       expo-secure-store:
         specifier: ~58.0.4
         version: 58.0.4(expo@58.1.4)
@@ -7412,6 +7415,12 @@ packages:
         optional: true
       react-server-dom-webpack:
         optional: true
+
+  expo-screen-orientation@58.0.4:
+    resolution: {integrity: sha512-PN3nGluAC6vBY7Zs9jA9guZrKth7ynVHZjZNJZhrJrV7X+6rlvpr7LzktTNJveb2HZJUU94FySkKGrWePkkE2A==}
+    peerDependencies:
+      expo: '*'
+      react-native: '*'
 
   expo-secure-store@58.0.4:
     resolution: {integrity: sha512-NOsccElIP6A/uVli0qLKgM4LJfvJgrz7fFgV72F1dAPgKnYDpiG5ppNK88k1MZxwb1DCDSKYKA+qMI4kxPPzMg==}
@@ -17504,6 +17513,11 @@ snapshots:
     transitivePeerDependencies:
       - '@types/react'
       - '@types/react-dom'
+
+  expo-screen-orientation@58.0.4(expo@58.1.4)(react-native@0.88.2(patch_hash=7b8208dd1323ccabd5a2c934664f26c1c9f97b85aa0774b968aaa8cb717f3d58)(@babel/core@7.29.7)(@react-native-community/cli@21.1.2(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.7))(@types/react@19.3.4)(react@19.3.1)):
+    dependencies:
+      expo: 58.1.4(9c259ac94f3bc4e36210c7b8f7839a08)
+      react-native: 0.88.2(patch_hash=7b8208dd1323ccabd5a2c934664f26c1c9f97b85aa0774b968aaa8cb717f3d58)(@babel/core@7.29.7)(@react-native-community/cli@21.1.2(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.7))(@types/react@19.3.4)(react@19.3.1)
 
   expo-secure-store@58.0.4(expo@58.1.4):
     dependencies:

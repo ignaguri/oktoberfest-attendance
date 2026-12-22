@@ -2,6 +2,7 @@ import { formatDateForDatabase } from "@prostcounter/shared";
 import { useFestival } from "@prostcounter/shared/contexts";
 import { useUnifiedFeed } from "@prostcounter/shared/hooks";
 import { useTranslation } from "@prostcounter/shared/i18n";
+import { getFestivalStatus } from "@prostcounter/shared/utils";
 import { useQueryClient } from "@tanstack/react-query";
 import { isAfter, parseISO, startOfDay } from "date-fns";
 import { useFocusEffect, useRouter } from "expo-router";
@@ -20,6 +21,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 import { CrowdReportPrompt, CrowdStatusSummary } from "@/components/crowd";
 import { FriendRequestsBanner } from "@/components/friends/friend-requests-banner";
+import { GameHomeCard } from "@/components/game/game-home-card";
 import { PersonalProgressCard } from "@/components/home/personal-progress-card";
 import { LocationSharingToggle, TentProximityBanner } from "@/components/location";
 import { FestivalAlertCard } from "@/components/notifications/festival-alert-card";
@@ -280,6 +282,8 @@ export default function HomeScreen() {
 
           {/* Personal progress: expanded for solo users, one line for social ones */}
           <PersonalProgressCard />
+
+          {currentFestival && getFestivalStatus(currentFestival) !== "active" && <GameHomeCard />}
 
           {/* Pending friend requests, answerable without leaving Home */}
           <FriendRequestsBanner />

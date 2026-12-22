@@ -4318,6 +4318,8 @@
     "play": "Play",
     "yourBests": "Your best scores",
     "boardEmpty": "Nobody has played this one yet.",
+    "playHint": "Opens the game full screen",
+    "loadFailed": "Couldn't load the game. Check your connection.",
     "frameTitle": "Beer-Garden Rush game",
     "close": "Close the game",
     "saveFailed": "Couldn't save your score."

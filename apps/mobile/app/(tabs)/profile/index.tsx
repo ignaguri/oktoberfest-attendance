@@ -19,6 +19,7 @@ import { ImageSourcePicker } from "@/components/image-source-picker";
 import { AboutSection } from "@/components/profile/about-section";
 import { AdminSection } from "@/components/profile/admin-section";
 import { DangerZone } from "@/components/profile/danger-zone";
+import { GameSection } from "@/components/profile/game-section";
 import { ProfileHeader } from "@/components/profile/profile-header";
 import { SettingsSection } from "@/components/profile/settings-section";
 import { WrappedArchiveSection } from "@/components/profile/wrapped-archive-section";
@@ -248,6 +249,8 @@ export default function ProfileScreen() {
 
         {/* Wrapped archive */}
         <WrappedArchiveSection />
+
+        <GameSection />
 
         {/* Settings Section */}
         <SettingsSection

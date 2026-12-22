@@ -4555,6 +4555,8 @@
     "play": "Spielen",
     "yourBests": "Deine Bestwerte",
     "boardEmpty": "Hier hat noch niemand gespielt.",
+    "playHint": "Öffnet das Spiel im Vollbild",
+    "loadFailed": "Das Spiel konnte nicht geladen werden. Prüfe deine Verbindung.",
     "frameTitle": "Das Spiel Beer-Garden Rush",
     "close": "Spiel schließen",
     "saveFailed": "Dein Ergebnis konnte nicht gespeichert werden."

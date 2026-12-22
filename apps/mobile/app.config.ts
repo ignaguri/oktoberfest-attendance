@@ -10,7 +10,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   // Opaque full-bleed square: iOS applies its own mask. logo.png is the rounded in-app variant.
   icon: "./assets/images/icon.png",
   userInterfaceStyle: "automatic",
-  runtimeVersion: "1.12.0-b",
+  runtimeVersion: "1.12.0-c",
   updates: {
     url: "https://u.expo.dev/fca65703-ce2a-48b3-aec4-11a90fbb8996",
   },
