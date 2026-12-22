@@ -7,7 +7,7 @@
 
 import { useTrack } from "@prostcounter/shared/analytics/react";
 import { useCallback, useEffect, useState } from "react";
-import { Modal, useWindowDimensions } from "react-native";
+import { type LayoutChangeEvent, Modal, View } from "react-native";
 
 import { Box } from "@/components/ui/box";
 import { logger } from "@/lib/logger";
@@ -28,7 +28,6 @@ export function TutorialOverlay() {
     skipTutorial,
   } = useTutorial();
   const track = useTrack();
-  const { width: windowWidth, height: windowHeight } = useWindowDimensions();
 
   // Keyed on the step id, not the step object, so a re-render never re-fires it
   const currentStepId = currentStep?.id;
@@ -41,6 +40,13 @@ export function TutorialOverlay() {
 
   const [targetMeasurement, setTargetMeasurement] = useState<TargetMeasurement | null>(null);
   const [isReady, setIsReady] = useState(false);
+  const [appSize, setAppSize] = useState({ width: 0, height: 0 });
+
+  // Window dimensions and the safe area frame can change before the target has moved
+  const handleAppLayout = useCallback((event: LayoutChangeEvent) => {
+    const { width, height } = event.nativeEvent.layout;
+    setAppSize({ width, height });
+  }, []);
 
   // Measure the target when the step changes, and again when a fold or resize moves it
   useEffect(() => {
@@ -92,7 +98,7 @@ export function TutorialOverlay() {
       setTargetMeasurement(null);
       setIsReady(false);
     };
-  }, [isActive, currentStep, getTargetMeasurement, windowWidth, windowHeight]);
+  }, [isActive, currentStep, getTargetMeasurement, appSize.width, appSize.height]);
 
   const handleNext = useCallback(() => {
     if (currentStep && currentStepIndex === totalSteps - 1) {
@@ -123,32 +129,35 @@ export function TutorialOverlay() {
   const isLastStep = currentStepIndex === totalSteps - 1;
 
   return (
-    <Modal
-      visible={isActive}
-      transparent
-      animationType="fade"
-      statusBarTranslucent
-      onRequestClose={handleSkip}
-    >
-      <Box className="flex-1" pointerEvents="box-none">
-        {/* Dark overlay with spotlight cutout */}
-        <TutorialSpotlight targetMeasurement={targetMeasurement} visible={isReady} />
+    <>
+      <View className="absolute inset-0" pointerEvents="none" onLayout={handleAppLayout} />
+      <Modal
+        visible={isActive}
+        transparent
+        animationType="fade"
+        statusBarTranslucent
+        onRequestClose={handleSkip}
+      >
+        <Box className="flex-1" pointerEvents="box-none">
+          {/* Dark overlay with spotlight cutout */}
+          <TutorialSpotlight targetMeasurement={targetMeasurement} visible={isReady} />
 
-        {/* Tooltip with step info */}
-        <TutorialTooltip
-          step={currentStep}
-          currentIndex={currentStepIndex}
-          totalSteps={totalSteps}
-          targetMeasurement={targetMeasurement}
-          onNext={handleNext}
-          onPrevious={handlePrevious}
-          onSkip={handleSkip}
-          isFirstStep={isFirstStep}
-          isLastStep={isLastStep}
-          visible={isReady}
-        />
-      </Box>
-    </Modal>
+          {/* Tooltip with step info */}
+          <TutorialTooltip
+            step={currentStep}
+            currentIndex={currentStepIndex}
+            totalSteps={totalSteps}
+            targetMeasurement={targetMeasurement}
+            onNext={handleNext}
+            onPrevious={handlePrevious}
+            onSkip={handleSkip}
+            isFirstStep={isFirstStep}
+            isLastStep={isLastStep}
+            visible={isReady}
+          />
+        </Box>
+      </Modal>
+    </>
   );
 }
 
