@@ -1,5 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ApiError } from "@prostcounter/api-client";
+import { QueryKeys, useInvalidateQueries } from "@prostcounter/shared/data";
 import {
   useDeleteProfile,
   useResetTutorial,
@@ -53,6 +54,8 @@ export default function ProfileScreen() {
     disableBiometrics,
   } = useBiometrics();
 
+  const invalidateQueries = useInvalidateQueries();
+
   // Dialog state (using reusable hook)
   const { dialog, showDialog, closeDialog } = useAlertDialog();
 
@@ -98,7 +101,8 @@ export default function ProfileScreen() {
   // Memoized handlers
   const onRefresh = useCallback(() => {
     syncAndRefresh();
-  }, [syncAndRefresh]);
+    invalidateQueries(QueryKeys.gameContext());
+  }, [syncAndRefresh, invalidateQueries]);
 
   const onSave = useCallback(
     async (data: UpdateProfileInput) => {

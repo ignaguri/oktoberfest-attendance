@@ -2,16 +2,20 @@ import { useTranslation } from "@prostcounter/shared/i18n";
 import { useRouter } from "expo-router";
 import { ChevronRight, Gamepad2 } from "lucide-react-native";
 
+import { GameBestsRow } from "@/components/game/game-bests-row";
+import { useMyGameBests } from "@/components/game/use-my-game-bests";
 import { Card } from "@/components/ui/card";
 import { Pressable } from "@/components/ui/pressable";
 import { Text } from "@/components/ui/text";
 import { View } from "@/components/ui/view";
 import { IconColors } from "@/lib/constants/colors";
 
-/** The way into the game during a festival, when Home doesn't show it. */
+/** The player's bests, and the way into the game during a festival, when Home doesn't show it. */
 export function GameSection() {
   const { t } = useTranslation();
   const router = useRouter();
+  const bests = useMyGameBests();
+  const hasPlayed = bests !== null && Object.keys(bests).length > 0;
 
   return (
     <Card size="md" variant="elevated">
@@ -28,6 +32,11 @@ export function GameSection() {
         </View>
         <ChevronRight size={20} color={IconColors.muted} />
       </Pressable>
+      {hasPlayed && (
+        <View className="mt-4">
+          <GameBestsRow bests={bests} />
+        </View>
+      )}
     </Card>
   );
 }
