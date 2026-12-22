@@ -1,13 +1,14 @@
 import { useTranslation } from "@prostcounter/shared/i18n";
 import { Stack } from "expo-router";
 
+import { screenContentLayout } from "@/components/navigation/screen-content";
 import { defaultScreenOptions } from "@/lib/navigation/header-config";
 
 export default function GroupsLayout() {
   const { t } = useTranslation();
 
   return (
-    <Stack screenOptions={defaultScreenOptions}>
+    <Stack screenOptions={defaultScreenOptions} screenLayout={screenContentLayout}>
       <Stack.Screen
         name="[id]/index"
         options={{

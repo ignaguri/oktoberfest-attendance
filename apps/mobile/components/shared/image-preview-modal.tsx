@@ -1,11 +1,11 @@
 import { X } from "lucide-react-native";
 import { useCallback, useState } from "react";
-import { Dimensions, Image, Modal, Pressable, View } from "react-native";
+import { Image, Modal, Pressable, useWindowDimensions, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { MugLoader } from "@/components/ui/mug-loader";
 import { IconColors } from "@/lib/constants/colors";
-
-const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get("window");
+import { useSafeWidth } from "@/lib/layout/use-content-width";
 
 interface ImagePreviewModalProps {
   imageUri: string | null;
@@ -24,6 +24,9 @@ interface ImagePreviewModalProps {
  */
 export function ImagePreviewModal({ imageUri, onClose }: ImagePreviewModalProps) {
   const [isLoading, setIsLoading] = useState(true);
+  const { height: windowHeight } = useWindowDimensions();
+  const safeWidth = useSafeWidth();
+  const insets = useSafeAreaInsets();
 
   const handleLoadStart = useCallback(() => {
     setIsLoading(true);
@@ -41,7 +44,7 @@ export function ImagePreviewModal({ imageUri, onClose }: ImagePreviewModalProps)
           onPress={onClose}
           style={{
             position: "absolute",
-            right: 16,
+            right: insets.right + 16,
             top: 48,
             zIndex: 10,
             borderRadius: 20,
@@ -59,6 +62,8 @@ export function ImagePreviewModal({ imageUri, onClose }: ImagePreviewModalProps)
             flex: 1,
             alignItems: "center",
             justifyContent: "center",
+            paddingLeft: insets.left,
+            paddingRight: insets.right,
           }}
         >
           {/* Loading Indicator */}
@@ -73,8 +78,8 @@ export function ImagePreviewModal({ imageUri, onClose }: ImagePreviewModalProps)
             <Image
               source={{ uri: imageUri }}
               style={{
-                width: SCREEN_WIDTH,
-                height: SCREEN_HEIGHT * 0.8,
+                width: safeWidth,
+                height: windowHeight * 0.8,
               }}
               resizeMode="contain"
               alt="Full screen preview"

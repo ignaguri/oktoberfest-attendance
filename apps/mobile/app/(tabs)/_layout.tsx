@@ -118,12 +118,16 @@ function FabGroup({ isFestivalActive }: { isFestivalActive: boolean }) {
   const { openSheet, showCrowdFab, onCrowdFabPress } = useQuickAttendance();
 
   const bottomOffset = fabBottomOffset({
-    tabBarHeight: nativeTabBarHeight(Platform.OS),
+    tabBarHeight: nativeTabBarHeight(Platform.OS, insets.right),
     insetBottom: insets.bottom,
   });
 
   return (
-    <VStack space="sm" className="absolute right-4 items-end" style={{ bottom: bottomOffset }}>
+    <VStack
+      space="sm"
+      className="absolute right-4 items-end"
+      style={{ bottom: bottomOffset, marginRight: insets.right }}
+    >
       {showCrowdFab && onCrowdFabPress && <CrowdReportFab onPress={onCrowdFabPress} />}
       <QuickAttendanceFab
         onPress={() => openSheet()}

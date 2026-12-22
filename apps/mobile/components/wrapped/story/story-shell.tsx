@@ -112,7 +112,12 @@ export function StoryShell({ data, slides, share, onClose }: StoryShellProps) {
 
       <View
         className="flex-1 px-6"
-        style={{ paddingTop: insets.top + 64, paddingBottom: insets.bottom + 24 }}
+        style={{
+          paddingTop: insets.top + 64,
+          paddingBottom: insets.bottom + 24,
+          marginLeft: insets.left,
+          marginRight: insets.right,
+        }}
         pointerEvents={isLast ? "box-none" : "none"}
       >
         {/* One accessible summary per slide; the Prost slide stays open so its buttons remain reachable. */}
@@ -135,7 +140,7 @@ export function StoryShell({ data, slides, share, onClose }: StoryShellProps) {
 
       <View
         className="absolute left-4 right-4 flex-row gap-1"
-        style={{ top: insets.top + 12 }}
+        style={{ top: insets.top + 12, marginLeft: insets.left, marginRight: insets.right }}
         pointerEvents="none"
         accessible
         accessibilityRole="progressbar"
@@ -152,7 +157,7 @@ export function StoryShell({ data, slides, share, onClose }: StoryShellProps) {
       <Pressable
         onPress={onClose}
         className="absolute right-3 rounded-full p-2"
-        style={{ top: insets.top + 22 }}
+        style={{ top: insets.top + 22, marginRight: insets.right }}
         accessibilityRole="button"
         accessibilityLabel={t("wrapped.close")}
         accessibilityHint={t("wrapped.story.a11y.closeHint")}

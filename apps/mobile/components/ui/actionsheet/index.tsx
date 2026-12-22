@@ -21,6 +21,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { CappedText as Text, MAX_FONT_SIZE_MULTIPLIER } from "@/components/ui/capped-text";
 import { useKeyboardHeight } from "@/hooks/useKeyboardHeight";
+import { useContentColumnStyle } from "@/lib/layout/use-content-width";
 
 const ItemWrapper = React.forwardRef<React.ComponentRef<typeof Pressable>, PressableProps>(
   function ItemWrapper({ ...props }, ref) {
@@ -295,8 +296,9 @@ const Actionsheet = React.forwardRef<React.ComponentRef<typeof UIActionsheet>, I
 const ActionsheetContent = React.forwardRef<
   React.ComponentRef<typeof UIActionsheet.Content>,
   IActionsheetContentProps
->(function ActionsheetContent({ className, children, ...props }, ref) {
+>(function ActionsheetContent({ className, children, style, ...props }, ref) {
   const insets = useSafeAreaInsets();
+  const columnStyle = useContentColumnStyle();
 
   return (
     <UIActionsheet.Content
@@ -305,6 +307,7 @@ const ActionsheetContent = React.forwardRef<
       })}
       ref={ref}
       {...props}
+      style={[columnStyle, style]}
     >
       {children}
       {/* Android draws edge-to-edge, so without the inset the nav bar covers the sheet's buttons.

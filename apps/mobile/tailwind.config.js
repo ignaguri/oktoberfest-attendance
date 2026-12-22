@@ -16,6 +16,8 @@ module.exports = {
   presets: [require("nativewind/preset")],
   theme: {
     extend: {
+      // Same value as MAX_CONTENT_WIDTH in lib/layout/content-width.ts
+      maxWidth: { content: "640px" },
       colors: {
         // Brand (amber/yellow theme - matches web)
         // Using hex colors for reliable NativeWind parsing

@@ -4,8 +4,8 @@ import type { NotificationPushType } from "@prostcounter/shared/constants";
 import { useTranslation } from "@prostcounter/shared/i18n";
 import { Stack } from "expo-router";
 import { useCallback } from "react";
-import { View } from "react-native";
 
+import { ScreenContent } from "@/components/navigation/screen-content";
 import { NotificationInbox } from "@/components/notifications/NotificationInbox";
 import { defaultScreenOptions } from "@/lib/navigation/header-config";
 import { navigateToNotificationRoute } from "@/lib/notifications/handlers";
@@ -28,7 +28,7 @@ export default function NotificationsScreen() {
   );
 
   return (
-    <View className="flex-1 bg-background-50">
+    <ScreenContent>
       <Stack.Screen
         options={{
           ...defaultScreenOptions,
@@ -37,6 +37,6 @@ export default function NotificationsScreen() {
         }}
       />
       <NotificationInbox onNotificationPress={handleNotificationPress} />
-    </View>
+    </ScreenContent>
   );
 }

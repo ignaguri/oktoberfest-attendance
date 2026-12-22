@@ -3,7 +3,9 @@ import { useTranslation } from "@prostcounter/shared/i18n";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { CheckCircle, Users, XCircle } from "lucide-react-native";
 import { useEffect, useState } from "react";
+import { SafeAreaProvider } from "react-native-safe-area-context";
 
+import { ScreenContent } from "@/components/navigation/screen-content";
 import { useNotificationAsk } from "@/components/notifications/NotificationAskProvider";
 import { Button, ButtonText } from "@/components/ui/button";
 import { Heading } from "@/components/ui/heading";
@@ -25,7 +27,7 @@ interface JoinResult {
  * Deep link handler for joining groups via invite token
  * URL format: prostcounter://join-group/TOKEN
  */
-export default function JoinGroupByTokenScreen() {
+function JoinGroupContent() {
   const { t } = useTranslation();
   const router = useRouter();
   const { token } = useLocalSearchParams<{ token: string }>();
@@ -247,5 +249,16 @@ export default function JoinGroupByTokenScreen() {
         </VStack>
       </VStack>
     </View>
+  );
+}
+
+export default function JoinGroupByTokenScreen() {
+  return (
+    // The root provider stops updating behind a full-screen modal, so folding would leave stale insets
+    <SafeAreaProvider>
+      <ScreenContent>
+        <JoinGroupContent />
+      </ScreenContent>
+    </SafeAreaProvider>
   );
 }

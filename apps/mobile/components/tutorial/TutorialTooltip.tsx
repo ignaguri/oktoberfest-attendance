@@ -8,7 +8,8 @@
 import { useTranslation } from "@prostcounter/shared/i18n";
 import { cn } from "@prostcounter/ui";
 import { useEffect, useMemo } from "react";
-import { Animated, Dimensions } from "react-native";
+import { Animated, useWindowDimensions } from "react-native";
+import { type EdgeInsets, useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Box } from "@/components/ui/box";
 import { Button, ButtonText } from "@/components/ui/button";
@@ -25,8 +26,6 @@ import {
   TUTORIAL_Z_INDEX,
   type TutorialStep,
 } from "@/lib/tutorial";
-
-const { height: SCREEN_HEIGHT } = Dimensions.get("window");
 
 interface TutorialTooltipProps {
   /** Current tutorial step */
@@ -64,6 +63,8 @@ export function TutorialTooltip({
   visible,
 }: TutorialTooltipProps) {
   const { t } = useTranslation();
+  const { height: windowHeight } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
   const opacityAnim = useMemo(() => new Animated.Value(0), []);
   const scaleAnim = useMemo(() => new Animated.Value(0.9), []);
 
@@ -95,7 +96,12 @@ export function TutorialTooltip({
   const description = t(`${step.translationKey}.description`);
 
   // Calculate tooltip position
-  const tooltipStyle = calculateTooltipPosition(step.tooltipPosition, targetMeasurement);
+  const tooltipStyle = calculateTooltipPosition(
+    step.tooltipPosition,
+    targetMeasurement,
+    windowHeight,
+    insets,
+  );
 
   return (
     <Animated.View
@@ -112,7 +118,11 @@ export function TutorialTooltip({
       ]}
       pointerEvents="box-none"
     >
-      <Card size="lg" variant="elevated" className="bg-white shadow-lg">
+      <Card
+        size="lg"
+        variant="elevated"
+        className="w-full max-w-content self-center bg-white shadow-lg"
+      >
         <VStack space="md" className="p-4">
           {/* Title */}
           <Heading size="md" className="text-typography-900">
@@ -199,17 +209,20 @@ export function TutorialTooltip({
 function calculateTooltipPosition(
   position: TooltipPosition,
   targetMeasurement: TargetMeasurement | null,
+  windowHeight: number,
+  insets: EdgeInsets,
 ): { top?: number; bottom?: number; left: number; right: number } {
-  const margin = TUTORIAL_SIZING.TOOLTIP_SCREEN_MARGIN;
+  const left = insets.left + TUTORIAL_SIZING.TOOLTIP_SCREEN_MARGIN;
+  const right = insets.right + TUTORIAL_SIZING.TOOLTIP_SCREEN_MARGIN;
   const gap = TUTORIAL_SIZING.TOOLTIP_SPOTLIGHT_GAP;
   const padding = TUTORIAL_SIZING.SPOTLIGHT_PADDING;
 
   // Centered position (for welcome/complete steps)
   if (position === "center" || !targetMeasurement) {
     return {
-      top: SCREEN_HEIGHT * 0.35,
-      left: margin,
-      right: margin,
+      top: windowHeight * 0.35,
+      left,
+      right,
     };
   }
 
@@ -220,27 +233,27 @@ function calculateTooltipPosition(
     // Position below the target
     return {
       top: targetBottom + gap,
-      left: margin,
-      right: margin,
+      left,
+      right,
     };
   }
 
   if (position === "top") {
     // Position above the target
     // We use bottom positioning to place it above
-    const bottomOffset = SCREEN_HEIGHT - targetTop + gap;
+    const bottomOffset = windowHeight - targetTop + gap;
     return {
       bottom: bottomOffset,
-      left: margin,
-      right: margin,
+      left,
+      right,
     };
   }
 
   // Default to center
   return {
-    top: SCREEN_HEIGHT * 0.35,
-    left: margin,
-    right: margin,
+    top: windowHeight * 0.35,
+    left,
+    right,
   };
 }
 

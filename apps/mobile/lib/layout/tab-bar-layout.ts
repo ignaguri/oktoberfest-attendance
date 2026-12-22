@@ -5,9 +5,15 @@
  * more button) underneath it.
  */
 
-/** Height of the native tab bar: `Platform.OS === "android" ? 100 : 50`. */
-export function nativeTabBarHeight(platformOs: string): number {
-  return platformOs === "android" ? 100 : 50;
+/**
+ * Height the native tab bar takes at the bottom. iOS moves it to the side on
+ * the iPhone Duo, where it is part of the right inset instead.
+ */
+export function nativeTabBarHeight(platformOs: string, insetRight: number): number {
+  if (platformOs === "android") {
+    return 100;
+  }
+  return insetRight > 0 ? 0 : 50;
 }
 
 interface BottomLayout {

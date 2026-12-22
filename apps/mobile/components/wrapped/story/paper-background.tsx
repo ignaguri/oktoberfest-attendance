@@ -1,12 +1,21 @@
 import { WRAPPED_STORY_THEME } from "@prostcounter/shared/wrapped";
-import { View } from "react-native";
+import { useState } from "react";
+import { type LayoutChangeEvent, View } from "react-native";
 import Svg, { Defs, Path, Pattern, Rect } from "react-native-svg";
 
 /** Cream paper with the faint blue-white rhombus pattern. */
 export function PaperBackground() {
+  // With percentages the pattern keeps covering only the first size it was drawn at,
+  // which is wrong in a modal on the iPhone Duo and after folding it
+  const [size, setSize] = useState({ width: 0, height: 0 });
+  const onLayout = (event: LayoutChangeEvent) => {
+    const { width, height } = event.nativeEvent.layout;
+    setSize({ width, height });
+  };
+
   return (
-    <View className="absolute inset-0 bg-wrapped-paper" pointerEvents="none">
-      <Svg width="100%" height="100%">
+    <View className="absolute inset-0 bg-wrapped-paper" pointerEvents="none" onLayout={onLayout}>
+      <Svg width={size.width} height={size.height}>
         <Defs>
           <Pattern id="wrapped-rhombus" width={28} height={28} patternUnits="userSpaceOnUse">
             <Path
@@ -16,7 +25,7 @@ export function PaperBackground() {
             />
           </Pattern>
         </Defs>
-        <Rect x={0} y={0} width="100%" height="100%" fill="url(#wrapped-rhombus)" />
+        <Rect x={0} y={0} width={size.width} height={size.height} fill="url(#wrapped-rhombus)" />
       </Svg>
     </View>
   );

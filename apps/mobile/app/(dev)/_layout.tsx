@@ -7,6 +7,7 @@
 
 import { Stack } from "expo-router";
 
+import { screenContentLayout } from "@/components/navigation/screen-content";
 import { defaultScreenOptions } from "@/lib/navigation/header-config";
 
 export default function DevLayout() {
@@ -21,6 +22,7 @@ export default function DevLayout() {
         ...defaultScreenOptions,
         headerShown: true,
       }}
+      screenLayout={screenContentLayout}
     >
       <Stack.Screen
         name="database-debug"

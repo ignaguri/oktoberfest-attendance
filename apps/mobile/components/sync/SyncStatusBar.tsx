@@ -140,14 +140,14 @@ export function SyncStatusBar({ onViewErrors, alwaysShow = false }: SyncStatusBa
   // except the pill; otherwise the whole overlay is inert, so the pill doesn't
   // swallow taps meant for the screen underneath it.
   const bottomOffset = fabBottomOffset({
-    tabBarHeight: nativeTabBarHeight(Platform.OS),
+    tabBarHeight: nativeTabBarHeight(Platform.OS, insets.right),
     insetBottom: insets.bottom,
   });
 
   return (
     <View
       pointerEvents={isInteractive ? "box-none" : "none"}
-      style={{ bottom: bottomOffset }}
+      style={{ bottom: bottomOffset, paddingRight: insets.right }}
       className="absolute left-0 right-0 z-50 items-center"
     >
       {isInteractive ? (
