@@ -300,7 +300,6 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
         const token = await getExpoPushToken();
 
         if (!token) {
-          logger.error("Failed to get Expo push token");
           return null;
         }
 
