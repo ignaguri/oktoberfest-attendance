@@ -28,7 +28,7 @@ export function TutorialOverlay() {
     skipTutorial,
   } = useTutorial();
   const track = useTrack();
-  const { width: windowWidth } = useWindowDimensions();
+  const { width: windowWidth, height: windowHeight } = useWindowDimensions();
 
   // Keyed on the step id, not the step object, so a re-render never re-fires it
   const currentStepId = currentStep?.id;
@@ -42,7 +42,7 @@ export function TutorialOverlay() {
   const [targetMeasurement, setTargetMeasurement] = useState<TargetMeasurement | null>(null);
   const [isReady, setIsReady] = useState(false);
 
-  // Measure the target when the step changes, and again when a fold moves it
+  // Measure the target when the step changes, and again when a fold or resize moves it
   useEffect(() => {
     // Skip measurement when tutorial is inactive (component won't render anyway)
     if (!isActive || !currentStep) {
@@ -92,7 +92,7 @@ export function TutorialOverlay() {
       setTargetMeasurement(null);
       setIsReady(false);
     };
-  }, [isActive, currentStep, getTargetMeasurement, windowWidth]);
+  }, [isActive, currentStep, getTargetMeasurement, windowWidth, windowHeight]);
 
   const handleNext = useCallback(() => {
     if (currentStep && currentStepIndex === totalSteps - 1) {

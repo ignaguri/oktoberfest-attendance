@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { MugLoader } from "@/components/ui/mug-loader";
 import { IconColors } from "@/lib/constants/colors";
+import { useSafeWidth } from "@/lib/layout/use-content-width";
 
 interface ImagePreviewModalProps {
   imageUri: string | null;
@@ -23,7 +24,8 @@ interface ImagePreviewModalProps {
  */
 export function ImagePreviewModal({ imageUri, onClose }: ImagePreviewModalProps) {
   const [isLoading, setIsLoading] = useState(true);
-  const { width: windowWidth, height: windowHeight } = useWindowDimensions();
+  const { height: windowHeight } = useWindowDimensions();
+  const safeWidth = useSafeWidth();
   const insets = useSafeAreaInsets();
 
   const handleLoadStart = useCallback(() => {
@@ -60,6 +62,8 @@ export function ImagePreviewModal({ imageUri, onClose }: ImagePreviewModalProps)
             flex: 1,
             alignItems: "center",
             justifyContent: "center",
+            paddingLeft: insets.left,
+            paddingRight: insets.right,
           }}
         >
           {/* Loading Indicator */}
@@ -74,7 +78,7 @@ export function ImagePreviewModal({ imageUri, onClose }: ImagePreviewModalProps)
             <Image
               source={{ uri: imageUri }}
               style={{
-                width: windowWidth,
+                width: safeWidth,
                 height: windowHeight * 0.8,
               }}
               resizeMode="contain"
