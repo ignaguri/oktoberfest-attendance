@@ -108,7 +108,8 @@ export default function GroupDetailScreen() {
     isRefetching: isRefetchingLeaderboard,
   } = useGroupLeaderboard(id || "", criteriaId, currentFestival?.id || "");
 
-  const { refetch: refetchGameBoards } = useGroupGameLeaderboard(id || "");
+  const { refetch: refetchGameBoards, isRefetching: isRefetchingGameBoards } =
+    useGroupGameLeaderboard(id || "");
 
   const isCreator = user?.id === group?.createdBy;
   const { data: incomingJoinRequests } = useIncomingJoinRequests(isCreator);
@@ -116,7 +117,7 @@ export default function GroupDetailScreen() {
     (incomingJoinRequests as GroupJoinRequest[] | null) ?? []
   ).filter((request) => request.groupId === id).length;
   const isLoading = isLoadingGroup || isLoadingLeaderboard;
-  const isRefetching = isRefetchingGroup || isRefetchingLeaderboard;
+  const isRefetching = isRefetchingGroup || isRefetchingLeaderboard || isRefetchingGameBoards;
 
   // QR Code sheet state
   const [isQRCodeOpen, setIsQRCodeOpen] = useState(false);

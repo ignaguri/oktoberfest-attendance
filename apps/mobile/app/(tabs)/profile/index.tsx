@@ -1,8 +1,8 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ApiError } from "@prostcounter/api-client";
-import { QueryKeys, useInvalidateQueries } from "@prostcounter/shared/data";
 import {
   useDeleteProfile,
+  useGameContext,
   useResetTutorial,
   useUpdateProfile,
 } from "@prostcounter/shared/hooks";
@@ -54,7 +54,9 @@ export default function ProfileScreen() {
     disableBiometrics,
   } = useBiometrics();
 
-  const invalidateQueries = useInvalidateQueries();
+  const { refetch: refetchGameBests, isRefetching: isRefetchingGameBests } = useGameContext();
+  // The bests also refetch after a game, which must not show the spinner
+  const [hasPulledToRefresh, setHasPulledToRefresh] = useState(false);
 
   // Dialog state (using reusable hook)
   const { dialog, showDialog, closeDialog } = useAlertDialog();
@@ -101,8 +103,11 @@ export default function ProfileScreen() {
   // Memoized handlers
   const onRefresh = useCallback(() => {
     syncAndRefresh();
-    invalidateQueries(QueryKeys.gameContext());
-  }, [syncAndRefresh, invalidateQueries]);
+    setHasPulledToRefresh(true);
+    refetchGameBests().finally(() => setHasPulledToRefresh(false));
+  }, [syncAndRefresh, refetchGameBests]);
+
+  const isRefreshing = isSyncing || (hasPulledToRefresh && (isRefetchingGameBests ?? false));
 
   const onSave = useCallback(
     async (data: UpdateProfileInput) => {
@@ -233,7 +238,7 @@ export default function ProfileScreen() {
   return (
     <ScrollView
       className="flex-1 bg-background-50"
-      refreshControl={<RefreshControl refreshing={isSyncing} onRefresh={onRefresh} />}
+      refreshControl={<RefreshControl refreshing={isRefreshing} onRefresh={onRefresh} />}
     >
       <VStack space="lg" className="p-4 pb-20">
         {/* Profile Header */}
