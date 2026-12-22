@@ -91,33 +91,28 @@ export class SupabaseCalendarRepository {
       });
 
     // Create attendance/beer summary events
-    (attendances ?? [])
-      .filter(
-        (a): a is { id: string; date: string; beer_count: number | null } =>
-          a.id !== null && a.date !== null,
-      )
-      .forEach((a) => {
-        const beerCount = Number(a.beer_count) || 0;
-        const hasTentVisits = (tentVisits ?? []).some(
-          (tv) => tv.visit_date && visitFallsOnDay(tv.visit_date, a.date, timezone),
-        );
+    (attendances ?? []).forEach((a) => {
+      const beerCount = Number(a.beer_count) || 0;
+      const hasTentVisits = (tentVisits ?? []).some(
+        (tv) => tv.visit_date && visitFallsOnDay(tv.visit_date, a.date, timezone),
+      );
 
-        if (hasTentVisits && beerCount > 0) {
-          events.push({
-            id: `beer-summary-${a.id}`,
-            title: `${beerCount} Maß`,
-            from: a.date,
-            type: "beer_summary" as CalendarEventType,
-          });
-        } else if (!hasTentVisits) {
-          events.push({
-            id: a.id,
-            title: `${beerCount} Maß`,
-            from: a.date,
-            type: "attendance" as CalendarEventType,
-          });
-        }
-      });
+      if (hasTentVisits && beerCount > 0) {
+        events.push({
+          id: `beer-summary-${a.id}`,
+          title: `${beerCount} Maß`,
+          from: a.date,
+          type: "beer_summary" as CalendarEventType,
+        });
+      } else if (!hasTentVisits) {
+        events.push({
+          id: a.id,
+          title: `${beerCount} Maß`,
+          from: a.date,
+          type: "attendance" as CalendarEventType,
+        });
+      }
+    });
 
     // Create reservation events
     (reservations ?? [])
@@ -244,43 +239,32 @@ export class SupabaseCalendarRepository {
       });
 
     // Create attendance/beer summary events
-    (attendances ?? [])
-      .filter(
-        (
-          a,
-        ): a is {
-          id: string;
-          date: string;
-          beer_count: number | null;
-          user_id: string | null;
-        } => a.id !== null && a.date !== null,
-      )
-      .forEach((a) => {
-        const beerCount = Number(a.beer_count) || 0;
-        const memberName = idToName.get(a.user_id ?? "") ?? "Member";
-        const hasTentVisits = (tentVisits ?? []).some(
-          (tv) =>
-            tv.visit_date &&
-            tv.user_id === a.user_id &&
-            visitFallsOnDay(tv.visit_date, a.date, timezone),
-        );
+    (attendances ?? []).forEach((a) => {
+      const beerCount = Number(a.beer_count) || 0;
+      const memberName = idToName.get(a.user_id ?? "") ?? "Member";
+      const hasTentVisits = (tentVisits ?? []).some(
+        (tv) =>
+          tv.visit_date &&
+          tv.user_id === a.user_id &&
+          visitFallsOnDay(tv.visit_date, a.date, timezone),
+      );
 
-        if (hasTentVisits && beerCount > 0) {
-          events.push({
-            id: `beer-summary-${a.id}`,
-            title: `${memberName}: ${beerCount} Maß`,
-            from: a.date,
-            type: "beer_summary" as CalendarEventType,
-          });
-        } else if (!hasTentVisits) {
-          events.push({
-            id: a.id,
-            title: `${memberName}: ${beerCount} Maß`,
-            from: a.date,
-            type: "attendance" as CalendarEventType,
-          });
-        }
-      });
+      if (hasTentVisits && beerCount > 0) {
+        events.push({
+          id: `beer-summary-${a.id}`,
+          title: `${memberName}: ${beerCount} Maß`,
+          from: a.date,
+          type: "beer_summary" as CalendarEventType,
+        });
+      } else if (!hasTentVisits) {
+        events.push({
+          id: a.id,
+          title: `${memberName}: ${beerCount} Maß`,
+          from: a.date,
+          type: "attendance" as CalendarEventType,
+        });
+      }
+    });
 
     // Create reservation events
     (reservations ?? [])

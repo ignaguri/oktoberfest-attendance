@@ -2474,16 +2474,16 @@ export type Database = {
       }
       attendance_with_totals: {
         Row: {
-          avg_price_cents: number | null
-          beer_count: number | null
+          avg_price_cents: number
+          beer_count: number
           created_at: string | null
           date: string
-          drink_count: number | null
+          drink_count: number
           festival_id: string
           id: string
-          total_base_cents: number | null
-          total_spent_cents: number | null
-          total_tip_cents: number | null
+          total_base_cents: number
+          total_spent_cents: number
+          total_tip_cents: number
           updated_at: string | null
           user_id: string | null
         }
@@ -2501,12 +2501,12 @@ export type Database = {
       leaderboard: {
         Row: {
           avatar_url: string | null
-          avg_beers: number | null
-          days_attended: number | null
+          avg_beers: number
+          days_attended: number
           full_name: string | null
           group_id: string
           group_name: string
-          total_beers: number | null
+          total_beers: number
           user_id: string
           username: string | null
         }
@@ -2519,7 +2519,7 @@ export type Database = {
           crowd_level: Database["public"]["Enums"]["crowd_level"] | null
           festival_id: string
           last_reported_at: string | null
-          report_count: number | null
+          report_count: number
           tent_id: string
           tent_name: string
         }
@@ -2545,13 +2545,13 @@ export type Database = {
         Row: {
           avg_spent_per_day_cents: number | null
           avg_tip_per_drink_cents: number | null
-          days_attended: number | null
+          days_attended: number
           festival_id: string
-          total_base_cents: number | null
-          total_beers: number | null
-          total_drinks: number | null
-          total_spent_cents: number | null
-          total_tips_cents: number | null
+          total_base_cents: number
+          total_beers: number
+          total_drinks: number
+          total_spent_cents: number
+          total_tips_cents: number
           user_id: string | null
         }
         ComputedFields: never
@@ -2568,12 +2568,12 @@ export type Database = {
       user_festival_stats: {
         Row: {
           avg_beers: number | null
-          days_attended: number | null
+          days_attended: number
           festival_id: string
-          total_base_cents: number | null
-          total_beers: number | null
-          total_spent_cents: number | null
-          total_tips_cents: number | null
+          total_base_cents: number
+          total_beers: number
+          total_spent_cents: number
+          total_tips_cents: number
           user_id: string | null
         }
         ComputedFields: never
