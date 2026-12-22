@@ -23,7 +23,6 @@ import {
   FlatList,
   Modal,
   Pressable,
-  useWindowDimensions,
   View,
   type ListViewToken,
 } from "react-native";
@@ -36,6 +35,7 @@ import { Text } from "@/components/ui/text";
 import { VStack } from "@/components/ui/vstack";
 import type { ShareCardState } from "@/hooks/useShareCards";
 import { useIsOnline } from "@/lib/database/offline-provider";
+import { useSafeWidth } from "@/lib/layout/use-content-width";
 import { logger } from "@/lib/logger";
 
 import { PaperBackground } from "../story/paper-background";
@@ -72,10 +72,10 @@ export function ShareCarousel({
   const { dialog, showDialog, closeDialog } = useAlertDialog();
   const [index, setIndex] = useState(0);
   // The card fills whatever height the header, dots and buttons leave over
-  const { width: screenWidth } = useWindowDimensions();
+  const pageWidth = useSafeWidth();
   const [pageHeight, setPageHeight] = useState(0);
   const cardWidth = Math.min(
-    screenWidth - PAGE_GUTTER * 2,
+    pageWidth - PAGE_GUTTER * 2,
     ((pageHeight - PAGE_GUTTER) * 9) / 16,
   );
   // Shown on the button itself: a toast or dialog in the root overlay would sit behind this Modal
@@ -201,13 +201,24 @@ export function ShareCarousel({
   }, [liveLink, revokeLink, showDialog, t]);
 
   return (
-    <Modal visible={visible} animationType="slide" onRequestClose={handleClose}>
+    <Modal
+      visible={visible}
+      animationType="slide"
+      // Keeps the screen behind attached, so the insets follow a fold
+      presentationStyle="overFullScreen"
+      onRequestClose={handleClose}
+    >
       <View className="flex-1 bg-wrapped-paper">
         <PaperBackground />
         {/* SafeAreaView reads zero insets inside a sliding Modal, so pad by hand */}
         <View
           className="flex-1"
-          style={{ paddingTop: insets.top, paddingBottom: insets.bottom }}
+          style={{
+            paddingTop: insets.top,
+            paddingBottom: insets.bottom,
+            paddingLeft: insets.left,
+            paddingRight: insets.right,
+          }}
         >
           <HStack className="items-center justify-between px-6 pt-2">
             <Text className="font-wrapped text-2xl font-extrabold text-wrapped-ink">
@@ -228,7 +239,15 @@ export function ShareCarousel({
             onLayout={(event) => setPageHeight(event.nativeEvent.layout.height)}
           >
             <FlatList
+              // A fold changes the page width, so remount on the current card
+              key={pageWidth}
               data={cards}
+              initialScrollIndex={index}
+              getItemLayout={(_data, itemIndex) => ({
+                length: pageWidth,
+                offset: pageWidth * itemIndex,
+                index: itemIndex,
+              })}
               horizontal
               pagingEnabled
               showsHorizontalScrollIndicator={false}
@@ -237,8 +256,8 @@ export function ShareCarousel({
               viewabilityConfig={VIEWABILITY_CONFIG}
               renderItem={({ item, index: itemIndex }) => (
                 <View
-                  className="w-screen items-center justify-center"
-                  style={{ height: pageHeight }}
+                  className="items-center justify-center"
+                  style={{ width: pageWidth, height: pageHeight }}
                 >
                   <ShareCardPreview
                     card={item}

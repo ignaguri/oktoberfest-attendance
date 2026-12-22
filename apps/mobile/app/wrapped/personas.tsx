@@ -1,6 +1,7 @@
 import { useOpenPersonaCard, usePersonaCollection } from "@prostcounter/shared/hooks";
 import { useTranslation } from "@prostcounter/shared/i18n";
 import { View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { ErrorState } from "@/components/ui/error-state";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -9,11 +10,15 @@ import { PersonaAlbum } from "@/components/wrapped/personas/persona-album";
 
 export default function PersonaCollectionScreen() {
   const { t } = useTranslation();
+  const insets = useSafeAreaInsets();
   const { data, loading, error, refetch } = usePersonaCollection();
   const { mutate: openCard } = useOpenPersonaCard();
 
   return (
-    <View className="flex-1 bg-wrapped-paper">
+    <View
+      className="flex-1 bg-wrapped-paper"
+      style={{ paddingLeft: insets.left, paddingRight: insets.right }}
+    >
       {loading && !data ? (
         <VStack space="md" className="items-center p-4">
           <Skeleton className="h-6 w-48 rounded" />
