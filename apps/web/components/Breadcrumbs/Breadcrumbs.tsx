@@ -76,6 +76,7 @@ export default function Breadcrumbs() {
         settings: "navigation.breadcrumbs.settings",
         calendar: "navigation.breadcrumbs.calendar",
         leaderboard: "navigation.breadcrumbs.leaderboard",
+        play: "navigation.breadcrumbs.play",
       };
 
       if (keyMap[segmentLower]) {

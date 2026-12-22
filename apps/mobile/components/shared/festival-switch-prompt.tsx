@@ -2,6 +2,7 @@ import { useFestival } from "@prostcounter/shared/contexts";
 import { useTranslation } from "@prostcounter/shared/i18n";
 import { useSegments } from "expo-router";
 
+import { useIsGameScreen } from "@/components/game/use-is-game-screen";
 import {
   AlertDialog,
   AlertDialogBackdrop,
@@ -26,12 +27,13 @@ export function FestivalSwitchPrompt() {
   const { currentFestival, switchSuggestion, setCurrentFestival, dismissSwitchSuggestion } =
     useFestival();
   const segments = useSegments();
+  const isGameScreen = useIsGameScreen();
 
   // A group screen picks its own festival once the group loads, so the prompt
   // must not flash over it while that request is still in flight
   const isGroupScreen = (segments as string[]).includes("group-detail");
 
-  if (!isAuthenticated || !currentFestival || !switchSuggestion || isGroupScreen) {
+  if (!isAuthenticated || !currentFestival || !switchSuggestion || isGroupScreen || isGameScreen) {
     return null;
   }
 

@@ -117,6 +117,7 @@
       "groups": "Grupos",
       "friends": "Amigos",
       "leaderboard": "Ranking global",
+      "play": "Jugar",
       "achievements": "Logros",
       "profile": "Configuración del perfil",
       "map": "Mapa del festival",
@@ -3903,7 +3904,8 @@
       "achievements": "Logros",
       "settings": "Configuración",
       "calendar": "Calendario",
-      "leaderboard": "Ranking"
+      "leaderboard": "Ranking",
+      "play": "Jugar"
     }
   },
   "landing": {
@@ -4367,5 +4369,19 @@
       "festivalEnded": "El festival terminó",
       "notLogged": "No se registró"
     }
+  },
+  "game": {
+    "title": "Beer-Garden Rush",
+    "description": "Tirá cerveza, llevala y servila antes de que tus clientes pierdan la paciencia. Tus mejores puntajes cuentan en las tablas de tus grupos.",
+    "tagline": "Tirá, llevá y serví",
+    "yourBest": "Tu mejor puntaje: <score>{{score}}</score>",
+    "play": "Jugar",
+    "yourBests": "Tus mejores puntajes",
+    "boardEmpty": "Todavía no jugó nadie.",
+    "playHint": "Abre el juego a pantalla completa",
+    "loadFailed": "No pudimos cargar el juego. Revisá tu conexión.",
+    "frameTitle": "El juego Beer-Garden Rush",
+    "close": "Cerrar el juego",
+    "saveFailed": "No pudimos guardar tu puntaje."
   }
 }

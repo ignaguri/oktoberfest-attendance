@@ -13,6 +13,7 @@ export default function robots(): MetadataRoute.Robots {
           "/calendar",
           "/achievements",
           "/leaderboard",
+          "/play",
           "/groups",
           "/group-settings",
           "/profile",

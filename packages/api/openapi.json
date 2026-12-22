@@ -7172,6 +7172,410 @@
         }
       }
     },
+    "/v1/game/context": {
+      "get": {
+        "tags": [
+          "game"
+        ],
+        "summary": "Get the player's game context",
+        "description": "Returns the player's id and their best Beer-Garden Rush score per board",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Game context retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "playerId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "bests": {
+                      "type": "object",
+                      "properties": {
+                        "schicht": {
+                          "type": "object",
+                          "properties": {
+                            "garden": {
+                              "type": "string",
+                              "pattern": "^[a-z]{1,32}$"
+                            },
+                            "points": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 100000000
+                            }
+                          },
+                          "required": [
+                            "garden",
+                            "points"
+                          ]
+                        },
+                        "endlos": {
+                          "type": "object",
+                          "properties": {
+                            "garden": {
+                              "type": "string",
+                              "pattern": "^[a-z]{1,32}$"
+                            },
+                            "points": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 100000000
+                            }
+                          },
+                          "required": [
+                            "garden",
+                            "points"
+                          ]
+                        },
+                        "woche": {
+                          "type": "object",
+                          "properties": {
+                            "garden": {
+                              "type": "string",
+                              "pattern": "^[a-z]{1,32}$"
+                            },
+                            "points": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 100000000
+                            }
+                          },
+                          "required": [
+                            "garden",
+                            "points"
+                          ]
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "playerId",
+                    "bests"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/game/scores": {
+      "post": {
+        "tags": [
+          "game"
+        ],
+        "summary": "Submit a game score",
+        "description": "Saves the score if it beats the player's best on that board",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "garden": {
+                    "type": "string",
+                    "pattern": "^[a-z]{1,32}$"
+                  },
+                  "points": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100000000
+                  },
+                  "board": {
+                    "type": "string",
+                    "enum": [
+                      "schicht",
+                      "endlos",
+                      "woche"
+                    ]
+                  }
+                },
+                "required": [
+                  "garden",
+                  "points",
+                  "board"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Score accepted, whether or not it was a new best",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "success"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid score",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/groups/{id}/game-leaderboard": {
+      "get": {
+        "tags": [
+          "game"
+        ],
+        "summary": "Get a group's game boards",
+        "description": "Returns the all-time Beer-Garden Rush boards of the group's members",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Game boards retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "boards": {
+                      "type": "object",
+                      "properties": {
+                        "schicht": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "garden": {
+                                "type": "string",
+                                "pattern": "^[a-z]{1,32}$"
+                              },
+                              "points": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 100000000
+                              },
+                              "userId": {
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              "username": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "fullName": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "avatarUrl": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "position": {
+                                "type": "integer"
+                              }
+                            },
+                            "required": [
+                              "garden",
+                              "points",
+                              "userId",
+                              "username",
+                              "fullName",
+                              "avatarUrl",
+                              "position"
+                            ]
+                          }
+                        },
+                        "endlos": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "garden": {
+                                "type": "string",
+                                "pattern": "^[a-z]{1,32}$"
+                              },
+                              "points": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 100000000
+                              },
+                              "userId": {
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              "username": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "fullName": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "avatarUrl": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "position": {
+                                "type": "integer"
+                              }
+                            },
+                            "required": [
+                              "garden",
+                              "points",
+                              "userId",
+                              "username",
+                              "fullName",
+                              "avatarUrl",
+                              "position"
+                            ]
+                          }
+                        },
+                        "woche": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "garden": {
+                                "type": "string",
+                                "pattern": "^[a-z]{1,32}$"
+                              },
+                              "points": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 100000000
+                              },
+                              "userId": {
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              "username": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "fullName": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "avatarUrl": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "position": {
+                                "type": "integer"
+                              }
+                            },
+                            "required": [
+                              "garden",
+                              "points",
+                              "userId",
+                              "username",
+                              "fullName",
+                              "avatarUrl",
+                              "position"
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "boards"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden - Not a group member",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Group not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/achievements": {
       "get": {
         "tags": [

@@ -28,8 +28,10 @@ export function FestivalSwitchPrompt() {
   // A group page picks its own festival once the group loads, so the prompt
   // must not flash over it while that request is still in flight
   const isGroupPage = pathname?.startsWith("/groups/");
+  // The game would cover the prompt but lose its input to it
+  const isGamePage = pathname === "/play";
 
-  if (!currentFestival || !switchSuggestion || isGroupPage) {
+  if (!currentFestival || !switchSuggestion || isGroupPage || isGamePage) {
     return null;
   }
 

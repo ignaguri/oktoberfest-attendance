@@ -69,6 +69,9 @@ export {
 // Leaderboard hooks
 export { useGlobalLeaderboard, useGroupLeaderboard, useWinningCriterias } from "./useLeaderboard";
 
+// Game hooks
+export { useGameContext, useGroupGameLeaderboard, useSubmitGameScore } from "./useGame";
+
 // Achievement hooks
 export {
   useAchievementLeaderboard,

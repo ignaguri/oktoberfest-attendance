@@ -3,12 +3,14 @@
 import type { Tables } from "@prostcounter/db";
 import { useCanShowLaunchPopups } from "@prostcounter/shared/contexts";
 import type { User } from "@supabase/supabase-js";
+import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 
 import { apiClient } from "@/lib/api-client";
 import { getFCMToken, onMessageListener } from "@/lib/firebase";
 import { logger } from "@/lib/logger";
+import { publicPathname } from "@/lib/utils/marketingUrl";
 import { createSupabaseBrowserClient } from "@/utils/supabase/client";
 
 type NotificationPreferences = Tables<"user_notification_preferences">;
@@ -103,7 +105,9 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
   // Only one of WhatsNew / install banner can be visible at a time, and both
   // wait for the festival switch prompt. Waiting matters here too because the
   // install banner opens on mount (enabled: false does not close it).
-  const canShowPopups = useCanShowLaunchPopups();
+  // Never on the game page: the game would cover them but lose its input to them.
+  const isGamePage = publicPathname(usePathname()) === "/play";
+  const canShowPopups = useCanShowLaunchPopups() && !isGamePage;
   const canShowInstallBanner = !isWhatsNewVisible && canShowPopups;
   const canShowWhatsNew = !isInstallBannerVisible && canShowPopups;
 

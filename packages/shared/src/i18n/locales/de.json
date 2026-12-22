@@ -117,6 +117,7 @@
       "groups": "Gruppen",
       "friends": "Freunde",
       "leaderboard": "Globale Rangliste",
+      "play": "Spielen",
       "achievements": "Erfolge",
       "profile": "Profileinstellungen",
       "map": "Festivalplan",
@@ -4100,7 +4101,8 @@
       "achievements": "Erfolge",
       "settings": "Einstellungen",
       "calendar": "Kalender",
-      "leaderboard": "Bestenliste"
+      "leaderboard": "Bestenliste",
+      "play": "Spielen"
     }
   },
   "update": {
@@ -4544,5 +4546,19 @@
       "festivalEnded": "Festival ist beendet",
       "notLogged": "Nicht gespeichert"
     }
+  },
+  "game": {
+    "title": "Beer-Garden Rush",
+    "description": "Zapfen, tragen und servieren, bevor deine Gäste die Geduld verlieren. Deine Bestwerte zählen in den Ranglisten deiner Gruppen.",
+    "tagline": "Zapfen, tragen, servieren",
+    "yourBest": "Dein Bestwert: <score>{{score}}</score>",
+    "play": "Spielen",
+    "yourBests": "Deine Bestwerte",
+    "boardEmpty": "Hier hat noch niemand gespielt.",
+    "playHint": "Öffnet das Spiel im Vollbild",
+    "loadFailed": "Das Spiel konnte nicht geladen werden. Prüfe deine Verbindung.",
+    "frameTitle": "Das Spiel Beer-Garden Rush",
+    "close": "Spiel schließen",
+    "saveFailed": "Dein Ergebnis konnte nicht gespeichert werden."
   }
 }

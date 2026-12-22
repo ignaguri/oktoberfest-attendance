@@ -6,6 +6,7 @@ import Image from "next/image";
 import { AchievementHighlight } from "@/components/achievements/AchievementHighlight";
 import { CrowdStatusCard } from "@/components/crowd/CrowdStatusCard";
 import { FriendRequestsBanner } from "@/components/friends/FriendRequestsBanner";
+import { GameHomeCard } from "@/components/Game/GameHomeCard";
 import MyGroups from "@/components/MyGroups/MyGroups";
 import { NewsFeed } from "@/components/NewsFeed";
 import ShareAppButton from "@/components/ShareAppButton";
@@ -67,6 +68,8 @@ export default function Home() {
             <CrowdStatusCard />
           </div>
         )}
+
+        {currentFestival && !isActive && <GameHomeCard />}
 
         <div data-tutorial="news-feed" className="w-full">
           <NewsFeed />

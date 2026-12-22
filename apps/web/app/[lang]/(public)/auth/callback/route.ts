@@ -41,7 +41,7 @@ export async function GET(req: NextRequest) {
   const redirectUrl = redirect ? decodeURIComponent(redirect) : "/home";
 
   // Validate redirect URL to prevent open redirects
-  const validRedirects = ["/home", "/profile", "/attendance", "/groups", "/leaderboard"];
+  const validRedirects = ["/home", "/profile", "/attendance", "/groups", "/leaderboard", "/play"];
 
   // Only allow relative paths, and compare only the pathname
   let finalRedirect = "/home";

@@ -15,6 +15,7 @@ import { useCallback, useState } from "react";
 import { Platform, Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { useIsGameScreen } from "@/components/game/use-is-game-screen";
 import { HStack } from "@/components/ui/hstack";
 import { MugLoader } from "@/components/ui/mug-loader";
 import { Text } from "@/components/ui/text";
@@ -36,6 +37,7 @@ export function SyncStatusBar({ onViewErrors, alwaysShow = false }: SyncStatusBa
     useOfflineSafe();
 
   const [isRetrying, setIsRetrying] = useState(false);
+  const isGameScreen = useIsGameScreen();
 
   const handleRetry = useCallback(async () => {
     setIsRetrying(true);
@@ -46,8 +48,8 @@ export function SyncStatusBar({ onViewErrors, alwaysShow = false }: SyncStatusBa
     }
   }, [sync]);
 
-  // Don't render if offline provider not available
-  if (!isReady && !alwaysShow) {
+  // Don't render over the game, or if offline provider not available
+  if (isGameScreen || (!isReady && !alwaysShow)) {
     return null;
   }
 
