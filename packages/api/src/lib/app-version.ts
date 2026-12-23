@@ -23,11 +23,11 @@ export interface AppVersions {
  * shows exactly one 1.6.2 build per platform, both from 41d7e3a7 -- re-verify
  * before lowering it.
  *
- * Both stores serve 1.10.1.
+ * Both stores serve 1.13.0.
  */
 export const APP_VERSIONS: AppVersions = {
-  ios: { latest: "1.10.1", minSupported: "1.6.2" },
-  android: { latest: "1.10.1", minSupported: "1.6.2" },
+  ios: { latest: "1.13.0", minSupported: "1.6.2" },
+  android: { latest: "1.13.0", minSupported: "1.6.2" },
 };
 
 /** Returns a defensive copy so a handler cannot mutate the shared constant. */

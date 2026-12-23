@@ -125,12 +125,28 @@ Update in `apps/mobile/app.config.ts` before each release to generate a new EAS 
 
 See **[VERSION_MANAGEMENT.md](./VERSION_MANAGEMENT.md)** for the automated version bump / changelog / release tag workflow (`pnpm run version:patch`, etc.).
 
+## Android Local Build
+
+Build the production AAB locally. The 1.13.0 cloud build died compiling C++ ("Gradle build daemon disappeared"), most likely out of memory on the EAS machine. It needs JDK 21; newer JDKs break the Android Gradle plugin.
+
+`EXPO_PUBLIC_GOOGLE_MAPS_API_KEY` is a secret EAS variable, so a local build can't read it and **silently ships without a Maps key**. Export it before moving the env files aside:
+
+```bash
+cd apps/mobile
+export JAVA_HOME=/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home
+export EXPO_PUBLIC_GOOGLE_MAPS_API_KEY="<value from .env.local>"
+# move .env and .env.local aside, see above
+eas build --platform android --profile production --local --output app.aab
+```
+
+A failed build still uses up a versionCode. Name the changelog files after the versionCode that ships.
+
 ## Play Store Submission
 
 **`eas submit` cannot deliver release notes.** It uploads the AAB and nothing else — there is no release-notes option on the Android submitter — so the `fastlane/metadata/android/<locale>/changelogs/<versionCode>.txt` files never reach Google through it. Use `fastlane supply`, which ships both in one edit. There is no Fastfile, so invoke it directly:
 
 ```bash
-# The AAB is not local after a cloud build. Grab artifacts.applicationArchiveUrl:
+# Only after a cloud build, to get the AAB. Grab artifacts.applicationArchiveUrl:
 eas build:list --platform android --limit 1 --json --non-interactive
 curl -sL -o app.aab "<applicationArchiveUrl>"
 
