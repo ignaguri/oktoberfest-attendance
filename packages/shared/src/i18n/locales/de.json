@@ -439,7 +439,7 @@
       "leaveTitle": "Gruppe verlassen?",
       "leaveMessage": "Bist du sicher, dass du diese Gruppe verlassen möchtest?",
       "notFound": "Gruppe nicht gefunden",
-      "leaveCreatorWarning": "Als Ersteller wird das Verlassen die Gruppe für alle Mitglieder löschen",
+      "leaveCreatorWarning": "Wenn du als Ersteller gehst, wird die Gruppe nicht gelöscht. Die anderen Mitglieder bleiben, aber niemand kann mehr die Einstellungen ändern",
       "leaveWarning": "du benötigen eine neue Einladung, um dieser Gruppe erneut beizutreten",
       "copied": "Kopiert!",
       "copy": "Kopieren",

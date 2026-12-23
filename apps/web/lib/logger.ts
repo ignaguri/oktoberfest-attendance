@@ -1,3 +1,5 @@
+import * as Sentry from "@sentry/nextjs";
+
 type LogLevel = "TRACE" | "DEBUG" | "INFO" | "WARN" | "ERROR";
 
 interface LogContext {
@@ -124,14 +126,9 @@ class Logger {
       case "ERROR":
         // eslint-disable-next-line no-console
         console.error(formattedMessage);
-        // In production, you might want to send to external logging service
-        if (!this.isDevelopment && error) {
-          // Integration with Sentry or other error reporting service
-          if (typeof window !== "undefined" && window.Sentry) {
-            window.Sentry.captureException(error, {
-              contexts: { custom: context },
-            });
-          }
+        // Browser only: server errors are reported where they are caught.
+        if (typeof window !== "undefined" && error) {
+          Sentry.captureException(error, { contexts: { custom: context } });
         }
         break;
     }

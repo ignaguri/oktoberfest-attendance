@@ -439,7 +439,7 @@
       "leaveTitle": "Leave Group?",
       "leaveMessage": "Are you sure you want to leave this group?",
       "notFound": "Group not found",
-      "leaveCreatorWarning": "As the creator, leaving will delete the group for all members",
+      "leaveCreatorWarning": "As the creator, leaving won't delete the group. The other members stay, but nobody will be able to change its settings",
       "leaveWarning": "You'll need a new invite to rejoin this group",
       "copied": "Copied!",
       "copy": "Copy",

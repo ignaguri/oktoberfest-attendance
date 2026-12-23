@@ -15,7 +15,8 @@
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
-      "outputs": [".next/**", "!.next/cache/**", "dist/**", ".expo/**", "public/serwist/**"]
+      "outputs": [".next/**", "!.next/cache/**", "dist/**", ".expo/**", "public/serwist/**"],
+      "passThroughEnv": ["SENTRY_AUTH_TOKEN"]
     },
     "dev": {
       "cache": false,

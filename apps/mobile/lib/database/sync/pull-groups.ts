@@ -107,6 +107,18 @@ export async function pullGroups(
 }
 
 /**
+ * Hide a group the user just left, without waiting for a pull. A pull is
+ * skipped while another sync is running.
+ */
+export async function removeLeftGroup(db: SQLite.SQLiteDatabase, groupId: string): Promise<void> {
+  try {
+    await db.runAsync("UPDATE groups SET _deleted = 1 WHERE id = ?", [groupId]);
+  } catch (error) {
+    logger.error("[SyncManager] Remove left group failed:", error);
+  }
+}
+
+/**
  * Pull group members from server for all local groups.
  * Fetches members per group via the groups API.
  */

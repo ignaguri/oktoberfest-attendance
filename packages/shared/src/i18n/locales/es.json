@@ -439,7 +439,7 @@
       "leaveTitle": "¿Abandonar grupo?",
       "leaveMessage": "¿Estás seguro de que querés abandonar este grupo?",
       "notFound": "Grupo no encontrado",
-      "leaveCreatorWarning": "Como creador, abandonar eliminará el grupo para todos los miembros",
+      "leaveCreatorWarning": "Si te vas siendo el creador, el grupo no se elimina. Los demás miembros siguen, pero nadie va a poder cambiar la configuración",
       "leaveWarning": "Necesitarás una nueva invitación para volver a unirte a este grupo",
       "copied": "¡Copiado!",
       "copy": "Copiar",
