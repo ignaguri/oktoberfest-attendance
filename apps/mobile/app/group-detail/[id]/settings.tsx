@@ -57,6 +57,8 @@ import { VStack } from "@/components/ui/vstack";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { Colors, IconColors } from "@/lib/constants/colors";
 import { useSyncRefresh } from "@/lib/database/adapted-hooks";
+import { useOfflineSafe } from "@/lib/database/offline-provider";
+import { removeLeftGroup } from "@/lib/database/sync/pull-groups";
 import { logger } from "@/lib/logger";
 
 // Form validation schema
@@ -106,6 +108,7 @@ export default function GroupSettingsScreen() {
   const { user } = useAuth();
   const { dialog, showDialog, closeDialog } = useAlertDialog();
   const { syncAndRefresh } = useSyncRefresh();
+  const { isReady, getDb } = useOfflineSafe();
 
   // Fetch group settings
   const {
@@ -214,7 +217,10 @@ export default function GroupSettingsScreen() {
           });
           // Not replace: that would stack a second (tabs) navigator.
           router.dismissTo("/(tabs)/groups");
-          // The list reads local SQLite, which still has this group until a pull.
+          // The list reads local SQLite, which still has this group.
+          if (isReady) {
+            await removeLeftGroup(getDb(), id!);
+          }
           await syncAndRefresh();
         } catch (error) {
           logger.error("Failed to leave group:", error);
@@ -222,7 +228,7 @@ export default function GroupSettingsScreen() {
         }
       },
     );
-  }, [id, user?.id, leaveGroup, syncAndRefresh, router, showDialog, t]);
+  }, [id, user?.id, leaveGroup, isReady, getDb, syncAndRefresh, router, showDialog, t]);
 
   // Handle refresh
   const onRefresh = useCallback(() => {
