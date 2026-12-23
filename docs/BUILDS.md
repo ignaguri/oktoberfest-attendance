@@ -136,7 +136,8 @@ cd apps/mobile
 export JAVA_HOME=/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home
 export EXPO_PUBLIC_GOOGLE_MAPS_API_KEY="<value from .env.local>"
 # move .env and .env.local aside, see above
-eas build --platform android --profile production --local --output app.aab
+eas build --platform android --profile production --local --output ../../app.aab
+cd ../.. # the supply command below runs from the repo root
 ```
 
 A failed build still uses up a versionCode. Name the changelog files after the versionCode that ships.
