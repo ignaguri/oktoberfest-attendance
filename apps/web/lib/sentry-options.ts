@@ -4,6 +4,13 @@ import { isExpectedAuthStatus } from "@prostcounter/shared/errors";
 // `dataCollection` is unset. This keeps the Sentry 10 default (sendDefaultPii off).
 const SENSITIVE_KEYS = { deny: ["forwarded", "-ip", "remote-", "via", "-user"] };
 
+// Sentry filters ?token= itself, but not inside another URL: the referrer, our
+// sign-in redirects, or the page URL ("dl") and referrer ("dr") sent to Google Analytics.
+const SENSITIVE_HEADERS = { deny: [...SENSITIVE_KEYS.deny, "referer"] };
+const SENSITIVE_URL_PARAMS = {
+  deny: [...SENSITIVE_KEYS.deny, "code", "email", "redirect", "next", "dl", "dr"],
+};
+
 // Sentry 11 drops the "vercel-" prefix from the default environment on Vercel,
 // which would stop matching existing alert rules and dashboards.
 const vercelEnv = process.env.NEXT_PUBLIC_VERCEL_ENV ?? process.env.VERCEL_ENV;
@@ -24,9 +31,9 @@ export function shouldReportHonoError(error: unknown): boolean {
 export const sentryDataCollection = {
   userInfo: false,
   cookies: false,
-  httpHeaders: { request: SENSITIVE_KEYS, response: SENSITIVE_KEYS },
+  httpHeaders: { request: SENSITIVE_HEADERS, response: SENSITIVE_HEADERS },
   httpBodies: [],
-  urlQueryParams: SENSITIVE_KEYS,
+  urlQueryParams: SENSITIVE_URL_PARAMS,
   genAI: { inputs: false, outputs: false },
   databaseQueryData: false,
   queues: false,

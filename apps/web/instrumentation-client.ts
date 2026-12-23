@@ -12,3 +12,5 @@ Sentry.init({
   dataCollection: sentryDataCollection,
   environment: sentryEnvironment,
 });
+
+export const onRouterTransitionStart = Sentry.captureRouterTransitionStart;
