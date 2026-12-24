@@ -135,6 +135,18 @@ export function PourDemo() {
           }}
           onKeyUp={(event) => {
             if (isPourKey(event)) {
+              event.preventDefault();
+              stop();
+            }
+          }}
+          onClick={(event) => {
+            // Screen readers and voice control only click: once to start, once more to stop.
+            if (event.detail !== 0) {
+              return;
+            }
+            if (startedAt.current === null) {
+              start();
+            } else {
               stop();
             }
           }}

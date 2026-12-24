@@ -7,7 +7,7 @@ const MAIL_LINK = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("Biergar
 const LINK_CLASS = "text-rush-link underline underline-offset-4 hover:no-underline";
 const HEADING_CLASS = "font-rush mb-2 text-3xl leading-tight";
 
-/** The game's support page and privacy policy: its Settings and its App Store listing point here. */
+/** The game's support page and privacy policy: its Settings and its store listings point here. */
 export function HelpAndPrivacy() {
   return (
     <section id="help" className="px-5 py-16 sm:px-8 sm:py-20">
@@ -30,13 +30,15 @@ export function HelpAndPrivacy() {
         </section>
 
         <section id="privacy" className="scroll-mt-8">
-          <h3 className={HEADING_CLASS}>Privacy in the iPhone app</h3>
+          <h3 className={HEADING_CLASS}>Privacy in the phone app</h3>
           <p>
-            <strong>The Biergarten Rush app collects no data.</strong> It has no account, ads,
-            tracking or play stats, and it works without internet.
+            <strong>The Biergarten Rush app for iPhone and Android collects no data.</strong> It has
+            no account, ads, tracking or play stats, and it works without internet.
           </p>
           <p className="mt-4">
-            Your scores and settings are saved on your phone only. Deleting the app deletes them.
+            Your scores and settings are saved on your phone, and in your phone&apos;s own backup if
+            that&apos;s switched on. We never see them. Deleting the app deletes them from your
+            phone.
           </p>
         </section>
 
