@@ -1,5 +1,10 @@
 import { QueryKeys, useApiClient, useSetQueryData } from "@prostcounter/shared/data";
-import { buildContextMessage, GAME_ORIGIN, parseGameMessage } from "@prostcounter/shared/game";
+import {
+  buildContextMessage,
+  GAME_ORIGIN,
+  type GameSource,
+  parseGameMessage,
+} from "@prostcounter/shared/game";
 import { useSubmitGameScore } from "@prostcounter/shared/hooks";
 import { useTranslation } from "@prostcounter/shared/i18n";
 import type { GameContextResponse, SubmitGameScoreInput } from "@prostcounter/shared/schemas";
@@ -26,7 +31,7 @@ export function useGameMessages(iframeRef: RefObject<HTMLIFrameElement | null>) 
 
   useEffect(() => {
     // Without an answer the game plays on alone and keeps its runs for next time.
-    async function answerReady() {
+    async function answerReady(source: GameSource) {
       try {
         const context: GameContextResponse = await apiClient.game.context();
         // The service worker can hand back another account's cached answer
@@ -36,7 +41,7 @@ export function useGameMessages(iframeRef: RefObject<HTMLIFrameElement | null>) 
         playerIdRef.current = context.playerId;
         setQueryData(QueryKeys.gameContext(), context);
         iframeRef.current?.contentWindow?.postMessage(
-          buildContextMessage(context.playerId, context.bests),
+          buildContextMessage(source, context.playerId, context.bests),
           GAME_ORIGIN,
         );
       } catch (error) {
@@ -62,7 +67,7 @@ export function useGameMessages(iframeRef: RefObject<HTMLIFrameElement | null>) 
       }
       const message = parseGameMessage(event.data);
       if (message?.type === "ready") {
-        void answerReady();
+        void answerReady(message.source);
       } else if (message?.type === "score") {
         const { board, garden, points } = message;
         void saveScore({ board, garden, points });

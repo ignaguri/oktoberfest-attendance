@@ -1,5 +1,5 @@
 import { QueryKeys, useApiClient, useSetQueryData } from "@prostcounter/shared/data";
-import { buildContextMessage, parseGameMessage } from "@prostcounter/shared/game";
+import { buildContextMessage, type GameSource, parseGameMessage } from "@prostcounter/shared/game";
 import { useSubmitGameScore } from "@prostcounter/shared/hooks";
 import { useTranslation } from "@prostcounter/shared/i18n";
 import type { GameContextResponse, SubmitGameScoreInput } from "@prostcounter/shared/schemas";
@@ -35,14 +35,17 @@ export function useGameMessages(webViewRef: RefObject<GameWebView | null>) {
   return useCallback(
     (event: WebViewMessageEvent) => {
       // Without an answer the game plays on alone and keeps its runs for next time.
-      async function answerReady() {
+      async function answerReady(source: GameSource) {
         try {
           const context: GameContextResponse = await apiClient.game.context();
           if (context.playerId !== userId) {
             return;
           }
           setQueryData(QueryKeys.gameContext(), context);
-          postToGame(webViewRef.current, buildContextMessage(context.playerId, context.bests));
+          postToGame(
+            webViewRef.current,
+            buildContextMessage(source, context.playerId, context.bests),
+          );
         } catch (error) {
           logger.warn("Failed to load the game context", { error: String(error) });
         }
@@ -69,7 +72,7 @@ export function useGameMessages(webViewRef: RefObject<GameWebView | null>) {
 
       const message = parseGameMessage(event.nativeEvent.data);
       if (message?.type === "ready") {
-        void answerReady();
+        void answerReady(message.source);
       } else if (message?.type === "score") {
         const { board, garden, points } = message;
         void saveScore({ board, garden, points });

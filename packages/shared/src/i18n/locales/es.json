@@ -4371,7 +4371,7 @@
     }
   },
   "game": {
-    "title": "Beer-Garden Rush",
+    "title": "Biergarten Rush",
     "description": "Tirá cerveza, llevala y servila antes de que tus clientes pierdan la paciencia. Tus mejores puntajes cuentan en las tablas de tus grupos.",
     "tagline": "Tirá, llevá y serví",
     "yourBest": "Tu mejor puntaje: <score>{{score}}</score>",
@@ -4380,7 +4380,7 @@
     "boardEmpty": "Todavía no jugó nadie.",
     "playHint": "Abre el juego a pantalla completa",
     "loadFailed": "No pudimos cargar el juego. Revisá tu conexión.",
-    "frameTitle": "El juego Beer-Garden Rush",
+    "frameTitle": "El juego Biergarten Rush",
     "close": "Cerrar el juego",
     "saveFailed": "No pudimos guardar tu puntaje."
   }

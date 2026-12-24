@@ -20,7 +20,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useCurrentUser } from "@/hooks/useProfile";
 import { cn } from "@/lib/utils";
 
-/** The group's all-time Beer-Garden Rush boards. */
+/** The group's all-time Biergarten Rush boards. */
 export function GroupGameBoard({ groupId }: { groupId: string }) {
   const { t } = useTranslation();
   const { data: boards, loading } = useGroupGameLeaderboard(groupId);

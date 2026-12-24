@@ -4311,7 +4311,7 @@
     }
   },
   "game": {
-    "title": "Beer-Garden Rush",
+    "title": "Biergarten Rush",
     "description": "Pour, carry and serve before your guests lose patience. Your best scores count on your groups' boards.",
     "tagline": "Pour, carry and serve",
     "yourBest": "Your best: <score>{{score}}</score>",
@@ -4320,7 +4320,7 @@
     "boardEmpty": "Nobody has played this one yet.",
     "playHint": "Opens the game full screen",
     "loadFailed": "Couldn't load the game. Check your connection.",
-    "frameTitle": "Beer-Garden Rush game",
+    "frameTitle": "Biergarten Rush game",
     "close": "Close the game",
     "saveFailed": "Couldn't save your score."
   }

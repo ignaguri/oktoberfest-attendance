@@ -4548,7 +4548,7 @@
     }
   },
   "game": {
-    "title": "Beer-Garden Rush",
+    "title": "Biergarten Rush",
     "description": "Zapfen, tragen und servieren, bevor deine Gäste die Geduld verlieren. Deine Bestwerte zählen in den Ranglisten deiner Gruppen.",
     "tagline": "Zapfen, tragen, servieren",
     "yourBest": "Dein Bestwert: <score>{{score}}</score>",
@@ -4557,7 +4557,7 @@
     "boardEmpty": "Hier hat noch niemand gespielt.",
     "playHint": "Öffnet das Spiel im Vollbild",
     "loadFailed": "Das Spiel konnte nicht geladen werden. Prüfe deine Verbindung.",
-    "frameTitle": "Das Spiel Beer-Garden Rush",
+    "frameTitle": "Das Spiel Biergarten Rush",
     "close": "Spiel schließen",
     "saveFailed": "Dein Ergebnis konnte nicht gespeichert werden."
   }

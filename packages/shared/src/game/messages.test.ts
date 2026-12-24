@@ -2,17 +2,28 @@ import { describe, expect, it } from "vitest";
 
 import { buildContextMessage, parseGameMessage } from "./messages";
 
-const READY = { source: "beer-garden-rush", v: 1, type: "ready" };
+const READY = { source: "biergarten-rush", v: 1, type: "ready" };
 const SCORE = { ...READY, type: "score", board: "schicht", garden: "turm", points: 968 };
 
 describe("parseGameMessage", () => {
   it("reads ready and score", () => {
-    expect(parseGameMessage(JSON.stringify(READY))).toEqual({ type: "ready" });
+    expect(parseGameMessage(JSON.stringify(READY))).toEqual({
+      type: "ready",
+      source: "biergarten-rush",
+    });
     expect(parseGameMessage(JSON.stringify(SCORE))).toEqual({
       type: "score",
       board: "schicht",
       garden: "turm",
       points: 968,
+    });
+  });
+
+  it("still reads a game from before the rename", () => {
+    const source = "beer-garden-rush";
+    expect(parseGameMessage(JSON.stringify({ ...READY, source }))).toEqual({
+      type: "ready",
+      source,
     });
   });
 
@@ -29,15 +40,18 @@ describe("parseGameMessage", () => {
   });
 });
 
-// The game silently ignores a message of any other shape
-it("builds the context message the game reads", () => {
-  const bests = { schicht: { garden: "turm", points: 968 } };
+// The game silently ignores a message of any other shape or name
+it.each(["biergarten-rush", "beer-garden-rush"] as const)(
+  "answers %s in its own name",
+  (source) => {
+    const bests = { schicht: { garden: "turm", points: 968 } };
 
-  expect(JSON.parse(buildContextMessage("player-1", bests))).toEqual({
-    source: "beer-garden-rush",
-    v: 1,
-    type: "context",
-    player: { id: "player-1" },
-    bests,
-  });
-});
+    expect(JSON.parse(buildContextMessage(source, "player-1", bests))).toEqual({
+      source,
+      v: 1,
+      type: "context",
+      player: { id: "player-1" },
+      bests,
+    });
+  },
+);

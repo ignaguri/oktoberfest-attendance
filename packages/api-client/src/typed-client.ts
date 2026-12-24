@@ -593,7 +593,7 @@ export function createTypedApiClient(config: ApiClientConfig) {
     },
 
     /**
-     * Beer-Garden Rush API
+     * Biergarten Rush API
      */
     game: {
       async context(): Promise<GameContextResponse> {

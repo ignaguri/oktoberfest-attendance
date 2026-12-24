@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-/** Beer-Garden Rush boards. Must match the check on game_scores.board. */
+/** Biergarten Rush boards. Must match the check on game_scores.board. */
 export const GAME_BOARDS = ["schicht", "endlos", "woche"] as const;
 export const GameBoardSchema = z.enum(GAME_BOARDS);
 export type GameBoard = z.infer<typeof GameBoardSchema>;

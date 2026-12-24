@@ -4581,7 +4581,7 @@ export interface paths {
         };
         /**
          * Get the player's game context
-         * @description Returns the player's id and their best Beer-Garden Rush score per board
+         * @description Returns the player's id and their best Biergarten Rush score per board
          */
         get: {
             parameters: {
@@ -4714,7 +4714,7 @@ export interface paths {
         };
         /**
          * Get a group's game boards
-         * @description Returns the all-time Beer-Garden Rush boards of the group's members
+         * @description Returns the all-time Biergarten Rush boards of the group's members
          */
         get: {
             parameters: {

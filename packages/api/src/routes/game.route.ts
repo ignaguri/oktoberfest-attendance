@@ -21,7 +21,7 @@ const gameContextRoute = createRoute({
   path: "/game/context",
   tags: ["game"],
   summary: "Get the player's game context",
-  description: "Returns the player's id and their best Beer-Garden Rush score per board",
+  description: "Returns the player's id and their best Biergarten Rush score per board",
   responses: {
     200: {
       description: "Game context retrieved successfully",
@@ -109,7 +109,7 @@ const groupGameLeaderboardRoute = createRoute({
   path: "/groups/{id}/game-leaderboard",
   tags: ["game"],
   summary: "Get a group's game boards",
-  description: "Returns the all-time Beer-Garden Rush boards of the group's members",
+  description: "Returns the all-time Biergarten Rush boards of the group's members",
   request: {
     params: GroupIdParamSchema,
   },

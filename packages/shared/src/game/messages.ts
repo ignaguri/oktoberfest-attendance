@@ -2,19 +2,22 @@ import { z } from "zod";
 
 import { type GameBests, SubmitGameScoreSchema } from "../schemas/game.schema";
 
-export const GAME_ORIGIN = "https://beer-garden-rush.vercel.app";
+export const GAME_ORIGIN = "https://biergarten-rush.vercel.app";
 export const GAME_URL = `${GAME_ORIGIN}/`;
 
-/** Marks our messages among everything else posted to the page. */
-const GAME_MESSAGE_ENVELOPE = { source: "beer-garden-rush", v: 1 } as const;
+/** Marks our messages among everything else posted to the page. Games from before the rename use the old name. */
+const GameSourceSchema = z.enum(["biergarten-rush", "beer-garden-rush"]);
+export type GameSource = z.infer<typeof GameSourceSchema>;
+
+const MESSAGE_VERSION = 1;
 
 const EnvelopeSchema = z.object({
-  source: z.literal(GAME_MESSAGE_ENVELOPE.source),
-  v: z.literal(GAME_MESSAGE_ENVELOPE.v),
+  source: GameSourceSchema,
+  v: z.literal(MESSAGE_VERSION),
 });
 
 const GameMessageSchema = z.discriminatedUnion("type", [
-  z.object({ type: z.literal("ready") }),
+  z.object({ type: z.literal("ready"), source: GameSourceSchema }),
   SubmitGameScoreSchema.extend({ type: z.literal("score") }),
 ]);
 export type GameMessage = z.infer<typeof GameMessageSchema>;
@@ -36,10 +39,15 @@ export function parseGameMessage(data: unknown): GameMessage | null {
   return GameMessageSchema.safeParse(json).data ?? null;
 }
 
-/** The answer to "ready": who is playing and the bests we have for them. */
-export function buildContextMessage(playerId: string, bests: GameBests): string {
+/** The answer to "ready", under the name the game used: who is playing and the bests we have for them. */
+export function buildContextMessage(
+  source: GameSource,
+  playerId: string,
+  bests: GameBests,
+): string {
   return JSON.stringify({
-    ...GAME_MESSAGE_ENVELOPE,
+    source,
+    v: MESSAGE_VERSION,
     type: "context",
     player: { id: playerId },
     bests,
