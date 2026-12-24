@@ -20,6 +20,14 @@ const revision =
   crypto.randomUUID();
 
 const { generateStaticParams, GET } = createSerwistRoute({
+  // The game's page loads these through /_next/image, so a precached original is never read.
+  // Its small CSS backgrounds stay in. The first entry is serwist's default, which this replaces.
+  globIgnores: [
+    "**/node_modules/**/*",
+    ".next/static/media/*.webp",
+    "public/images/biergarten-rush/{cover,garden-*,play-*}.webp",
+    "public/images/biergarten-rush/share.jpg",
+  ],
   additionalPrecacheEntries: [
     { url: "/offline", revision },
     { url: "/", revision: revision + "-home" },

@@ -18,3 +18,7 @@ export const GA_ID = "G-HL3ZYBCMN2";
 export const IOS_APP_STORE_URL = "https://apps.apple.com/app/prostcounter/id6758376527";
 export const ANDROID_PLAY_STORE_URL =
   "https://play.google.com/store/apps/details?id=com.prostcounter.app";
+
+/** Biergarten Rush in the stores. Null until each app is out: the game's page then says "coming soon". */
+export const GAME_IOS_URL: string | null = null;
+export const GAME_ANDROID_URL: string | null = null;

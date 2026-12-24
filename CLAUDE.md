@@ -117,6 +117,7 @@ After changing Hono API routes:
 - **`(private)/`** - Auth-protected routes (home, attendance, groups, leaderboard, profile, admin)
 - **`(public)/`** - Auth pages (sign-in, sign-up, forgot-password)
 - **`(marketing)/`** - Public marketing pages and blog (no auth required)
+- **`(game)/`** - Biergarten Rush's page, with its own look and without ProstCounter's header or downloads (no auth required)
 
 ### Styling
 

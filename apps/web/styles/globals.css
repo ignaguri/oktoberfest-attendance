@@ -56,6 +56,16 @@
   --color-wrapped-amber: #f59e0b;
   --font-wrapped: Georgia, "Iowan Old Style", "Times New Roman", serif;
 
+  /* Biergarten Rush: the game's own paper, ink and grounds. */
+  --color-rush-paper: #fff4d8;
+  --color-rush-ink: #4b2e20;
+  --color-rush-gravel: #ecc78a;
+  --color-rush-meadow: #8aab5c;
+  --color-rush-beer: #f2ad1f;
+  --color-rush-beer-light: #ffc247;
+  --color-rush-green: #2f9e3f;
+  --color-rush-link: #1f5c94;
+
   @keyframes accordion-down {
     from {
       height: 0;
@@ -72,6 +82,12 @@
       height: 0;
     }
   }
+}
+
+/* Inline, because next/font sets these variables on the game's layout, not on :root. */
+@theme inline {
+  --font-rush: var(--font-patrick-hand), cursive;
+  --font-rush-body: var(--font-andika), sans-serif;
 }
 
 @utility animate {
@@ -479,4 +495,24 @@
     mask-image: none;
     animation: mug-loader-pulse 1600ms ease-in-out infinite;
   }
+}
+
+/* Biergarten Rush: drawings from the game that repeat sideways or fill the ground. */
+.rush-meadow {
+  background: var(--color-rush-meadow) url("/images/biergarten-rush/grass.webp") center / 512px;
+}
+.rush-fence {
+  height: 77px;
+  background: url("/images/biergarten-rush/fence.webp") repeat-x center bottom / 560px 77px;
+}
+.rush-strand {
+  height: 72px;
+  background: url("/images/biergarten-rush/strand.webp") repeat-x center top / 1584px 72px;
+}
+
+/* Lettering like the game's pop-ups: light, with an ink outline behind the fill. */
+.rush-outlined {
+  color: var(--color-rush-paper);
+  -webkit-text-stroke: 0.14em var(--color-rush-ink);
+  paint-order: stroke fill;
 }
