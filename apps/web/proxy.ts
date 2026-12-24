@@ -53,6 +53,7 @@ export async function proxy(request: NextRequest) {
     "/offline",
     "/privacy",
     "/child-safety",
+    "/biergarten-rush",
     "/r",
     "/reset-password",
     "/robots.txt",
