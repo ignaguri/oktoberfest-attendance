@@ -1,48 +1,21 @@
-import { CONTACT_EMAIL, PROD_URL } from "@prostcounter/shared/constants";
-import { GAME_URL } from "@prostcounter/shared/game";
-import type { Metadata } from "next";
-import Image from "next/image";
+import { CONTACT_EMAIL } from "@prostcounter/shared/constants";
 import { Link } from "next-view-transitions";
 
-import { Button } from "@/components/ui/button";
-import GameImage from "@/public/images/biergarten-rush.png";
+import { SectionHeading } from "./SectionHeading";
 
 const MAIL_LINK = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("Biergarten Rush")}`;
-const LINK_CLASS = "text-blue-600 hover:underline";
-const HEADING_CLASS = "mb-4 text-2xl font-semibold";
+const LINK_CLASS = "text-rush-link underline underline-offset-4 hover:no-underline";
+const HEADING_CLASS = "font-rush mb-2 text-3xl leading-tight";
 
-const TITLE = "Biergarten Rush: help and privacy";
-const DESCRIPTION =
-  "Our waiter game: pour, carry and serve. How to get help, and what the game saves.";
-const PAGE_URL = `${PROD_URL}/biergarten-rush`;
-
-export const metadata: Metadata = {
-  title: `${TITLE} | ProstCounter`,
-  description: DESCRIPTION,
-  alternates: { canonical: PAGE_URL },
-  openGraph: { title: TITLE, description: DESCRIPTION, url: PAGE_URL, siteName: "ProstCounter" },
-};
-
-/** The game's support and privacy page. Its Settings and its App Store listing link here. */
-export default function BiergartenRushPage() {
+/** The game's support page and privacy policy: its Settings and its App Store listing point here. */
+export function HelpAndPrivacy() {
   return (
-    <div className="container mx-auto max-w-4xl px-4 py-8">
-      <div className="mb-8 flex flex-col items-center gap-4 text-center">
-        <Image src={GameImage} alt="" className="size-32 rounded-2xl" priority />
-        <h1 className="text-3xl font-bold" translate="no">
-          Biergarten Rush
-        </h1>
-        <p className="text-lg text-gray-600">
-          Our waiter game: pour, carry and serve before your guests lose patience.
-        </p>
-        <Button asChild variant="yellow" size="lg">
-          <a href={GAME_URL}>Play in your browser</a>
-        </Button>
-      </div>
+    <section id="help" className="px-5 py-16 sm:px-8 sm:py-20">
+      <div className="mx-auto max-w-2xl space-y-10 leading-relaxed">
+        <SectionHeading>Help and privacy</SectionHeading>
 
-      <div className="space-y-8 text-left">
         <section>
-          <h2 className={HEADING_CLASS}>Help</h2>
+          <h3 className={HEADING_CLASS}>Help</h3>
           <p>
             Something broken, a question or an idea? Write to{" "}
             <a href={MAIL_LINK} className={LINK_CLASS}>
@@ -56,8 +29,8 @@ export default function BiergartenRushPage() {
           </p>
         </section>
 
-        <section>
-          <h2 className={HEADING_CLASS}>Privacy in the iPhone app</h2>
+        <section id="privacy" className="scroll-mt-8">
+          <h3 className={HEADING_CLASS}>Privacy in the iPhone app</h3>
           <p>
             <strong>The Biergarten Rush app collects no data.</strong> It has no account, ads,
             tracking or play stats, and it works without internet.
@@ -68,7 +41,7 @@ export default function BiergartenRushPage() {
         </section>
 
         <section>
-          <h2 className={HEADING_CLASS}>Privacy in the web game</h2>
+          <h3 className={HEADING_CLASS}>Privacy in the web game</h3>
           <p>
             Your scores and settings are saved in your browser. The web game also sends anonymous
             play stats, so we can see where the game is too hard or breaks:
@@ -101,7 +74,7 @@ export default function BiergartenRushPage() {
         </section>
 
         <section>
-          <h2 className={HEADING_CLASS}>Playing inside ProstCounter</h2>
+          <h3 className={HEADING_CLASS}>Playing inside ProstCounter</h3>
           <p>
             If you play while signed in to ProstCounter, your best scores are saved to your account
             and your groups can see them. The{" "}
@@ -113,7 +86,7 @@ export default function BiergartenRushPage() {
         </section>
 
         <section>
-          <h2 className={HEADING_CLASS}>Companies that run the web game</h2>
+          <h3 className={HEADING_CLASS}>Companies that run the web game</h3>
           <p>
             It is hosted by Vercel, and its stats are in a Neon database in Frankfurt. Games with
             friends go through Cloudflare. Like any host, they see your IP address when your browser
@@ -122,17 +95,17 @@ export default function BiergartenRushPage() {
         </section>
 
         <section>
-          <h2 className={HEADING_CLASS}>Your data</h2>
+          <h3 className={HEADING_CLASS}>Your data</h3>
           <p>
             Biergarten Rush is made by ProstCounter, in Germany. For anything about your data,
             including your rights to see it or have it deleted, use the email address above.
           </p>
         </section>
 
-        <p className="text-sm text-gray-600">
+        <p className="text-sm">
           <strong>Last updated:</strong> December 24, 2026
         </p>
       </div>
-    </div>
+    </section>
   );
 }
