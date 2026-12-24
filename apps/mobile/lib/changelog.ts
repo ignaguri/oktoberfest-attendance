@@ -2,7 +2,7 @@ import { Platform } from "react-native";
 
 export const changelog: Record<string, string[]> = {
   "1.13.0": [
-    "Play Beer-Garden Rush, our waiter game: pour, carry and serve before your guests lose patience",
+    "Play Biergarten Rush, our waiter game: pour, carry and serve before your guests lose patience",
     ...(Platform.OS === "ios" ? ["The app now fits the iPhone Duo, folded and unfolded"] : []),
   ],
   "1.10.0": [

@@ -1,5 +1,5 @@
 /**
- * Shared hooks for Beer-Garden Rush, the game inside the app
+ * Shared hooks for Biergarten Rush, the game inside the app
  */
 
 import { QueryKeys, useApiClient, useInvalidateQueries, useMutation, useQuery } from "../data";

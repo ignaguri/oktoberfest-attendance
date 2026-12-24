@@ -22,7 +22,7 @@ export function GameHomeCard() {
     <Card variant="outline" size="md" className="bg-white p-2.5">
       <HStack space="md" className="items-center">
         <Image
-          source={require("@/assets/images/beer-garden-rush.png")}
+          source={require("@/assets/images/biergarten-rush.png")}
           className="size-16 rounded-md"
           accessible={false}
         />

@@ -26,7 +26,7 @@ import { getAvatarUrl } from "@/lib/utils";
 
 const BOARD_TABS = GAME_BOARDS.map((board) => ({ key: board, label: GAME_BOARD_NAMES[board] }));
 
-/** The group's all-time Beer-Garden Rush boards. */
+/** The group's all-time Biergarten Rush boards. */
 export function GroupGameBoard({ groupId }: { groupId: string }) {
   const { t } = useTranslation();
   const { data: boards, loading, error, refetch } = useGroupGameLeaderboard(groupId);

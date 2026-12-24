@@ -7,7 +7,7 @@ import { Link } from "next-view-transitions";
 
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import GameImage from "@/public/images/beer-garden-rush.png";
+import GameImage from "@/public/images/biergarten-rush.png";
 
 import { useMyGameBests } from "./useMyGameBests";
 

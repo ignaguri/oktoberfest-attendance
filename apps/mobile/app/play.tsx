@@ -15,7 +15,7 @@ import { Pressable } from "@/components/ui/pressable";
 import { View } from "@/components/ui/view";
 import { IconColors } from "@/lib/constants/colors";
 
-/** Beer-Garden Rush over the whole screen. Leaving stops the game and its sound. */
+/** Biergarten Rush over the whole screen. Leaving stops the game and its sound. */
 export default function PlayScreen() {
   const { t } = useTranslation();
   const router = useRouter();
