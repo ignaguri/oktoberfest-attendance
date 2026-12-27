@@ -84,13 +84,14 @@ export function InviteCard() {
   });
   const isVisible = action !== null;
 
-  // Someone may have joined since: the card should go away on its own
+  // Someone may have joined or invited this user since
   useFocusEffect(
     useCallback(() => {
       if (isVisible && festivalId) {
         void queryClient.invalidateQueries({
           queryKey: QueryKeys.userGroups("current", festivalId),
         });
+        void queryClient.invalidateQueries({ queryKey: QueryKeys.groupInvitationsIncoming() });
       }
     }, [isVisible, festivalId, queryClient]),
   );

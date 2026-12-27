@@ -240,8 +240,8 @@ export default function GroupDetailScreen() {
     );
   }
 
-  // Error state
-  if (groupError) {
+  // Error state; a failed refresh keeps the group that is already on screen
+  if (groupError && !group) {
     return (
       <View className="flex-1 items-center justify-center bg-background-50">
         <ErrorState error={groupError} onRetry={refetchGroup} />

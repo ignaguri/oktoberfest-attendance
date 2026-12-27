@@ -3,6 +3,7 @@ import { useApiClient } from "@prostcounter/shared/data";
 import { useCreateGroup } from "@prostcounter/shared/hooks";
 import { useTranslation } from "@prostcounter/shared/i18n";
 import { WinningCriteriaSchema } from "@prostcounter/shared/schemas";
+import { onlineManager } from "@tanstack/react-query";
 import { X } from "lucide-react-native";
 import { useCallback } from "react";
 import { Controller, useForm } from "react-hook-form";
@@ -124,6 +125,11 @@ export function CreateGroupSheet({
 
   const onSubmit = useCallback(
     async (data: CreateGroupFormData) => {
+      // Offline the mutation would wait for a connection instead of failing
+      if (!onlineManager.isOnline()) {
+        setError("root", { message: "groups.create.errors.failed" });
+        return;
+      }
       try {
         const groupId = await createGroupWithFreeName({
           name: data.name,

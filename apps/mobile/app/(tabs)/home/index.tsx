@@ -1,5 +1,6 @@
 import { formatDateForDatabase } from "@prostcounter/shared";
 import { useFestival } from "@prostcounter/shared/contexts";
+import { QueryKeys } from "@prostcounter/shared/data";
 import { useUnifiedFeed } from "@prostcounter/shared/hooks";
 import { useTranslation } from "@prostcounter/shared/i18n";
 import { getFestivalStatus } from "@prostcounter/shared/utils";
@@ -239,6 +240,7 @@ export default function HomeScreen() {
       await queryClient.invalidateQueries({ queryKey: ["crowd-status"] });
       await queryClient.invalidateQueries({ queryKey: ["friends", "requests"] });
       await queryClient.invalidateQueries({ queryKey: ["user", "current", "groups"] });
+      await queryClient.invalidateQueries({ queryKey: QueryKeys.groupInvitationsIncoming() });
     } catch (error) {
       logger.error("Failed to refresh:", error);
     }

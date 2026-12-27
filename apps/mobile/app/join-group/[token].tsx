@@ -16,6 +16,7 @@ import { View } from "@/components/ui/view";
 import { VStack } from "@/components/ui/vstack";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { IconColors } from "@/lib/constants/colors";
+import { useSyncRefresh } from "@/lib/database/adapted-hooks";
 
 type JoinStatus = "loading" | "success" | "error" | "already_member";
 
@@ -36,6 +37,7 @@ function JoinGroupContent() {
   const { token } = useLocalSearchParams<{ token: string }>();
   const { isAuthenticated } = useAuth();
   const joinGroupByToken = useJoinGroupByToken();
+  const { syncAndRefresh } = useSyncRefresh();
   const { ask } = useNotificationAsk();
 
   const [status, setStatus] = useState<JoinStatus>("loading");
@@ -65,6 +67,8 @@ function JoinGroupContent() {
     try {
       const response = await joinGroupByToken.mutateAsync(token);
       setStatus("success");
+      // The Groups tab reads from local SQLite
+      void syncAndRefresh();
       ask("group_join");
       setResult({
         groupId: response.group.id,

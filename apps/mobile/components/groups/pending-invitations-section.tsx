@@ -18,6 +18,7 @@ import { HStack } from "@/components/ui/hstack";
 import { Text } from "@/components/ui/text";
 import { VStack } from "@/components/ui/vstack";
 import { IconColors } from "@/lib/constants/colors";
+import { useSyncRefresh } from "@/lib/database/adapted-hooks";
 import { logger } from "@/lib/logger";
 import { getAvatarUrl } from "@/lib/utils";
 
@@ -40,6 +41,7 @@ export function PendingInvitationsSection({ showDialog }: PendingInvitationsSect
   const { data } = useIncomingGroupInvitations();
   const accept = useAcceptGroupInvitation();
   const decline = useDeclineGroupInvitation();
+  const { syncAndRefresh } = useSyncRefresh();
 
   const invitations = (data as GroupInvitation[] | undefined) ?? [];
 
@@ -66,6 +68,8 @@ export function PendingInvitationsSection({ showDialog }: PendingInvitationsSect
     async (invitation: GroupInvitation) => {
       try {
         await accept.mutateAsync(invitation.id);
+        // The groups list below reads from local SQLite
+        void syncAndRefresh();
       } catch (error) {
         logger.error("Failed to accept group invitation:", error);
         showDialog(
@@ -75,7 +79,7 @@ export function PendingInvitationsSection({ showDialog }: PendingInvitationsSect
         );
       }
     },
-    [accept, showDialog, t, translateApiError],
+    [accept, showDialog, syncAndRefresh, t, translateApiError],
   );
 
   const handleDecline = useCallback(
