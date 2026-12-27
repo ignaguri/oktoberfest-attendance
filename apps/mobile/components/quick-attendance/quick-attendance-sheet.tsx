@@ -424,7 +424,6 @@ export function QuickAttendanceSheet({
 
       const shouldAskForPush =
         saveActions.shouldLogConsumption &&
-        !!selectedDrinkType &&
         !!currentFestival &&
         isFestivalLiveOrUpcoming(currentFestival);
 

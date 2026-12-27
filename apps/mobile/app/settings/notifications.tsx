@@ -280,9 +280,7 @@ export default function NotificationSettingsScreen() {
               <View className="flex-1 flex-row items-center gap-3">
                 <Sunrise size={24} color={IconColors.default} />
                 <View className="flex-1">
-                  <Text className="text-typography-900">
-                    {t("profile.notifications.dayStart")}
-                  </Text>
+                  <Text className="text-typography-900">{t("profile.notifications.dayStart")}</Text>
                   <Text className="text-sm text-typography-500">
                     {t("profile.notifications.dayStartDescription")}
                   </Text>
@@ -374,9 +372,6 @@ export default function NotificationSettingsScreen() {
         isOpen={showPermissionPrompt}
         onClose={() => setShowPermissionPrompt(false)}
         onEnable={enablePushNotifications}
-        onSkip={() => {
-          // User skipped, don't change anything
-        }}
       />
     </>
   );

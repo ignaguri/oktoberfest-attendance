@@ -13,6 +13,7 @@ import { useIsGameScreen } from "@/components/game/use-is-game-screen";
 import { NotificationPermissionPrompt } from "@/components/notifications/NotificationPermissionPrompt";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { readPendingInvite } from "@/lib/groups/pending-invite";
+import { logger } from "@/lib/logger";
 import { hasAskedThisSession, markAskedThisSession } from "@/lib/notifications/ask-session";
 import { shouldShowLaunchPrompt } from "@/lib/notifications/launch-prompt";
 import { useNotificationContext } from "@/lib/notifications/NotificationContext";
@@ -40,6 +41,7 @@ export function LaunchPromptHandler() {
   const isJoinScreen = useSegments()[0] === "join-group";
 
   const [isOpen, setIsOpen] = useState(false);
+  const [launchFestival, setLaunchFestival] = useState<typeof currentFestival>(null);
   // The prompt's buttons and gluestack can each call onClose again, so only the
   // first answer may count.
   const isOpenRef = useRef(false);
@@ -53,6 +55,10 @@ export function LaunchPromptHandler() {
   }, [isJoinScreen]);
 
   const isAllowedOnScreen = isAuthenticated && canShowLaunchPopups && !isGameScreen;
+  // A festival picked later in the session waits for the next launch
+  if (isAllowedOnScreen && launchFestival === null && currentFestival !== null) {
+    setLaunchFestival(currentFestival);
+  }
   const shouldShow =
     isAllowedOnScreen &&
     shouldShowLaunchPrompt({
@@ -61,9 +67,8 @@ export function LaunchPromptHandler() {
       isPermissionLoading,
       permissionStatus,
       promptedFestivalIds,
-      festivalId: currentFestival?.id ?? null,
-      isFestivalLiveOrUpcoming:
-        currentFestival !== null && isFestivalLiveOrUpcoming(currentFestival),
+      festivalId: launchFestival?.id ?? null,
+      isFestivalLiveOrUpcoming: launchFestival !== null && isFestivalLiveOrUpcoming(launchFestival),
       hasAskedThisSession: hasAskedThisSession(),
     });
 
@@ -113,9 +118,14 @@ export function LaunchPromptHandler() {
     }
   };
 
-  const handleDismiss = () => {
-    if (closeWithAnswer("dismissed")) {
-      markPromptAsShown();
+  const handleDismiss = async () => {
+    if (!closeWithAnswer("dismissed")) {
+      return;
+    }
+    try {
+      await markPromptAsShown();
+    } catch (error) {
+      logger.error("[LaunchPrompt] Failed to store the answer", error);
     }
   };
 
@@ -124,7 +134,6 @@ export function LaunchPromptHandler() {
       isOpen={isOpen && isAllowedOnScreen}
       onClose={handleDismiss}
       onEnable={handleEnable}
-      onSkip={handleDismiss}
     />
   );
 }

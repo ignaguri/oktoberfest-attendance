@@ -80,8 +80,8 @@ export type ContextualAskPrimaryOutcome = "registered" | "declined" | "opened_se
 
 /**
  * What the dialog's primary button does. Denied can only be fixed in device
- * settings, and we cannot see what the user does there, so that path records
- * nothing; the foreground permission re-check picks up a real change.
+ * settings, and we cannot see what the user does there, so that path counts as
+ * a decline; once notifications are on, no ask shows anyway.
  */
 export async function runContextualAskPrimary(deps: {
   permissionStatus: NotificationPermissionStatus;
@@ -91,7 +91,7 @@ export async function runContextualAskPrimary(deps: {
   recordDecline: () => Promise<void>;
 }): Promise<ContextualAskPrimaryOutcome> {
   if (deps.permissionStatus === "denied") {
-    await deps.openSettings();
+    await Promise.all([deps.openSettings(), deps.recordDecline()]);
     return "opened_settings";
   }
   const isGranted = await deps.requestPermission();

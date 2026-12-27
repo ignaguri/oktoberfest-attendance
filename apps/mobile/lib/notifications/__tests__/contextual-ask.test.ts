@@ -61,8 +61,8 @@ describe("countDeclinesFor", () => {
 describe("withDecline", () => {
   const now = new Date("2027-03-01T12:00:00.000Z");
 
-  it("adds to the count for the same festival", () => {
-    expect(withDecline(declined, "autumn", now)).toEqual({
+  it("adds to the stored count while no festival is loaded", () => {
+    expect(withDecline(declined, null, now)).toEqual({
       declineCount: 4,
       lastDeclinedAt: now.toISOString(),
       festivalId: "autumn",
@@ -106,11 +106,11 @@ describe("runContextualAskPrimary", () => {
     expect(deps.register).not.toHaveBeenCalled();
   });
 
-  it("opens settings when denied, without recording a decline or asking the OS", async () => {
+  it("opens settings when denied and records a decline, without asking the OS", async () => {
     const deps = makeDeps({ permissionStatus: "denied" });
     await expect(runContextualAskPrimary(deps)).resolves.toBe("opened_settings");
     expect(deps.openSettings).toHaveBeenCalledOnce();
     expect(deps.requestPermission).not.toHaveBeenCalled();
-    expect(deps.recordDecline).not.toHaveBeenCalled();
+    expect(deps.recordDecline).toHaveBeenCalledOnce();
   });
 });
