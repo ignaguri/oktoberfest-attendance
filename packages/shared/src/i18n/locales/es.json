@@ -3320,6 +3320,17 @@
     "saved": "¡Guardado!"
   },
   "home": {
+    "inviteCard": {
+      "title": "¿Estás tomando con alguien?",
+      "bodyCreate": "Armá un grupo y que escaneen tu QR.",
+      "bodyGroups": "Tu gente te espera en tus grupos.",
+      "bodyQr": "Que escaneen tu QR para sumarse a {{name}}.",
+      "actionCreate": "Armar un grupo",
+      "actionGroups": "Abrir grupos",
+      "actionQr": "Mostrar el QR",
+      "dismiss": "Ahora no",
+      "dismissHint": "Oculta esta tarjeta durante este festival"
+    },
     "festivalStatus": {
       "currentDay": "Es el día {{currentDay}} / {{totalDays}}",
       "startsInOneDay": "¡Empieza mañana!",

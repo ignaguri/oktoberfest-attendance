@@ -22,6 +22,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { CrowdReportPrompt, CrowdStatusSummary } from "@/components/crowd";
 import { FriendRequestsBanner } from "@/components/friends/friend-requests-banner";
 import { GameHomeCard } from "@/components/game/game-home-card";
+import { InviteCard } from "@/components/home/invite-card";
 import { PersonalProgressCard } from "@/components/home/personal-progress-card";
 import { LocationSharingToggle, TentProximityBanner } from "@/components/location";
 import { useNotificationAsk } from "@/components/notifications/NotificationAskProvider";
@@ -237,6 +238,7 @@ export default function HomeScreen() {
       // Also invalidate other API-only queries
       await queryClient.invalidateQueries({ queryKey: ["crowd-status"] });
       await queryClient.invalidateQueries({ queryKey: ["friends", "requests"] });
+      await queryClient.invalidateQueries({ queryKey: ["user", "current", "groups"] });
     } catch (error) {
       logger.error("Failed to refresh:", error);
     }
@@ -301,6 +303,9 @@ export default function HomeScreen() {
 
           {/* Personal progress: expanded for solo users, one line for social ones */}
           <PersonalProgressCard />
+
+          {/* Start a crew, for people who drink without one */}
+          <InviteCard />
 
           {currentFestival && getFestivalStatus(currentFestival) !== "active" && <GameHomeCard />}
 

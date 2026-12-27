@@ -3260,6 +3260,17 @@
     "saved": "Saved!"
   },
   "home": {
+    "inviteCard": {
+      "title": "Drinking with someone?",
+      "bodyCreate": "Start a crew and let them scan your QR.",
+      "bodyGroups": "Your crew is waiting in your groups.",
+      "bodyQr": "Let them scan your QR to join {{name}}.",
+      "actionCreate": "Start a crew",
+      "actionGroups": "Open groups",
+      "actionQr": "Show the QR",
+      "dismiss": "Not now",
+      "dismissHint": "Hides this card for this festival"
+    },
     "festivalStatus": {
       "currentDay": "It's day {{currentDay}} / {{totalDays}}",
       "startsInOneDay": "Starts tomorrow!",

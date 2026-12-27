@@ -3497,6 +3497,17 @@
     "saved": "Gespeichert!"
   },
   "home": {
+    "inviteCard": {
+      "title": "Trinkst du mit jemandem?",
+      "bodyCreate": "Starte eine Crew und lass die anderen deinen QR-Code scannen.",
+      "bodyGroups": "Deine Crew wartet in deinen Gruppen.",
+      "bodyQr": "Mit deinem QR-Code kommen die anderen in {{name}}.",
+      "actionCreate": "Crew starten",
+      "actionGroups": "Gruppen öffnen",
+      "actionQr": "QR-Code zeigen",
+      "dismiss": "Nicht jetzt",
+      "dismissHint": "Blendet diese Karte für dieses Festival aus"
+    },
     "festivalStatus": {
       "currentDay": "Es ist Tag {{currentDay}} / {{totalDays}}",
       "startsInOneDay": "Beginnt morgen!",

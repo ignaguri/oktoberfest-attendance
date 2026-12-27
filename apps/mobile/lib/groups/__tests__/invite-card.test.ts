@@ -1,0 +1,58 @@
+import { describe, expect, it } from "vitest";
+
+import { getInviteCardAction } from "../invite-card";
+
+const due = {
+  isFestivalLive: true,
+  hasLoggedDay: true,
+  isDismissed: false,
+  groups: [],
+  carryOverCount: 0,
+  invitationCount: 0,
+};
+
+describe("getInviteCardAction", () => {
+  it("offers to start a crew when there is none", () => {
+    expect(getInviteCardAction(due)).toEqual({ type: "create" });
+  });
+
+  it.each([{ carryOverCount: 1 }, { invitationCount: 1 }])("opens Groups for %o", (waiting) => {
+    expect(getInviteCardAction({ ...due, ...waiting })).toEqual({ type: "open_groups" });
+  });
+
+  it("shows the QR of the newest group when alone in all of them", () => {
+    const groups = [
+      { id: "new", name: "B", memberCount: 1 },
+      { id: "old", name: "A", memberCount: 1 },
+    ];
+
+    expect(getInviteCardAction({ ...due, groups })).toEqual({
+      type: "show_qr",
+      groupId: "new",
+      groupName: "B",
+    });
+  });
+
+  it("prefers the own group over a waiting invitation", () => {
+    const groups = [{ id: "own", name: "A", memberCount: 1 }];
+
+    expect(getInviteCardAction({ ...due, groups, invitationCount: 1 })?.type).toBe("show_qr");
+  });
+
+  it.each([
+    {
+      groups: [
+        { id: "a", name: "A", memberCount: 1 },
+        { id: "b", name: "B", memberCount: 2 },
+      ],
+    },
+    { isFestivalLive: false },
+    { hasLoggedDay: false },
+    { isDismissed: true },
+    { groups: null },
+    { carryOverCount: null },
+    { invitationCount: null },
+  ])("shows nothing for %o", (change) => {
+    expect(getInviteCardAction({ ...due, ...change })).toBeNull();
+  });
+});

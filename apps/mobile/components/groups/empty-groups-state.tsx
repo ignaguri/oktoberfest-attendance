@@ -40,11 +40,13 @@ export function EmptyGroupsState({ onCreateGroup, onJoinGroup }: EmptyGroupsStat
               variant="solid"
               action="primary"
               size="lg"
-              className="w-full"
+              className="h-auto min-h-11 w-full py-2"
               onPress={onCreateGroup}
             >
               <QrCode size={20} color={IconColors.white} />
-              <ButtonText className="ml-2">{t("groups.empty.startCrew")}</ButtonText>
+              <ButtonText className="ml-2 shrink text-center">
+                {t("groups.empty.startCrew")}
+              </ButtonText>
             </Button>
 
             <Button
