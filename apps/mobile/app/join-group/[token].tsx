@@ -1,3 +1,4 @@
+import { useFestival } from "@prostcounter/shared/contexts";
 import { ErrorCodes } from "@prostcounter/shared/errors";
 import { useJoinGroupByToken } from "@prostcounter/shared/hooks";
 import { useTranslation } from "@prostcounter/shared/i18n";
@@ -38,6 +39,8 @@ function JoinGroupContent() {
   const { isAuthenticated } = useAuth();
   const joinGroupByToken = useJoinGroupByToken();
   const { syncAndRefresh } = useSyncRefresh();
+  const { currentFestival } = useFestival();
+  const festivalId = currentFestival?.id;
   const { ask } = useNotificationAsk();
 
   const [status, setStatus] = useState<JoinStatus>("loading");
@@ -67,8 +70,6 @@ function JoinGroupContent() {
     try {
       const response = await joinGroupByToken.mutateAsync(token);
       setStatus("success");
-      // The Groups tab reads from local SQLite
-      void syncAndRefresh();
       ask("group_join");
       setResult({
         groupId: response.group.id,
@@ -110,6 +111,16 @@ function JoinGroupContent() {
     joinGroup();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token, isAuthenticated]);
+
+  // The Groups tab reads from local SQLite. Opened from a link, the festival can
+  // load after the join, and a sync without one pulls nothing
+  const isMember = status === "success" || status === "already_member";
+  useEffect(() => {
+    if (isMember && festivalId) {
+      void syncAndRefresh();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isMember, festivalId]);
 
   // dismissTo and not replace, see navigateToNotificationRoute
   const handleGoToGroups = () => {

@@ -36,7 +36,6 @@ const REQUIRED_KEYS = [
   "joinGroup.invite.afterInstall",
   // Creating a group
   "groups.create.defaultName",
-  "groups.create.errors.nameTaken",
   "groups.empty.startCrew",
   // Invite card on Home
   "home.inviteCard.title",

@@ -2,7 +2,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useApiClient } from "@prostcounter/shared/data";
 import { useCreateGroup } from "@prostcounter/shared/hooks";
 import { useTranslation } from "@prostcounter/shared/i18n";
-import { WinningCriteriaSchema } from "@prostcounter/shared/schemas";
+import { type GroupWithMembers, WinningCriteriaSchema } from "@prostcounter/shared/schemas";
 import { onlineManager } from "@tanstack/react-query";
 import { X } from "lucide-react-native";
 import { useCallback } from "react";
@@ -141,14 +141,18 @@ export function CreateGroupSheet({
               festivalId,
               winningCriteria: data.winningCriteria,
             }),
-          listGroups: async () => (await apiClient.groups.list({ festivalId })).data,
+          // One with other criteria isn't the group that was asked for
+          listGroups: async () =>
+            (await apiClient.groups.list({ festivalId })).data.filter(
+              (group: GroupWithMembers) => group.winningCriteria === data.winningCriteria,
+            ),
         });
 
         clearForm();
         onSuccess(groupId);
       } catch (error) {
         if (isGroupNameTaken(error)) {
-          setError("name", { message: "groups.create.errors.nameTaken" });
+          setError("name", { message: "apiErrors.GROUP_NAME_TAKEN" });
           return;
         }
         logger.error("Failed to create group:", error);

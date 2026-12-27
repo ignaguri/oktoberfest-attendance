@@ -52,7 +52,7 @@ export const CreateGroupForm = () => {
       const code = (error as { code?: string })?.code;
       toast.error(
         code === ErrorCodes.GROUP_NAME_TAKEN
-          ? t("groups.create.errors.nameTaken")
+          ? t("apiErrors.GROUP_NAME_TAKEN")
           : t("groups.create.errors.failed"),
       );
     }

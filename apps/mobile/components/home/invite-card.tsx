@@ -105,12 +105,16 @@ export function InviteCard() {
       return;
     }
     track("prompt_answered", { prompt: "invite_card", answer: "accepted" });
-    if (action.type === "create") {
-      setIsCreateSheetOpen(true);
-    } else if (action.type === "open_groups") {
-      router.navigate("/(tabs)/groups");
-    } else {
-      router.push(`/group-detail/${action.groupId}?showQr=1`);
+    switch (action.type) {
+      case "create":
+        setIsCreateSheetOpen(true);
+        break;
+      case "open_groups":
+        router.navigate("/(tabs)/groups");
+        break;
+      case "show_qr":
+        router.push(`/group-detail/${action.groupId}?showQr=1`);
+        break;
     }
   };
 

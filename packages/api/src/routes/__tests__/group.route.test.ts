@@ -110,7 +110,7 @@ describe("Group Routes", () => {
         mockSupabaseError(
           'duplicate key value violates unique constraint "unique_group_name_festival"',
           "23505",
-        ) as any,
+        ) as never,
       );
 
       const req = createAuthRequest("/groups", {

@@ -42,10 +42,25 @@ describe("createGroupWithFreeName", () => {
   });
 
   it("opens the user's own empty group instead of a second one", async () => {
-    const input = setup([NAME], [{ id: "mine", name: NAME, createdBy: "me", memberCount: 1 }]);
+    const input = {
+      ...setup([NAME], [{ id: "mine", name: NAME, createdBy: "me", memberCount: 1 }]),
+      canAddNumber: false,
+    };
 
     await expect(createGroupWithFreeName(input)).resolves.toBe("mine");
     expect(input.create).toHaveBeenCalledTimes(1);
+  });
+
+  it("only reopens the group that has the name it tried", async () => {
+    const input = setup(
+      [NAME, `${NAME} 2`],
+      [
+        { id: "unrelated", name: "Stammtisch", createdBy: "me", memberCount: 1 },
+        { id: "mine", name: `${NAME} 2`, createdBy: "me", memberCount: 1 },
+      ],
+    );
+
+    await expect(createGroupWithFreeName(input)).resolves.toBe("mine");
   });
 
   it("does not reuse someone else's group or one with members", async () => {

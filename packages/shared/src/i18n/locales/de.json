@@ -309,8 +309,7 @@
       "submit": "Gruppe erstellen",
       "success": "Gruppe erfolgreich erstellt!",
       "errors": {
-        "failed": "Gruppe konnte nicht erstellt werden",
-        "nameTaken": "Dieser Name ist bei diesem Festival schon vergeben. Probier einen anderen."
+        "failed": "Gruppe konnte nicht erstellt werden"
       }
     },
     "join": {
@@ -3972,7 +3971,7 @@
     "CANNOT_REMOVE_SELF": "du kannst dich nicht selbst entfernen. Verwende 'Gruppe verlassen'.",
     "USER_NOT_GROUP_MEMBER": "Benutzer ist kein Mitglied dieser Gruppe.",
     "GROUP_ALREADY_CARRIED_OVER": "Diese Gruppe ist bereits bei diesem Festival.",
-    "GROUP_NAME_TAKEN": "Du hast bei diesem Festival bereits eine Gruppe mit diesem Namen.",
+    "GROUP_NAME_TAKEN": "Dieser Name ist bei diesem Festival schon vergeben. Probier einen anderen.",
     "ATTENDANCE_NOT_FOUND": "Besuchseintrag nicht gefunden.",
     "DUPLICATE_ATTENDANCE": "du hast bereits einen Besuch für dieses Datum.",
     "INVALID_DATE": "Ungültiges Datum.",

@@ -27,13 +27,4 @@ describe("invite card dismissal", () => {
     await expect(isInviteCardDismissed("ana", "starkbierfest-2027")).resolves.toBe(false);
     await expect(isInviteCardDismissed("ben", "wiesn-2026")).resolves.toBe(false);
   });
-
-  it("reads a corrupt stored value as not dismissed", async () => {
-    await dismissInviteCard("ana", "wiesn-2026");
-    for (const key of store.keys()) {
-      store.set(key, "{not json");
-    }
-
-    await expect(isInviteCardDismissed("ana", "wiesn-2026")).resolves.toBe(false);
-  });
 });

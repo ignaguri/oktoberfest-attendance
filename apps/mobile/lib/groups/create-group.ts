@@ -1,4 +1,5 @@
 import { ErrorCodes } from "@prostcounter/shared/errors";
+import { splitFullName } from "@prostcounter/shared/utils";
 
 const MAX_NAME_NUMBER = 10;
 
@@ -9,8 +10,7 @@ interface ProfileNames {
 
 /** The name a new crew is called after: first name, else username. */
 export function getCrewOwnerName(profile: ProfileNames | null): string | null {
-  const firstName = profile?.full_name?.trim().split(/\s+/)[0];
-  return firstName || profile?.username || null;
+  return splitFullName(profile?.full_name).firstName || profile?.username || null;
 }
 
 export function isGroupNameTaken(error: unknown): boolean {

@@ -15,7 +15,7 @@ import type {
 } from "@prostcounter/shared/schemas";
 import { cn } from "@prostcounter/ui";
 import * as Clipboard from "expo-clipboard";
-import { useLocalSearchParams, useRouter } from "expo-router";
+import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import {
   Copy,
   Image,
@@ -67,6 +67,7 @@ import { VStack } from "@/components/ui/vstack";
 import { useGroupFestivalSync } from "@/hooks/useGroupFestivalSync";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { IconColors } from "@/lib/constants/colors";
+import { hasLostGroupAccess } from "@/lib/groups/group-access";
 import { logger } from "@/lib/logger";
 
 const CRITERIA_LABELS: Record<WinningCriteria, string> = {
@@ -122,6 +123,8 @@ export default function GroupDetailScreen() {
 
   // QR Code sheet state
   const [isQRCodeOpen, setIsQRCodeOpen] = useState(showQr === "1");
+  // Sheets render above the navigator, so it would cover the next screen
+  useFocusEffect(useCallback(() => () => setIsQRCodeOpen(false), []));
 
   // Share action sheet state
   const [isShareSheetOpen, setIsShareSheetOpen] = useState(false);
@@ -241,7 +244,7 @@ export default function GroupDetailScreen() {
   }
 
   // Error state; a failed refresh keeps the group that is already on screen
-  if (groupError && !group) {
+  if (groupError && (!group || hasLostGroupAccess(groupError))) {
     return (
       <View className="flex-1 items-center justify-center bg-background-50">
         <ErrorState error={groupError} onRetry={refetchGroup} />
