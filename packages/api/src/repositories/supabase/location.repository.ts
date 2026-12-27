@@ -180,17 +180,21 @@ export class SupabaseLocationRepository implements ILocationRepository {
   }
 
   async updateLocation(sessionId: string, userId: string, location: LocationPoint): Promise<void> {
-    // Verify session belongs to user and is active
+    // Verify session belongs to user
     const { data: session, error: sessionError } = await this.supabase
       .from("location_sessions")
       .select()
       .eq("id", sessionId)
       .eq("user_id", userId)
-      .eq("is_active", true)
       .single();
 
     if (sessionError || !session) {
-      throw new NotFoundError("Active location session not found");
+      throw new NotFoundError("Location session not found");
+    }
+
+    // Installed apps keep sending after a session ends: answer OK, store nothing.
+    if (!session.is_active || new Date(session.expires_at) <= new Date()) {
+      return;
     }
 
     // Insert new location point
