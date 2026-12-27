@@ -178,10 +178,9 @@ export default function AccountForm() {
       // Update the profile in the database
       await updateProfileMutation({ preferred_language: language });
 
-      // Change the language immediately in i18n
       await applyLanguage(language || detectBrowserLanguage([...SUPPORTED_LANGUAGES]));
-
-      toast.success(t("profile.languageSettings.updateSuccess"));
+      // The router still holds visited pages in the old language
+      window.location.reload();
     } catch {
       toast.error(t("profile.languageSettings.updateError"));
     }
