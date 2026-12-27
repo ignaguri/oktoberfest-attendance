@@ -2330,6 +2330,14 @@
   },
   "joinGroup": {
     "processing": "Procesando tu invitación...",
+    "invite": {
+      "title": "Te invitaron a un grupo",
+      "subtitle": "Registren sus cervezas juntos y miren quién va ganando.",
+      "continueInBrowser": "Seguir en el navegador",
+      "orInTheApp": "o en la app",
+      "openInApp": "Abrir la invitación en la app",
+      "afterInstall": "Cuando la tengas instalada, volvé acá y abrí la invitación."
+    },
     "success": {
       "title": "¡Bienvenido al grupo!",
       "message": "Te uniste exitosamente a",

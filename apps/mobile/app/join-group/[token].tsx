@@ -1,3 +1,4 @@
+import { ErrorCodes } from "@prostcounter/shared/errors";
 import { useJoinGroupByToken } from "@prostcounter/shared/hooks";
 import { useTranslation } from "@prostcounter/shared/i18n";
 import { useLocalSearchParams, useRouter } from "expo-router";
@@ -13,6 +14,7 @@ import { MugLoader } from "@/components/ui/mug-loader";
 import { Text } from "@/components/ui/text";
 import { View } from "@/components/ui/view";
 import { VStack } from "@/components/ui/vstack";
+import { useAuth } from "@/lib/auth/AuthContext";
 import { IconColors } from "@/lib/constants/colors";
 
 type JoinStatus = "loading" | "success" | "error" | "already_member";
@@ -21,6 +23,7 @@ interface JoinResult {
   groupId?: string;
   groupName?: string;
   errorMessage?: string;
+  canRetry?: boolean;
 }
 
 /**
@@ -31,6 +34,7 @@ function JoinGroupContent() {
   const { t } = useTranslation();
   const router = useRouter();
   const { token } = useLocalSearchParams<{ token: string }>();
+  const { isAuthenticated } = useAuth();
   const joinGroupByToken = useJoinGroupByToken();
   const { ask } = useNotificationAsk();
 
@@ -56,8 +60,41 @@ function JoinGroupContent() {
     return t("groups.deepLink.joinFailed");
   };
 
-  // Join group when component mounts
+  const joinGroup = async () => {
+    setStatus("loading");
+    try {
+      const response = await joinGroupByToken.mutateAsync(token);
+      setStatus("success");
+      ask("group_join");
+      setResult({
+        groupId: response.group.id,
+        groupName: response.group.name,
+      });
+    } catch (error: any) {
+      const errorMessage = error?.message || "";
+
+      // Check if user is already a member. This one stays a message check:
+      // the API throws it as ConflictError with a human sentence and the
+      // generic CONFLICT code, so there is no specific code to match on.
+      if (errorMessage.toLowerCase().includes("already a member")) {
+        setStatus("already_member");
+        setResult({ errorMessage });
+      } else {
+        setStatus("error");
+        setResult({
+          errorMessage: translateApiError(error),
+          canRetry: error?.code !== ErrorCodes.INVALID_INVITE_TOKEN,
+        });
+      }
+    }
+  };
+
+  // Join group once signed in; NavigationGuard sends everyone else to sign-in
   useEffect(() => {
+    if (!isAuthenticated) {
+      return;
+    }
+
     if (!token) {
       setStatus("error");
       setResult({
@@ -66,36 +103,9 @@ function JoinGroupContent() {
       return;
     }
 
-    const joinGroup = async () => {
-      try {
-        const response = await joinGroupByToken.mutateAsync(token);
-        setStatus("success");
-        ask("group_join");
-        setResult({
-          groupId: response.group.id,
-          groupName: response.group.name,
-        });
-      } catch (error: any) {
-        const errorMessage = error?.message || "";
-
-        // Check if user is already a member. This one stays a message check:
-        // the API throws it as ConflictError with a human sentence and the
-        // generic CONFLICT code, so there is no specific code to match on.
-        if (errorMessage.toLowerCase().includes("already a member")) {
-          setStatus("already_member");
-          setResult({ errorMessage });
-        } else {
-          setStatus("error");
-          setResult({
-            errorMessage: translateApiError(error),
-          });
-        }
-      }
-    };
-
     joinGroup();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [token]); // Only run once on mount with the token
+  }, [token, isAuthenticated]);
 
   const handleViewGroup = () => {
     if (result.groupId) {
@@ -227,9 +237,21 @@ function JoinGroupContent() {
         </VStack>
 
         <VStack space="md" className="w-full">
+          {result.canRetry && (
+            <Button
+              variant="solid"
+              action="primary"
+              size="lg"
+              className="w-full"
+              onPress={joinGroup}
+            >
+              <ButtonText>{t("common.buttons.tryAgain")}</ButtonText>
+            </Button>
+          )}
+
           <Button
-            variant="solid"
-            action="primary"
+            variant={result.canRetry ? "outline" : "solid"}
+            action={result.canRetry ? "secondary" : "primary"}
             size="lg"
             className="w-full"
             onPress={handleGoToGroups}

@@ -8,7 +8,7 @@
 import { useFestival } from "@prostcounter/shared/contexts";
 import { useCompleteTutorial, useTutorialStatus } from "@prostcounter/shared/hooks";
 import { getFestivalStatus } from "@prostcounter/shared/utils";
-import { type Href, useRouter } from "expo-router";
+import { type Href, useRouter, useSegments } from "expo-router";
 import {
   createContext,
   type ReactNode,
@@ -86,6 +86,8 @@ function TutorialProviderInner({ children }: TutorialProviderProps) {
   const { currentFestival } = useFestival();
   const completeTutorial = useCompleteTutorial();
   const router = useRouter();
+  // Its steps open the tabs, which would cover a group invite opened after sign-in
+  const isOnTabs = useSegments()[0] === "(tabs)";
 
   // Tutorial state
   const [isActive, setIsActive] = useState(false);
@@ -112,7 +114,8 @@ function TutorialProviderInner({ children }: TutorialProviderProps) {
       !isCompleted &&
       !hasAutoStarted &&
       !isActive &&
-      isFestivalActive
+      isFestivalActive &&
+      isOnTabs
     ) {
       const timer = setTimeout(() => {
         setIsActive(true);
@@ -130,6 +133,7 @@ function TutorialProviderInner({ children }: TutorialProviderProps) {
     hasAutoStarted,
     isActive,
     isFestivalActive,
+    isOnTabs,
   ]);
 
   const currentStep = useMemo(() => TUTORIAL_STEPS[currentStepIndex] ?? null, [currentStepIndex]);

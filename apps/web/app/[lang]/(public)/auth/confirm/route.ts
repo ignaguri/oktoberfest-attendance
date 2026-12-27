@@ -2,6 +2,7 @@ import type { EmailOtpType } from "@supabase/supabase-js";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 
+import { consumePendingInvite } from "@/lib/pending-invite";
 import { createClient } from "@/utils/supabase/server";
 
 export async function GET(request: NextRequest) {
@@ -23,6 +24,13 @@ export async function GET(request: NextRequest) {
       token_hash,
     });
     if (!error) {
+      // Not on a password reset: that link has to reach /update-password
+      const isEmailConfirmation = type === "signup" || type === "email";
+      const invitePath = isEmailConfirmation ? await consumePendingInvite() : null;
+      if (invitePath) {
+        return NextResponse.redirect(new URL(invitePath, request.url));
+      }
+
       redirectTo.searchParams.delete("next");
       return NextResponse.redirect(redirectTo);
     }

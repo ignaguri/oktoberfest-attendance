@@ -2,6 +2,7 @@ import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 
 import { logger } from "@/lib/logger";
+import { consumePendingInvite } from "@/lib/pending-invite";
 import { createClient } from "@/utils/supabase/server";
 
 export async function GET(req: NextRequest) {
@@ -34,6 +35,11 @@ export async function GET(req: NextRequest) {
           req.url,
         ),
       );
+    }
+
+    const invitePath = await consumePendingInvite();
+    if (invitePath) {
+      return NextResponse.redirect(new URL(invitePath, req.url));
     }
   }
 

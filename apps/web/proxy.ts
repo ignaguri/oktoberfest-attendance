@@ -3,6 +3,7 @@ import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 
 import { NON_DEFAULT_LOCALES } from "@/lib/constants";
+import { safeRedirectPath } from "@/lib/utils/safeRedirect";
 import { updateSession } from "@/utils/supabase/middleware";
 
 // The apex domain used to be redirected to www at the Vercel domain level, but
@@ -67,8 +68,10 @@ export async function proxy(request: NextRequest) {
 
   if (request.nextUrl.search.startsWith("?redirectUrl=")) {
     const redirectUrl = request.nextUrl.search.split("redirectUrl=")[1];
-    const unescapedUrl = decodeURIComponent(redirectUrl);
-    return NextResponse.redirect(new URL(unescapedUrl, request.url));
+    const redirectPath = safeRedirectPath(decodeURIComponent(redirectUrl), request.nextUrl.origin);
+    if (redirectPath) {
+      return NextResponse.redirect(new URL(redirectPath, request.url));
+    }
   }
 
   // Handle OAuth code parameter on the landing pages. This is the only place that

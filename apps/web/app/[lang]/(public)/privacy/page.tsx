@@ -6,7 +6,7 @@ export default function PrivacyPolicy() {
       <div className="prose prose-lg max-w-none space-y-6">
         <p className="mb-8 text-sm text-gray-600">
           <strong>Last updated:</strong>{" "}
-          {new Date("2026-12-22").toLocaleDateString("en-US", {
+          {new Date("2026-12-27").toLocaleDateString("en-US", {
             year: "numeric",
             month: "long",
             day: "numeric",
@@ -310,6 +310,7 @@ export default function PrivacyPolicy() {
           <ul className="ml-4 list-inside list-disc space-y-2">
             <li>Authentication and maintaining your login session</li>
             <li>Remembering your preferences and settings</li>
+            <li>Remembering a group invite for up to 24 hours while you sign up</li>
             <li>Basic functionality of the web application</li>
           </ul>
           <p className="mt-4">

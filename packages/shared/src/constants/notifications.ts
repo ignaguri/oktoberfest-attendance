@@ -129,7 +129,7 @@ export function getNotificationRoute(payload: NotificationPayload): string | nul
       // The recipient is not a member of the cloned group yet, so this must
       // route to the join link, never to the group detail page. Query form, not
       // /join-group/<token>: this string is fed straight to router.push on both
-      // platforms, and web only has apps/web/app/(private)/join-group/page.tsx,
+      // platforms, and web only has apps/web/app/[lang]/(public)/join-group/page.tsx,
       // which reads ?token=. Mobile's join-group/index.tsx accepts the query
       // form and redirects to its own [token] route.
       case NOTIFICATION_PUSH_TYPES.GROUP_CARRY_OVER:
