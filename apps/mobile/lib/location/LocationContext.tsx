@@ -600,7 +600,8 @@ export function LocationProvider({ children }: { children: ReactNode }) {
   }, [stopSharing]);
 
   /**
-   * Cleanup on unmount: stop sharing, subscriptions, and tracking
+   * Cleanup on unmount: stop sharing, subscriptions, and tracking. Signing out
+   * unmounts this too, because NovuProviderWrapper changes the tree.
    */
   useEffect(() => {
     return () => {
@@ -609,10 +610,12 @@ export function LocationProvider({ children }: { children: ReactNode }) {
         supabase.removeChannel(realtimeChannel.current);
         realtimeChannel.current = null;
       }
-      // Stop foreground watching
+      // Stop sharing
       if (locationWatchActive.current) {
         location.stopWatching();
         locationWatchActive.current = false;
+        setBackgroundLocationCallback(null);
+        void stopBackgroundLocationUpdates();
       }
       // Stop local tracking
       if (localTrackingRef.current) {

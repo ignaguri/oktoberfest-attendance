@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { endOrphanedLocationSession } from "../end-orphaned-session";
+import { endOrphanedLocationSession, endStoredLocationSession } from "../end-orphaned-session";
 
 const mocks = vi.hoisted(() => {
   class ApiError extends Error {
@@ -16,6 +16,7 @@ const mocks = vi.hoisted(() => {
     ApiError,
     stopSession: vi.fn(),
     clearLocationSessionId: vi.fn(),
+    getStoredLocationSessionId: vi.fn(),
   };
 });
 
@@ -25,6 +26,7 @@ vi.mock("@/lib/api-client", () => ({
 }));
 vi.mock("@/lib/auth/secure-storage", () => ({
   clearLocationSessionId: mocks.clearLocationSessionId,
+  getStoredLocationSessionId: mocks.getStoredLocationSessionId,
 }));
 vi.mock("@/lib/logger", () => ({ logger: { warn: vi.fn() } }));
 
@@ -57,5 +59,18 @@ describe("endOrphanedLocationSession", () => {
     await endOrphanedLocationSession("session-1");
 
     expect(mocks.clearLocationSessionId).not.toHaveBeenCalled();
+  });
+});
+
+describe("endStoredLocationSession", () => {
+  it("ends the session that is still stored, and nothing without one", async () => {
+    mocks.stopSession.mockReset().mockResolvedValue({});
+    mocks.getStoredLocationSessionId.mockResolvedValueOnce("session-1").mockResolvedValueOnce(null);
+
+    await endStoredLocationSession();
+    await endStoredLocationSession();
+
+    expect(mocks.stopSession).toHaveBeenCalledOnce();
+    expect(mocks.stopSession).toHaveBeenCalledWith("session-1");
   });
 });

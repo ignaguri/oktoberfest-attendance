@@ -1,5 +1,5 @@
 import { ApiError, apiClient } from "@/lib/api-client";
-import { clearLocationSessionId } from "@/lib/auth/secure-storage";
+import { clearLocationSessionId, getStoredLocationSessionId } from "@/lib/auth/secure-storage";
 import { logger } from "@/lib/logger";
 
 const NOT_FOUND = 404;
@@ -24,4 +24,12 @@ export async function endOrphanedLocationSession(sessionId: string): Promise<voi
   }
 
   await clearLocationSessionId();
+}
+
+/** For signing out: has to run while the user can still talk to the server. */
+export async function endStoredLocationSession(): Promise<void> {
+  const sessionId = await getStoredLocationSessionId();
+  if (sessionId) {
+    await endOrphanedLocationSession(sessionId);
+  }
 }
