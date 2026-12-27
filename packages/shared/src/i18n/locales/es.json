@@ -300,6 +300,7 @@
     "create": {
       "title": "Crear grupo",
       "nameLabel": "Nombre del grupo",
+      "defaultName": "Grupo de {{name}}",
       "namePlaceholder": "Ingresá el nombre del grupo",
       "winningCriteria": "Criterio de victoria",
       "criteriaLabel": "Tipo de competencia",

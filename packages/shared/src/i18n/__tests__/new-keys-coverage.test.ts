@@ -35,6 +35,7 @@ const REQUIRED_KEYS = [
   "joinGroup.invite.openInApp",
   "joinGroup.invite.afterInstall",
   // Creating a group
+  "groups.create.defaultName",
   "groups.create.errors.nameTaken",
 ];
 

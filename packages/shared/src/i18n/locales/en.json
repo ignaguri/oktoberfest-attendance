@@ -300,6 +300,7 @@
     "create": {
       "title": "Create Group",
       "nameLabel": "Group Name",
+      "defaultName": "{{name}}'s crew",
       "namePlaceholder": "Enter group name",
       "winningCriteria": "Winning Criteria",
       "criteriaLabel": "Competition Type",
