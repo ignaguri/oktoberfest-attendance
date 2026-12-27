@@ -32,8 +32,11 @@ export function HelpAndPrivacy() {
         <section id="privacy" className="scroll-mt-8">
           <h3 className={HEADING_CLASS}>Privacy in the phone app</h3>
           <p>
-            <strong>The Biergarten Rush app for iPhone and Android collects no data.</strong> It has
-            no account, ads, tracking or play stats, and playing on your own works without internet.
+            <strong>
+              The Biergarten Rush app for iPhone and Android has no account, ads, tracking or play
+              stats.
+            </strong>{" "}
+            Playing on your own works without internet and sends us nothing.
           </p>
           <p className="mt-4">
             Your scores and settings are saved on your phone, and in your phone&apos;s own backup if
