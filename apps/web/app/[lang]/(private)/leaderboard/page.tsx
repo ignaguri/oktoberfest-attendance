@@ -5,8 +5,12 @@ import { getTranslations } from "@/lib/i18n/server";
 
 import GlobalLeaderboardClient from "./GlobalLeaderboardClient";
 
-export default function GlobalLeaderboardPage() {
-  const t = getTranslations();
+export default async function GlobalLeaderboardPage({
+  params,
+}: {
+  params: Promise<{ lang: string }>;
+}) {
+  const t = getTranslations((await params).lang);
 
   return (
     <div className="mx-auto max-w-sm p-2 sm:max-w-lg md:max-w-xl lg:max-w-2xl">

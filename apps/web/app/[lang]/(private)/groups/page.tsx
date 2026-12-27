@@ -11,8 +11,8 @@ import { CreateGroupForm } from "./CreateGroupForm";
 import { JoinGroupForm } from "./JoinGroupForm";
 import PendingInvitations from "./PendingInvitations";
 
-export default async function GroupsPage() {
-  const t = getTranslations();
+export default async function GroupsPage({ params }: { params: Promise<{ lang: string }> }) {
+  const t = getTranslations((await params).lang);
 
   return (
     <div className="mx-auto max-w-lg">

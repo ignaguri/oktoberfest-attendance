@@ -4,11 +4,11 @@ import { GroupMembersMap } from "@/components/LocationSharing";
 import { getTranslations } from "@/lib/i18n/server";
 
 export default async function GroupLocationPage({
-  params: _params,
+  params,
 }: {
-  params: Promise<{ id: string }>;
+  params: Promise<{ lang: string; id: string }>;
 }) {
-  const t = getTranslations();
+  const t = getTranslations((await params).lang);
 
   return (
     <div className="w-full max-w-lg">

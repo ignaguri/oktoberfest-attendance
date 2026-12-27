@@ -7,7 +7,7 @@ import { SUPPORTED_LANGUAGES } from "@prostcounter/shared/i18n/core";
  *
  * Every route lives under `app/[lang]/` so that the root layout can put the
  * right language on `<html>`, but the URLs users and search engines see are
- * unchanged: proxy.ts rewrites between the two. That makes this file the one
+ * unchanged: next.config.ts rewrites between the two. That makes this file the one
  * place that knows both shapes, so nothing else has to think about it.
  *
  *   public            internal

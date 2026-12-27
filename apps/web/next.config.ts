@@ -6,6 +6,8 @@ import { join } from "path";
 
 import type { NextConfig } from "next";
 
+import { localeRewrites } from "./lib/locale-rewrites";
+
 // Load .env.device if it exists (for physical device testing with local network IP)
 // Using override: false so it only fills missing values, not override existing .env settings
 const envDevicePath = join(__dirname, ".env.device");
@@ -130,25 +132,7 @@ const nextConfig: NextConfig = {
       // robots.txt, sitemap.xml, the manifest and the icons, which are metadata
       // routes at the app root rather than pages. Running after the filesystem
       // lets those resolve first.
-      afterFiles: [
-        // Blog carries the locale one level in (/blog/de/slug), so it gets
-        // pulled to the front and has to match before the generic case.
-        {
-          source: "/blog/:lang(de|es)",
-          destination: "/:lang/blog",
-        },
-        {
-          source: "/blog/:lang(de|es)/:path*",
-          destination: "/:lang/blog/:path*",
-        },
-        // Already-prefixed marketing URLs (/de, /de/download) are their own
-        // internal form, so they are left alone and everything else gets /en.
-        // /en itself is skipped because "/" was already rewritten to it above.
-        {
-          source: "/:path((?!en$|de$|es$|de/|es/|api/).*)",
-          destination: "/en/:path",
-        },
-      ],
+      afterFiles: localeRewrites,
     };
   },
   experimental: {
