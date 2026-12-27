@@ -33,12 +33,19 @@ export function HelpAndPrivacy() {
           <h3 className={HEADING_CLASS}>Privacy in the phone app</h3>
           <p>
             <strong>The Biergarten Rush app for iPhone and Android collects no data.</strong> It has
-            no account, ads, tracking or play stats, and it works without internet.
+            no account, ads, tracking or play stats, and playing on your own works without internet.
           </p>
           <p className="mt-4">
             Your scores and settings are saved on your phone, and in your phone&apos;s own backup if
             that&apos;s switched on. We never see them. Deleting the app deletes them from your
             phone.
+          </p>
+          <p className="mt-4">
+            Games with friends need a connection, and work as described under{" "}
+            <a href="#friends" className={LINK_CLASS}>
+              Games with friends
+            </a>
+            .
           </p>
         </section>
 
@@ -69,9 +76,18 @@ export function HelpAndPrivacy() {
             no fixed end date. To have yours deleted, send us the first characters of your ID, which
             Settings shows under Remember me.
           </p>
+        </section>
+
+        <section id="friends" className="scroll-mt-8">
+          <h3 className={HEADING_CLASS}>Games with friends</h3>
+          <p>
+            In the phone app and the web game, a small server passes the moves between the players
+            of a room. It doesn&apos;t save the moves or keep logs.
+          </p>
           <p className="mt-4">
-            In games with friends, a small server passes the moves between the players of a room. It
-            doesn&apos;t store or log anything about them.
+            So that a player who drops out can come back, it keeps each player&apos;s number in the
+            room, a random key and the version of the game. It deletes them when the player leaves,
+            or about ten minutes after their connection drops.
           </p>
         </section>
 
@@ -88,11 +104,11 @@ export function HelpAndPrivacy() {
         </section>
 
         <section>
-          <h3 className={HEADING_CLASS}>Companies that run the web game</h3>
+          <h3 className={HEADING_CLASS}>Companies that run the game</h3>
           <p>
-            It is hosted by Vercel, and its stats are in a Neon database in Frankfurt. Games with
-            friends go through Cloudflare. Like any host, they see your IP address when your browser
-            connects.
+            The web game is hosted by Vercel, and its stats are in a Neon database in Frankfurt.
+            Games with friends go through Cloudflare, in the phone app too. Like any host, they see
+            your IP address when your browser or the app connects.
           </p>
         </section>
 
@@ -105,7 +121,7 @@ export function HelpAndPrivacy() {
         </section>
 
         <p className="text-sm">
-          <strong>Last updated:</strong> December 24, 2026
+          <strong>Last updated:</strong> December 27, 2026
         </p>
       </div>
     </section>
