@@ -73,6 +73,8 @@ export interface DataMutationOptions<TData = unknown, TVariables = unknown, TCon
     variables?: TVariables,
     context?: TContext,
   ) => void;
+  /** "always" fails without a connection, instead of waiting until it is back */
+  networkMode?: "online" | "always";
 }
 
 /**

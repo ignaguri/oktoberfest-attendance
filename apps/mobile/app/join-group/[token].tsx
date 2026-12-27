@@ -15,6 +15,7 @@ import { MugLoader } from "@/components/ui/mug-loader";
 import { Text } from "@/components/ui/text";
 import { View } from "@/components/ui/view";
 import { VStack } from "@/components/ui/vstack";
+import { useGroupFestivalSync } from "@/hooks/useGroupFestivalSync";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { IconColors } from "@/lib/constants/colors";
 import { useSyncRefresh } from "@/lib/database/adapted-hooks";
@@ -24,6 +25,7 @@ type JoinStatus = "loading" | "success" | "error" | "already_member";
 interface JoinResult {
   groupId?: string;
   groupName?: string;
+  groupFestivalId?: string;
   errorMessage?: string;
   canRetry?: boolean;
 }
@@ -74,6 +76,7 @@ function JoinGroupContent() {
       setResult({
         groupId: response.group.id,
         groupName: response.group.name,
+        groupFestivalId: response.group.festivalId,
       });
     } catch (error: any) {
       const errorMessage = error?.message || "";
@@ -111,6 +114,9 @@ function JoinGroupContent() {
     joinGroup();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token, isAuthenticated]);
+
+  // The Groups tab only lists the selected festival's groups
+  useGroupFestivalSync(result.groupId, result.groupFestivalId);
 
   // The Groups tab reads from local SQLite. Opened from a link, the festival can
   // load after the join, and a sync without one pulls nothing

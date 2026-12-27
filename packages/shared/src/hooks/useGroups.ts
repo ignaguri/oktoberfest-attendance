@@ -103,6 +103,7 @@ export function useCreateGroup() {
       return response.data.id; // Return just the ID to match old behavior
     },
     {
+      networkMode: "always",
       onSuccess: (_data, variables) => {
         // Invalidate user groups for the specific festival
         invalidateQueries(["user", "current", "groups"]);

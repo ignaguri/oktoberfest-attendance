@@ -138,6 +138,8 @@ export function OfflineDataProvider({
   const lastSyncTimeRef = useRef<number>(0);
   // The festival of the most recent sync that actually started, success or not
   const attemptedFestivalIdRef = useRef<string | undefined>(undefined);
+  // Settles once the sync that is running now is completely done
+  const activeSyncRef = useRef<Promise<void> | null>(null);
   const appStateRef = useRef(AppState.currentState);
 
   // The provider outlives sign-out, which clears the local rows, so the next
@@ -209,6 +211,12 @@ export function OfflineDataProvider({
       trigger = "auto",
       ...options
     }: SyncOptions & { trigger?: SyncTrigger }): Promise<SyncResult> => {
+      // A requested sync waits its turn instead of being dropped: the running one
+      // may have read the rows before the change this one is for
+      while (trigger === "manual" && activeSyncRef.current) {
+        await activeSyncRef.current;
+      }
+
       if (!syncManagerRef.current) {
         return {
           success: false,
@@ -249,6 +257,11 @@ export function OfflineDataProvider({
         };
       }
 
+      let markDone = () => {};
+      const activeSync = new Promise<void>((resolve) => {
+        markDone = resolve;
+      });
+      activeSyncRef.current = activeSync;
       attemptedFestivalIdRef.current = options.festivalId;
       setSyncTrigger(trigger);
       setSyncStatus("syncing");
@@ -302,6 +315,11 @@ export function OfflineDataProvider({
           errors: [errorMsg],
           duration: 0,
         };
+      } finally {
+        if (activeSyncRef.current === activeSync) {
+          activeSyncRef.current = null;
+        }
+        markDone();
       }
     },
     [effectiveIsOnline, refreshPendingCount, queryClient],

@@ -61,6 +61,7 @@ function mapMutationOptions<TData, TVariables = unknown, TContext = unknown>(
     onError: options.onError,
     onSettled: (data, error, variables, context) =>
       options.onSettled?.(data ?? null, error, variables, context),
+    ...(options.networkMode && { networkMode: options.networkMode }),
   };
 }
 
