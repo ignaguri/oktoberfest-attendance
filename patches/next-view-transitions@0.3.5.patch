@@ -1,0 +1,45 @@
+diff --git a/dist/index.js b/dist/index.js
+index 41ba06885ed234bc14ef6790ae9f023e3ee4886e..4a2fe843b6aa30812c6a4fd9ac7d99cb9929c189 100644
+--- a/dist/index.js
++++ b/dist/index.js
+@@ -18,6 +18,11 @@ function subscribeHash(onStoreChange) {
+     return ()=>window.removeEventListener('hashchange', onStoreChange);
+ }
+ 
++// Kept outside React: when a navigation remounts <ViewTransitions> (a root layout
++// under a dynamic segment), its state is lost and the transition would never
++// finish, freezing the page until the browser gives up after 4 seconds.
++let finishPendingTransition = null;
++
+ // TODO: This implementation might not be complete when there are nested
+ // Suspense boundaries during a route transition. But it should work fine for
+ // the most common use cases.
+@@ -34,6 +39,7 @@ function useBrowserNativeTransitions() {
+             let pendingViewTransitionResolve;
+             const pendingViewTransition = new Promise((resolve)=>{
+                 pendingViewTransitionResolve = resolve;
++                finishPendingTransition = resolve;
+             });
+             const pendingStartViewTransition = new Promise((resolve)=>{
+                 // @ts-ignore
+@@ -82,6 +88,12 @@ function useBrowserNativeTransitions() {
+ const ViewTransitionsContext = /*#__PURE__*/ createContext(null);
+ function ViewTransitions({ children }) {
+     const [finishViewTransition, setFinishViewTransition] = useState(null);
++    useEffect(()=>{
++        if (finishPendingTransition) {
++            finishPendingTransition();
++            finishPendingTransition = null;
++        }
++    }, []);
+     useEffect(()=>{
+         if (finishViewTransition) {
+             finishViewTransition();
+@@ -137,6 +149,7 @@ function useTransitionRouter() {
+         if ('startViewTransition' in document) {
+             // @ts-ignore
+             const transition = document.startViewTransition(()=>new Promise((resolve)=>{
++                    finishPendingTransition = resolve;
+                     startTransition(()=>{
+                         cb();
+                         finishViewTransition(()=>resolve);
