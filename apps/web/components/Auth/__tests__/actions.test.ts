@@ -33,6 +33,8 @@ vi.mock("@/utils/sentry", () => ({
 
 import { redirect } from "next/navigation";
 
+import { consumePendingInvite } from "@/lib/pending-invite";
+
 import { login, resetPassword, signUp } from "../actions";
 
 describe("auth actions forward the captcha token", () => {
@@ -86,9 +88,24 @@ describe("auth actions forward the captcha token", () => {
 describe("login with a waiting group invite", () => {
   it("goes back to the invite before any other redirect", async () => {
     signInWithPassword.mockReset().mockResolvedValue({ error: null });
+    vi.mocked(redirect).mockClear();
 
     await login({ email: "a@b.com", password: "pw" }, "/profile").catch(() => {});
 
     expect(redirect).toHaveBeenLastCalledWith("/join-group?token=abc");
+  });
+});
+
+describe("login redirect target", () => {
+  it.each([
+    ["/groups/123", "/groups/123"],
+    ["https://evil.example", "/home"],
+  ])("sends %s to %s", async (target, expected) => {
+    signInWithPassword.mockReset().mockResolvedValue({ error: null });
+    vi.mocked(consumePendingInvite).mockResolvedValueOnce(null);
+
+    await login({ email: "a@b.com", password: "pw" }, target).catch(() => {});
+
+    expect(redirect).toHaveBeenLastCalledWith(expected);
   });
 });
