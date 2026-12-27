@@ -1,11 +1,11 @@
 import { ApiError, apiClient } from "@/lib/api-client";
-import { clearLocationSessionId } from "@/lib/auth/secure-storage";
+import { clearLocationSessionId, getStoredLocationSessionId } from "@/lib/auth/secure-storage";
 import { logger } from "@/lib/logger";
 
 const NOT_FOUND = 404;
 
 /**
- * Ends a server location session whose background task is gone.
+ * Ends a server location session whose time is up or whose background task is gone.
  *
  * A headless wake stops the task but cannot end the session, and nothing else
  * would: the context never restores `activeSession`, so the user could not stop
@@ -24,4 +24,12 @@ export async function endOrphanedLocationSession(sessionId: string): Promise<voi
   }
 
   await clearLocationSessionId();
+}
+
+/** For signing out: has to run while the user can still talk to the server. */
+export async function endStoredLocationSession(): Promise<void> {
+  const sessionId = await getStoredLocationSessionId();
+  if (sessionId) {
+    await endOrphanedLocationSession(sessionId);
+  }
 }

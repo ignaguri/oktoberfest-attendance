@@ -87,6 +87,7 @@ import {
 import { NovuProviderWrapper } from "@/lib/notifications/NovuProvider";
 import { shouldSyncPushRegistration } from "@/lib/notifications/push-registration-rules";
 import { usePushRegistration } from "@/lib/notifications/usePushRegistration";
+import { QuickAttendanceProvider } from "@/lib/quick-attendance";
 import { TutorialProvider } from "@/lib/tutorial";
 import { useWatchStatus } from "@/lib/watch/useWatchStatus";
 
@@ -472,84 +473,87 @@ export default function RootLayout() {
                                           <FeedbackPromptHandler />
                                           <FestivalSwitchPrompt />
                                           <TutorialOverlay />
-                                          <Stack
-                                            screenOptions={{
-                                              headerShown: false,
-                                              animation: "slide_from_right",
-                                              ...defaultScreenOptions,
-                                            }}
-                                          >
-                                            <Stack.Screen name="(auth)" />
-                                            <Stack.Screen name="(tabs)" />
-                                            <Stack.Screen
-                                              name="notifications"
-                                              options={{
+                                          {/* Above the tabs and the map: the map's Check In opens the tabs' sheet */}
+                                          <QuickAttendanceProvider>
+                                            <Stack
+                                              screenOptions={{
                                                 headerShown: false,
-                                                presentation: "card",
+                                                animation: "slide_from_right",
+                                                ...defaultScreenOptions,
                                               }}
-                                            />
-                                            <Stack.Screen
-                                              name="settings"
-                                              options={{
-                                                headerShown: false,
-                                                presentation: "card",
-                                              }}
-                                            />
-                                            <Stack.Screen
-                                              name="group-detail"
-                                              options={{
-                                                headerShown: false,
-                                                presentation: "card",
-                                              }}
-                                            />
-                                            <Stack.Screen
-                                              name="friends"
-                                              options={{
-                                                headerShown: false,
-                                                presentation: "card",
-                                              }}
-                                            />
-                                            <Stack.Screen
-                                              name="achievements"
-                                              options={{
-                                                headerShown: false,
-                                                presentation: "card",
-                                              }}
-                                            />
-                                            <Stack.Screen
-                                              name="map"
-                                              options={{
-                                                headerShown: false,
-                                                presentation: "card",
-                                              }}
-                                            />
-                                            <Stack.Screen
-                                              name="wrapped"
-                                              options={{
-                                                headerShown: false,
-                                                presentation: "fullScreenModal",
-                                              }}
-                                            />
-                                            <Stack.Screen
-                                              name="play"
-                                              options={{
-                                                headerShown: false,
-                                                // Not a modal: toasts would show behind it
-                                                presentation: "card",
-                                                animation: "fade",
-                                                // A swipe from the edge must not end a run (iOS)
-                                                gestureEnabled: false,
-                                              }}
-                                            />
-                                            <Stack.Screen
-                                              name="join-group/[token]"
-                                              options={{
-                                                headerShown: false,
-                                                presentation: "fullScreenModal",
-                                              }}
-                                            />
-                                            <Stack.Screen name="+not-found" />
-                                          </Stack>
+                                            >
+                                              <Stack.Screen name="(auth)" />
+                                              <Stack.Screen name="(tabs)" />
+                                              <Stack.Screen
+                                                name="notifications"
+                                                options={{
+                                                  headerShown: false,
+                                                  presentation: "card",
+                                                }}
+                                              />
+                                              <Stack.Screen
+                                                name="settings"
+                                                options={{
+                                                  headerShown: false,
+                                                  presentation: "card",
+                                                }}
+                                              />
+                                              <Stack.Screen
+                                                name="group-detail"
+                                                options={{
+                                                  headerShown: false,
+                                                  presentation: "card",
+                                                }}
+                                              />
+                                              <Stack.Screen
+                                                name="friends"
+                                                options={{
+                                                  headerShown: false,
+                                                  presentation: "card",
+                                                }}
+                                              />
+                                              <Stack.Screen
+                                                name="achievements"
+                                                options={{
+                                                  headerShown: false,
+                                                  presentation: "card",
+                                                }}
+                                              />
+                                              <Stack.Screen
+                                                name="map"
+                                                options={{
+                                                  headerShown: false,
+                                                  presentation: "card",
+                                                }}
+                                              />
+                                              <Stack.Screen
+                                                name="wrapped"
+                                                options={{
+                                                  headerShown: false,
+                                                  presentation: "fullScreenModal",
+                                                }}
+                                              />
+                                              <Stack.Screen
+                                                name="play"
+                                                options={{
+                                                  headerShown: false,
+                                                  // Not a modal: toasts would show behind it
+                                                  presentation: "card",
+                                                  animation: "fade",
+                                                  // A swipe from the edge must not end a run (iOS)
+                                                  gestureEnabled: false,
+                                                }}
+                                              />
+                                              <Stack.Screen
+                                                name="join-group/[token]"
+                                                options={{
+                                                  headerShown: false,
+                                                  presentation: "fullScreenModal",
+                                                }}
+                                              />
+                                              <Stack.Screen name="+not-found" />
+                                            </Stack>
+                                          </QuickAttendanceProvider>
                                           {/* Rendered after Stack so the floating pill paints above screen content */}
                                           <SyncStatusBar />
                                           {/* Last so confetti paints over the sync pill; it is

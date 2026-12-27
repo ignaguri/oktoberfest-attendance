@@ -4,6 +4,7 @@ import { useApiClient, useQuery } from "@prostcounter/shared/data";
 import { useTentCrowdStatus } from "@prostcounter/shared/hooks";
 import { useTranslation } from "@prostcounter/shared/i18n";
 import type { CrowdLevel, GetNearbyTentsResponse } from "@prostcounter/shared/schemas";
+import { getFestivalStatus } from "@prostcounter/shared/utils";
 import { cn } from "@prostcounter/ui";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
@@ -195,6 +196,8 @@ export default function MapScreen() {
     return null;
   }
 
+  const isFestivalActive = getFestivalStatus(currentFestival) === "active";
+
   return (
     <>
       {/* Refresh button in the header. Declared here rather than via
@@ -331,7 +334,7 @@ export default function MapScreen() {
               unknownDistanceTentId={isFocusTentNearby ? undefined : focusTent?.tentId}
               selectedTentId={selectedTent?.tentId ?? null}
               onTentSelect={handleTentSelect}
-              onCheckIn={handleCheckIn}
+              onCheckIn={isFestivalActive ? handleCheckIn : undefined}
               festivalId={currentFestival.id}
             />
           )}
@@ -386,7 +389,8 @@ interface NearbyTentsListProps {
   tents: NearbyTent[];
   selectedTentId: string | null;
   onTentSelect: (tent: NearbyTent) => void;
-  onCheckIn: () => void;
+  /** Left out when no drinks can be logged, which hides the button */
+  onCheckIn?: () => void;
   festivalId: string;
   /** A tent whose distance is not from the viewer, so none is shown */
   unknownDistanceTentId?: string;
@@ -470,7 +474,7 @@ function NearbyTentsList({
                     <CrowdLevelBadge crowdLevel={crowdLevels.get(tent.tentId) ?? null} compact />
                   </HStack>
                 </VStack>
-                {isSelected ? (
+                {isSelected && onCheckIn ? (
                   <Pressable
                     onPress={(e) => {
                       e.stopPropagation();

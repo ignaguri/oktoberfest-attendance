@@ -20,6 +20,9 @@ vi.mock("@/lib/database/init", () => ({
 vi.mock("@/lib/live-activity/registered-token", () => ({
   forgetRegisteredToken: vi.fn(),
 }));
+vi.mock("@/lib/location/end-orphaned-session", () => ({
+  endStoredLocationSession: vi.fn(),
+}));
 vi.mock("@/lib/notifications/handlers", () => ({
   clearBadgeCount: vi.fn(),
 }));

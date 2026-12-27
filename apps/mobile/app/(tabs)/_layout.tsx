@@ -13,12 +13,13 @@ import { QuickAttendanceFab, QuickAttendanceSheet } from "@/components/quick-att
 import { VStack } from "@/components/ui/vstack";
 import { Colors } from "@/lib/constants/colors";
 import { fabBottomOffset, nativeTabBarHeight } from "@/lib/layout/tab-bar-layout";
-import { QuickAttendanceProvider, useQuickAttendance } from "@/lib/quick-attendance";
+import { useQuickAttendance } from "@/lib/quick-attendance";
 
 /**
- * Inner component that uses the quick attendance context
+ * Tabs layout with the quick attendance sheet
+ * Uses Native Tabs for better performance and native appearance
  */
-function TabsLayoutContent() {
+export default function TabsLayout() {
   const { t } = useTranslation();
   const { currentFestival } = useFestival();
   const { isOpen, closeSheet, preselectedTentId, preselectedTentName } = useQuickAttendance();
@@ -135,17 +136,5 @@ function FabGroup({ isFestivalActive }: { isFestivalActive: boolean }) {
         tutorialStepId="quick-attendance-fab"
       />
     </VStack>
-  );
-}
-
-/**
- * Tabs layout with quick attendance provider
- * Uses Native Tabs for better performance and native appearance
- */
-export default function TabsLayout() {
-  return (
-    <QuickAttendanceProvider>
-      <TabsLayoutContent />
-    </QuickAttendanceProvider>
   );
 }

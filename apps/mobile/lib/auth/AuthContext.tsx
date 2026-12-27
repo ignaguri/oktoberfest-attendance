@@ -16,6 +16,7 @@ import { refetchFailedQueries } from "@/lib/data/query-client";
 import { clearAllData } from "@/lib/database/debug";
 import { getDatabase } from "@/lib/database/init";
 import { forgetRegisteredToken } from "@/lib/live-activity/registered-token";
+import { endStoredLocationSession } from "@/lib/location/end-orphaned-session";
 import { logger } from "@/lib/logger";
 import { clearBadgeCount } from "@/lib/notifications/handlers";
 import { supabase } from "@/lib/supabase";
@@ -193,7 +194,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const signOut = useCallback(async () => {
-    await forgetRegisteredToken();
+    await Promise.all([forgetRegisteredToken(), endStoredLocationSession()]);
     await runUserSignOut(userInitiatedSignOutRef, async () => {
       const { error } = await supabase.auth.signOut();
       if (error) {
