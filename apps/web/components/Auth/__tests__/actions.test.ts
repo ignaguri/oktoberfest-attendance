@@ -22,11 +22,16 @@ vi.mock("next/navigation", () => ({
     throw Object.assign(new Error("NEXT_REDIRECT"), { digest: "NEXT_REDIRECT" });
   }),
 }));
+vi.mock("@/lib/pending-invite", () => ({
+  consumePendingInvite: vi.fn(async () => "/join-group?token=abc"),
+}));
 vi.mock("@/utils/sentry", () => ({
   INVALID_CREDENTIALS_MESSAGE: "Invalid email or password",
   CAPTCHA_REJECTED_MESSAGE: "Captcha verification failed",
   reportSupabaseAuthException: vi.fn(),
 }));
+
+import { redirect } from "next/navigation";
 
 import { login, resetPassword, signUp } from "../actions";
 
@@ -75,5 +80,15 @@ describe("auth actions forward the captcha token", () => {
     // key set, which is what keeps the no-token call byte-identical to the
     // pre-captcha call.
     expect(Object.keys(signUpFn.mock.calls[0][0])).toEqual(["email", "password"]);
+  });
+});
+
+describe("login with a waiting group invite", () => {
+  it("goes back to the invite before any other redirect", async () => {
+    signInWithPassword.mockReset().mockResolvedValue({ error: null });
+
+    await login({ email: "a@b.com", password: "pw" }, "/profile").catch(() => {});
+
+    expect(redirect).toHaveBeenLastCalledWith("/join-group?token=abc");
   });
 });

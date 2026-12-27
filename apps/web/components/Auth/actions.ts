@@ -6,6 +6,7 @@ import { isCaptchaRejection } from "@prostcounter/shared/utils";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
+import { consumePendingInvite } from "@/lib/pending-invite";
 import {
   CAPTCHA_REJECTED_MESSAGE,
   INVALID_CREDENTIALS_MESSAGE,
@@ -50,11 +51,8 @@ export async function login(
 
   revalidateBase();
 
-  if (redirectTo) {
-    redirect(redirectTo);
-  } else {
-    redirect("/home");
-  }
+  const invitePath = await consumePendingInvite();
+  redirect(invitePath || redirectTo || "/home");
 }
 
 export async function logout() {

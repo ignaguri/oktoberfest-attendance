@@ -1,3 +1,4 @@
+import { buildGroupInviteUrl } from "@prostcounter/shared/utils";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 
@@ -23,10 +24,7 @@ async function handleJoinGroupRequest(request: NextRequest) {
     } = await supabase.auth.getSession();
 
     if (!session?.access_token) {
-      // Redirect to login with return URL
-      const loginUrl = new URL("/sign-in", request.nextUrl.origin);
-      loginUrl.searchParams.set("redirect", `/join-group?token=${token}`);
-      return NextResponse.redirect(loginUrl);
+      return NextResponse.redirect(buildGroupInviteUrl(token, request.nextUrl.origin));
     }
 
     // Call the API to join by token
