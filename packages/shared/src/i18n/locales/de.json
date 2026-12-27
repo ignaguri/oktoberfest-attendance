@@ -2507,6 +2507,14 @@
   },
   "joinGroup": {
     "processing": "deine Einladung wird verarbeitet...",
+    "invite": {
+      "title": "Du bist in eine Crew eingeladen",
+      "subtitle": "Tragt eure Biere zusammen ein und seht, wer vorne liegt.",
+      "continueInBrowser": "Im Browser weitermachen",
+      "orInTheApp": "oder in der App",
+      "openInApp": "Einladung in der App öffnen",
+      "afterInstall": "Komm nach der Installation hierher zurück und öffne die Einladung."
+    },
     "success": {
       "title": "Willkommen in der Gruppe!",
       "message": "du bist erfolgreich beigetreten",

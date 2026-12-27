@@ -2270,6 +2270,14 @@
   },
   "joinGroup": {
     "processing": "Processing your invitation...",
+    "invite": {
+      "title": "You're invited to a crew",
+      "subtitle": "Log your beers together and see who's ahead.",
+      "continueInBrowser": "Continue in the browser",
+      "orInTheApp": "or in the app",
+      "openInApp": "Open invite in the app",
+      "afterInstall": "Once it's installed, come back here and open the invite."
+    },
     "success": {
       "title": "Welcome to the Group!",
       "message": "You have successfully joined",

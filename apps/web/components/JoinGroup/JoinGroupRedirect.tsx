@@ -1,25 +1,18 @@
 "use client";
 
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 
 import LoadingSpinner from "@/components/LoadingSpinner";
 import { useTranslation } from "@/lib/i18n/client";
 
-export default function JoinGroupPage() {
+export function JoinGroupRedirect({ token }: { token: string }) {
   const { t } = useTranslation();
   const router = useRouter();
-  const searchParams = useSearchParams();
-  const token = searchParams.get("token");
 
   useEffect(() => {
-    if (!token) {
-      router.push("/groups");
-      return;
-    }
-
     // Redirect to the API route which handles all the logic
-    router.push(`/api/join-group?token=${token}`);
+    router.push(`/api/join-group?token=${encodeURIComponent(token)}`);
   }, [token, router]);
 
   return (

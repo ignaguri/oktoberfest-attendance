@@ -24,6 +24,13 @@ const REQUIRED_KEYS = [
   // Mobile settings screen — a different namespace, not a duplicate
   "profile.notifications.dayStart",
   "profile.notifications.dayStartDescription",
+  // Web group invite page
+  "joinGroup.invite.title",
+  "joinGroup.invite.subtitle",
+  "joinGroup.invite.continueInBrowser",
+  "joinGroup.invite.orInTheApp",
+  "joinGroup.invite.openInApp",
+  "joinGroup.invite.afterInstall",
 ];
 
 function lookup(bundle: object, key: string): unknown {
