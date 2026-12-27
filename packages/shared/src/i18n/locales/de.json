@@ -403,7 +403,7 @@
       "inviteLink": "Einladungslink",
       "inviteLinkDescription": "Teile diesen Link mit Personen, die du in deine Gruppe einladen möchten.",
       "tokenExpiresTitle": "⏰ Token läuft in 7 Tagen ab",
-      "tokenExpiresDescription": "Erstellen du einen neuen Link, wenn der aktuelle abläuft, um sicherzustellen, dass deine Einladungen aktiv bleiben.",
+      "tokenExpiresDescription": "Erstelle einen neuen Link, wenn der aktuelle abläuft, um sicherzustellen, dass deine Einladungen aktiv bleiben.",
       "generatePrompt": "Neuen Einladungslink erstellen ↓",
       "generateButton": "Neuen Einladungslink erstellen",
       "copyLink": "Link kopieren",
@@ -602,7 +602,7 @@
     },
     "empty": {
       "title": "Noch keine Gruppen",
-      "description": "du bist noch keiner Gruppe für dieses Festival beigetreten. Erstellen du eine Gruppe oder trete einer bei, um mit Freunden zu konkurrieren!",
+      "description": "Du bist noch keiner Gruppe für dieses Festival beigetreten. Erstelle eine Gruppe oder tritt einer bei, um mit Freunden zu konkurrieren!",
       "startCrew": "Crew starten und QR-Code zeigen",
       "action": "Gruppe erstellen oder beitreten"
     }
