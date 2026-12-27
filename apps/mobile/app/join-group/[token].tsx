@@ -107,19 +107,21 @@ function JoinGroupContent() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token, isAuthenticated]);
 
-  const handleViewGroup = () => {
-    if (result.groupId) {
-      router.replace(`/group-detail/${result.groupId}`);
-    }
-  };
-
+  // dismissTo and not replace, see navigateToNotificationRoute
   const handleGoToGroups = () => {
-    router.replace("/(tabs)/groups");
+    router.dismissTo("/(tabs)/groups");
   };
 
   const handleGoHome = () => {
-    // @ts-ignore - Root route "/" works at runtime but isn't in typed routes with NativeTabs
-    router.replace("/");
+    router.dismissTo("/(tabs)/home");
+  };
+
+  const handleViewGroup = () => {
+    if (result.groupId) {
+      // Opened from a link, nothing lies below this screen to go back to
+      handleGoToGroups();
+      router.push(`/group-detail/${result.groupId}`);
+    }
   };
 
   // Loading state
