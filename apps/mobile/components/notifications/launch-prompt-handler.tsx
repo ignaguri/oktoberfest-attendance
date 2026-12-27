@@ -59,6 +59,7 @@ export function LaunchPromptHandler() {
   if (isAllowedOnScreen && launchFestival === null && currentFestival !== null) {
     setLaunchFestival(currentFestival);
   }
+  const launchFestivalId = launchFestival?.id ?? null;
   const shouldShow =
     isAllowedOnScreen &&
     shouldShowLaunchPrompt({
@@ -67,7 +68,7 @@ export function LaunchPromptHandler() {
       isPermissionLoading,
       permissionStatus,
       promptedFestivalIds,
-      festivalId: launchFestival?.id ?? null,
+      festivalId: launchFestivalId,
       isFestivalLiveOrUpcoming: launchFestival !== null && isFestivalLiveOrUpcoming(launchFestival),
       hasAskedThisSession: hasAskedThisSession(),
     });
@@ -112,7 +113,7 @@ export function LaunchPromptHandler() {
     if (!closeWithAnswer("accepted")) {
       return;
     }
-    const isGranted = await requestPermission();
+    const isGranted = await requestPermission(launchFestivalId);
     if (isGranted) {
       await register();
     }
@@ -123,7 +124,7 @@ export function LaunchPromptHandler() {
       return;
     }
     try {
-      await markPromptAsShown();
+      await markPromptAsShown(launchFestivalId);
     } catch (error) {
       logger.error("[LaunchPrompt] Failed to store the answer", error);
     }

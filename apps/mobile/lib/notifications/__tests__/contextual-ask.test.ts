@@ -7,7 +7,7 @@ import {
   runContextualAskPrimary,
   withDecline,
 } from "../contextual-ask";
-import { LEGACY_FESTIVAL_ID } from "../launch-prompt";
+import { LEGACY_FESTIVAL_ID, NO_FESTIVAL_ID } from "../launch-prompt";
 
 describe("parseContextualAskState", () => {
   it("starts empty when nothing is stored", () => {
@@ -16,16 +16,18 @@ describe("parseContextualAskState", () => {
 
   it("reads a stored state", () => {
     const state = {
-      declineCount: 2,
+      declinesByFestival: { spring: 2, autumn: 1 },
       lastDeclinedAt: "2026-09-10T08:00:00.000Z",
-      festivalId: "spring",
     };
     expect(parseContextualAskState(JSON.stringify(state))).toEqual(state);
   });
 
   it("books declines stored without a festival on Oktoberfest 2026", () => {
     const raw = JSON.stringify({ declineCount: 2, lastDeclinedAt: "2026-09-10T08:00:00.000Z" });
-    expect(parseContextualAskState(raw).festivalId).toBe(LEGACY_FESTIVAL_ID);
+    expect(parseContextualAskState(raw)).toEqual({
+      declinesByFestival: { [LEGACY_FESTIVAL_ID]: 2 },
+      lastDeclinedAt: "2026-09-10T08:00:00.000Z",
+    });
   });
 
   it("falls back to empty for corrupt or wrongly shaped values", () => {
@@ -35,7 +37,9 @@ describe("parseContextualAskState", () => {
       parseContextualAskState(JSON.stringify({ declineCount: -1, lastDeclinedAt: null })),
     ).toEqual(EMPTY_CONTEXTUAL_ASK_STATE);
     expect(
-      parseContextualAskState(JSON.stringify({ declineCount: 1.5, lastDeclinedAt: null })),
+      parseContextualAskState(
+        JSON.stringify({ declinesByFestival: { a: 1.5 }, lastDeclinedAt: null }),
+      ),
     ).toEqual(EMPTY_CONTEXTUAL_ASK_STATE);
     expect(
       parseContextualAskState(JSON.stringify({ declineCount: 1, lastDeclinedAt: "nope" })),
@@ -44,36 +48,37 @@ describe("parseContextualAskState", () => {
 });
 
 const declined = {
-  declineCount: 3,
+  declinesByFestival: { autumn: 3, spring: 1 },
   lastDeclinedAt: "2026-09-20T12:00:00.000Z",
-  festivalId: "autumn",
 };
 
 describe("countDeclinesFor", () => {
   it("counts declines for the selected festival only", () => {
     expect(countDeclinesFor(declined, "autumn")).toBe(3);
-    expect(countDeclinesFor(declined, "spring")).toBe(0);
-    // No festival loaded: don't forget what they said
+    expect(countDeclinesFor(declined, "spring")).toBe(1);
+    expect(countDeclinesFor(declined, "summer")).toBe(0);
+  });
+
+  it("uses the highest count while no festival is loaded", () => {
     expect(countDeclinesFor(declined, null)).toBe(3);
+    expect(countDeclinesFor(EMPTY_CONTEXTUAL_ASK_STATE, null)).toBe(0);
   });
 });
 
 describe("withDecline", () => {
   const now = new Date("2027-03-01T12:00:00.000Z");
 
-  it("adds to the stored count while no festival is loaded", () => {
-    expect(withDecline(declined, null, now)).toEqual({
-      declineCount: 4,
+  it("adds to one festival and keeps the others", () => {
+    expect(withDecline(declined, "spring", now)).toEqual({
+      declinesByFestival: { autumn: 3, spring: 2 },
       lastDeclinedAt: now.toISOString(),
-      festivalId: "autumn",
     });
   });
 
-  it("starts over at one for a new festival", () => {
-    expect(withDecline(declined, "spring", now)).toEqual({
-      declineCount: 1,
+  it("counts a decline while no festival is loaded", () => {
+    expect(withDecline(EMPTY_CONTEXTUAL_ASK_STATE, null, now)).toEqual({
+      declinesByFestival: { [NO_FESTIVAL_ID]: 1 },
       lastDeclinedAt: now.toISOString(),
-      festivalId: "spring",
     });
   });
 });

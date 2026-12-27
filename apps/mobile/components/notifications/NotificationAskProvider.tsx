@@ -189,7 +189,7 @@ export function NotificationAskProvider({ children }: { children: ReactNode }) {
     closeDialog();
     track("prompt_answered", { prompt: "notification_ask", answer: "dismissed" });
     try {
-      await Promise.all([recordDecline(), markPromptAsShown()]);
+      await Promise.all([recordDecline(), markPromptAsShown(askedFestivalIdRef.current)]);
     } catch (error) {
       logger.error("[NotificationAsk] Failed to record decline", error);
     }
@@ -204,7 +204,7 @@ export function NotificationAskProvider({ children }: { children: ReactNode }) {
     try {
       await runContextualAskPrimary({
         permissionStatus,
-        requestPermission,
+        requestPermission: () => requestPermission(askedFestivalIdRef.current),
         register: () => register(),
         openSettings: openDeviceSettings,
         recordDecline,

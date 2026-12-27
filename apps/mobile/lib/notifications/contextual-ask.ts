@@ -1,20 +1,17 @@
 import type { NotificationPermissionStatus } from "@/lib/auth/secure-storage";
-import { LEGACY_FESTIVAL_ID } from "@/lib/notifications/launch-prompt";
+import { LEGACY_FESTIVAL_ID, NO_FESTIVAL_ID } from "@/lib/notifications/launch-prompt";
 
 export type NotificationAskTrigger = "friend_request" | "day_plan" | "group_join" | "drink_logged";
 
 export interface ContextualAskState {
-  declineCount: number;
+  declinesByFestival: Record<string, number>;
   /** ISO timestamp of the most recent decline, or null if never declined. */
   lastDeclinedAt: string | null;
-  /** The festival declineCount belongs to. */
-  festivalId: string | null;
 }
 
 export const EMPTY_CONTEXTUAL_ASK_STATE: ContextualAskState = {
-  declineCount: 0,
+  declinesByFestival: {},
   lastDeclinedAt: null,
-  festivalId: null,
 };
 
 /** Lets the action's own feedback (toast, sheet closing) settle before the dialog appears. */
@@ -27,6 +24,15 @@ export const CONTEXTUAL_ASK_COPY_KEY = {
   group_join: "groupJoin",
   drink_logged: "drinkLogged",
 } as const satisfies Record<NotificationAskTrigger, string>;
+
+function isDeclineCounts(value: unknown): value is Record<string, number> {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    !Array.isArray(value) &&
+    Object.values(value).every((count) => Number.isInteger(count) && count >= 0)
+  );
+}
 
 /** Reads the stored state. Anything missing or malformed counts as never asked. */
 export function parseContextualAskState(raw: string | null): ContextualAskState {
@@ -42,26 +48,27 @@ export function parseContextualAskState(raw: string | null): ContextualAskState 
   if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
     return EMPTY_CONTEXTUAL_ASK_STATE;
   }
-  const { declineCount, lastDeclinedAt, festivalId } = parsed as Record<string, unknown>;
-  const isValidCount =
-    typeof declineCount === "number" && Number.isInteger(declineCount) && declineCount >= 0;
+  const stored = parsed as Record<string, unknown>;
+  const { lastDeclinedAt } = stored;
+  // Older versions kept a single count, from Oktoberfest 2026
+  const declinesByFestival = stored.declinesByFestival ?? {
+    [LEGACY_FESTIVAL_ID]: stored.declineCount,
+  };
   const isValidTimestamp =
     lastDeclinedAt === null ||
     (typeof lastDeclinedAt === "string" && !Number.isNaN(Date.parse(lastDeclinedAt)));
-  if (!isValidCount || !isValidTimestamp) {
+  if (!isDeclineCounts(declinesByFestival) || !isValidTimestamp) {
     return EMPTY_CONTEXTUAL_ASK_STATE;
   }
-  return {
-    declineCount,
-    lastDeclinedAt,
-    festivalId:
-      typeof festivalId === "string" || festivalId === null ? festivalId : LEGACY_FESTIVAL_ID,
-  };
+  return { declinesByFestival, lastDeclinedAt };
 }
 
-/** Declines count per festival. Without a selected one, the stored count stands. */
+/** Without a selected festival, the highest count stands. */
 export function countDeclinesFor(state: ContextualAskState, festivalId: string | null): number {
-  return festivalId === null || festivalId === state.festivalId ? state.declineCount : 0;
+  if (festivalId === null) {
+    return Math.max(0, ...Object.values(state.declinesByFestival));
+  }
+  return state.declinesByFestival[festivalId] ?? 0;
 }
 
 export function withDecline(
@@ -69,10 +76,13 @@ export function withDecline(
   festivalId: string | null,
   now: Date,
 ): ContextualAskState {
+  const key = festivalId ?? NO_FESTIVAL_ID;
   return {
-    declineCount: countDeclinesFor(state, festivalId) + 1,
+    declinesByFestival: {
+      ...state.declinesByFestival,
+      [key]: (state.declinesByFestival[key] ?? 0) + 1,
+    },
     lastDeclinedAt: now.toISOString(),
-    festivalId: festivalId ?? state.festivalId,
   };
 }
 

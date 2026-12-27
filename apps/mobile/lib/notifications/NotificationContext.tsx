@@ -46,8 +46,9 @@ interface NotificationContextType {
   isRegistering: boolean;
 
   // Actions
-  requestPermission: () => Promise<boolean>;
-  markPromptAsShown: () => Promise<void>;
+  /** Pass the festival a prompt was shown for; defaults to the selected one. */
+  requestPermission: (askedFestivalId?: string | null) => Promise<boolean>;
+  markPromptAsShown: (askedFestivalId: string | null) => Promise<void>;
   registerForPushNotifications: (userProfile?: {
     email?: string;
     firstName?: string;
@@ -68,7 +69,7 @@ const NotificationContext = createContext<NotificationContextType | undefined>(u
  */
 export function NotificationProvider({ children }: { children: ReactNode }) {
   const { currentFestival } = useFestival();
-  const festivalId = currentFestival?.id ?? NO_FESTIVAL_ID;
+  const currentFestivalId = currentFestival?.id ?? null;
 
   // Permission state
   const [permissionStatus, setPermissionStatusState] =
@@ -219,40 +220,43 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
   }, []);
 
   /**
-   * Mark the launch prompt as answered for the selected festival
+   * Mark the launch prompt as answered for the festival it was shown for
    */
-  const markPromptAsShown = useCallback(async () => {
-    setPromptedFestivalIds(await addPromptedFestivalId(festivalId));
-  }, [festivalId]);
+  const markPromptAsShown = useCallback(async (askedFestivalId: string | null) => {
+    setPromptedFestivalIds(await addPromptedFestivalId(askedFestivalId ?? NO_FESTIVAL_ID));
+  }, []);
 
   /**
    * Request notification permission
    */
-  const requestPermission = useCallback(async (): Promise<boolean> => {
-    try {
-      // Mark prompt as shown first
-      await markPromptAsShown();
+  const requestPermission = useCallback(
+    async (askedFestivalId: string | null = currentFestivalId): Promise<boolean> => {
+      try {
+        // Mark prompt as shown first
+        await markPromptAsShown(askedFestivalId);
 
-      // Request permission
-      const { status: existingStatus } = await Notifications.getPermissionsAsync();
+        // Request permission
+        const { status: existingStatus } = await Notifications.getPermissionsAsync();
 
-      if (existingStatus === "granted") {
-        setPermissionStatusState("granted");
-        await setNotificationPermissionStatus("granted");
-        return true;
+        if (existingStatus === "granted") {
+          setPermissionStatusState("granted");
+          await setNotificationPermissionStatus("granted");
+          return true;
+        }
+
+        const status = toPermissionStatus(await Notifications.requestPermissionsAsync());
+        setPermissionStatusState(status);
+        await setNotificationPermissionStatus(status);
+        return status === "granted";
+      } catch (error) {
+        logger.error("Error requesting notification permission:", error);
+        setPermissionStatusState("denied");
+        await setNotificationPermissionStatus("denied");
+        return false;
       }
-
-      const status = toPermissionStatus(await Notifications.requestPermissionsAsync());
-      setPermissionStatusState(status);
-      await setNotificationPermissionStatus(status);
-      return status === "granted";
-    } catch (error) {
-      logger.error("Error requesting notification permission:", error);
-      setPermissionStatusState("denied");
-      await setNotificationPermissionStatus("denied");
-      return false;
-    }
-  }, [markPromptAsShown]);
+    },
+    [currentFestivalId, markPromptAsShown],
+  );
 
   /**
    * Register for push notifications
