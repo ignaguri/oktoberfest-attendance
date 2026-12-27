@@ -24,6 +24,9 @@ const REQUIRED_KEYS = [
   // Mobile settings screen — a different namespace, not a duplicate
   "profile.notifications.dayStart",
   "profile.notifications.dayStartDescription",
+  // Notification ask after a logged drink
+  "notifications.ask.drinkLogged.title",
+  "notifications.ask.drinkLogged.body",
   // Web group invite page
   "joinGroup.invite.title",
   "joinGroup.invite.subtitle",

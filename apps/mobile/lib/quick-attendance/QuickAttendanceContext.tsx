@@ -16,6 +16,8 @@ interface OpenSheetOptions {
 
 export interface PendingCrowdReport {
   tentIds: string[];
+  /** A drink was logged: offer notifications once the crowd question is done. */
+  shouldAskForPush: boolean;
 }
 
 interface QuickAttendanceContextType {

@@ -1,3 +1,4 @@
+import { useFestival } from "@prostcounter/shared/contexts";
 import Constants from "expo-constants";
 import * as Notifications from "expo-notifications";
 import type { ReactNode } from "react";
@@ -6,16 +7,18 @@ import { AppState } from "react-native";
 
 import { setClientPushPermission } from "@/lib/api-client";
 import {
+  addPromptedFestivalId,
   clearFCMToken,
   getNotificationPermissionStatus,
+  getPromptedFestivalIds,
   getStoredFCMToken,
-  hasNotificationPromptBeenShown,
   type NotificationPermissionStatus,
   setNotificationPermissionStatus,
-  setNotificationPromptShown,
   storeFCMToken as saveExpoPushToken,
 } from "@/lib/auth/secure-storage";
 import { logger } from "@/lib/logger";
+import { NO_FESTIVAL_ID } from "@/lib/notifications/launch-prompt";
+import { toPermissionStatus } from "@/lib/notifications/permission-status";
 import { isPushServiceUnavailableError } from "@/lib/notifications/push-registration-rules";
 
 /**
@@ -30,7 +33,8 @@ const EXPO_PROJECT_ID = Constants.expoConfig?.extra?.eas?.projectId;
 interface NotificationContextType {
   // Permission state
   permissionStatus: NotificationPermissionStatus;
-  hasPromptBeenShown: boolean;
+  /** Festivals the launch prompt was answered for. */
+  promptedFestivalIds: string[];
   isPermissionLoading: boolean;
 
   // Push token state (Expo Push Token)
@@ -42,8 +46,9 @@ interface NotificationContextType {
   isRegistering: boolean;
 
   // Actions
-  requestPermission: () => Promise<boolean>;
-  markPromptAsShown: () => Promise<void>;
+  /** Pass the festival a prompt was shown for; defaults to the selected one. */
+  requestPermission: (askedFestivalId?: string | null) => Promise<boolean>;
+  markPromptAsShown: (askedFestivalId: string | null) => Promise<void>;
   registerForPushNotifications: (userProfile?: {
     email?: string;
     firstName?: string;
@@ -63,10 +68,13 @@ const NotificationContext = createContext<NotificationContextType | undefined>(u
  * Uses Expo Push Notifications (not FCM) for simpler setup.
  */
 export function NotificationProvider({ children }: { children: ReactNode }) {
+  const { currentFestival } = useFestival();
+  const currentFestivalId = currentFestival?.id ?? null;
+
   // Permission state
   const [permissionStatus, setPermissionStatusState] =
     useState<NotificationPermissionStatus>("undetermined");
-  const [hasPromptBeenShown, setHasPromptBeenShown] = useState(false);
+  const [promptedFestivalIds, setPromptedFestivalIds] = useState<string[]>([]);
   const [isPermissionLoading, setIsPermissionLoading] = useState(true);
 
   // Push token state (Expo Push Token)
@@ -116,13 +124,13 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     async function loadNotificationState() {
       try {
-        const [promptShown, storedStatus, storedToken] = await Promise.all([
-          hasNotificationPromptBeenShown(),
+        const [storedFestivalIds, storedStatus, storedToken] = await Promise.all([
+          getPromptedFestivalIds(),
           getNotificationPermissionStatus(),
           getStoredFCMToken(), // Legacy name, but stores Expo push token now
         ]);
 
-        setHasPromptBeenShown(promptShown);
+        setPromptedFestivalIds(storedFestivalIds);
         if (storedToken) {
           setExpoPushToken(storedToken);
           // Note: Don't auto-set isRegistered - this only means we have a token locally
@@ -131,15 +139,7 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
         }
 
         // Check actual device permission status and sync with stored state
-        const { status: deviceStatus } = await Notifications.getPermissionsAsync();
-
-        // Map expo permission status to our status type
-        let actualStatus: NotificationPermissionStatus = "undetermined";
-        if (deviceStatus === "granted") {
-          actualStatus = "granted";
-        } else if (deviceStatus === "denied") {
-          actualStatus = "denied";
-        }
+        const actualStatus = toPermissionStatus(await Notifications.getPermissionsAsync());
 
         // If device status differs from stored status, use device status (source of truth)
         if (actualStatus !== storedStatus) {
@@ -199,14 +199,7 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
 
       (async () => {
         try {
-          const { status: deviceStatus } = await Notifications.getPermissionsAsync();
-
-          let actualStatus: NotificationPermissionStatus = "undetermined";
-          if (deviceStatus === "granted") {
-            actualStatus = "granted";
-          } else if (deviceStatus === "denied") {
-            actualStatus = "denied";
-          }
+          const actualStatus = toPermissionStatus(await Notifications.getPermissionsAsync());
 
           if (actualStatus !== permissionStatusRef.current) {
             logger.debug(
@@ -227,48 +220,43 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
   }, []);
 
   /**
-   * Mark the permission prompt as shown
+   * Mark the launch prompt as answered for the festival it was shown for
    */
-  const markPromptAsShown = useCallback(async () => {
-    await setNotificationPromptShown(true);
-    setHasPromptBeenShown(true);
+  const markPromptAsShown = useCallback(async (askedFestivalId: string | null) => {
+    setPromptedFestivalIds(await addPromptedFestivalId(askedFestivalId ?? NO_FESTIVAL_ID));
   }, []);
 
   /**
    * Request notification permission
    */
-  const requestPermission = useCallback(async (): Promise<boolean> => {
-    try {
-      // Mark prompt as shown first
-      await markPromptAsShown();
+  const requestPermission = useCallback(
+    async (askedFestivalId: string | null = currentFestivalId): Promise<boolean> => {
+      try {
+        // Mark prompt as shown first
+        await markPromptAsShown(askedFestivalId);
 
-      // Request permission
-      const { status: existingStatus } = await Notifications.getPermissionsAsync();
+        // Request permission
+        const { status: existingStatus } = await Notifications.getPermissionsAsync();
 
-      if (existingStatus === "granted") {
-        setPermissionStatusState("granted");
-        await setNotificationPermissionStatus("granted");
-        return true;
+        if (existingStatus === "granted") {
+          setPermissionStatusState("granted");
+          await setNotificationPermissionStatus("granted");
+          return true;
+        }
+
+        const status = toPermissionStatus(await Notifications.requestPermissionsAsync());
+        setPermissionStatusState(status);
+        await setNotificationPermissionStatus(status);
+        return status === "granted";
+      } catch (error) {
+        logger.error("Error requesting notification permission:", error);
+        setPermissionStatusState("denied");
+        await setNotificationPermissionStatus("denied");
+        return false;
       }
-
-      const { status } = await Notifications.requestPermissionsAsync();
-
-      if (status === "granted") {
-        setPermissionStatusState("granted");
-        await setNotificationPermissionStatus("granted");
-        return true;
-      }
-
-      setPermissionStatusState("denied");
-      await setNotificationPermissionStatus("denied");
-      return false;
-    } catch (error) {
-      logger.error("Error requesting notification permission:", error);
-      setPermissionStatusState("denied");
-      await setNotificationPermissionStatus("denied");
-      return false;
-    }
-  }, [markPromptAsShown]);
+    },
+    [currentFestivalId, markPromptAsShown],
+  );
 
   /**
    * Register for push notifications
@@ -346,7 +334,7 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
   const value: NotificationContextType = {
     // Permission state
     permissionStatus,
-    hasPromptBeenShown,
+    promptedFestivalIds,
     isPermissionLoading,
 
     // Push token state (Expo Push Token)
@@ -384,7 +372,7 @@ export function useNotificationContext() {
  */
 const defaultContext: NotificationContextType = {
   permissionStatus: "undetermined",
-  hasPromptBeenShown: false,
+  promptedFestivalIds: [],
   isPermissionLoading: true,
   expoPushToken: null,
   isTokenLoading: true,

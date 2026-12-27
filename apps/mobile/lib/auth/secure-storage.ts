@@ -5,6 +5,7 @@ import {
   parseContextualAskState,
   withDecline,
 } from "@/lib/notifications/contextual-ask";
+import { parsePromptedFestivalIds } from "@/lib/notifications/launch-prompt";
 
 /**
  * Storage keys for auth data
@@ -119,18 +120,24 @@ export async function clearAllAuthData(): Promise<void> {
 // =============================================================================
 
 /**
- * Store whether notification permission prompt has been shown
+ * Remember that the notification launch prompt was answered for a festival.
+ * Returns every festival answered so far.
  */
-export async function setNotificationPromptShown(shown: boolean): Promise<void> {
-  await SecureStore.setItemAsync(KEYS.NOTIFICATION_PROMPT_SHOWN, shown ? "true" : "false");
+export async function addPromptedFestivalId(festivalId: string): Promise<string[]> {
+  const current = await getPromptedFestivalIds();
+  if (current.includes(festivalId)) {
+    return current;
+  }
+  const updated = [...current, festivalId];
+  await SecureStore.setItemAsync(KEYS.NOTIFICATION_PROMPT_SHOWN, updated.join(","));
+  return updated;
 }
 
 /**
- * Check if notification permission prompt has been shown
+ * The festivals the notification launch prompt was answered for
  */
-export async function hasNotificationPromptBeenShown(): Promise<boolean> {
-  const value = await SecureStore.getItemAsync(KEYS.NOTIFICATION_PROMPT_SHOWN);
-  return value === "true";
+export async function getPromptedFestivalIds(): Promise<string[]> {
+  return parsePromptedFestivalIds(await SecureStore.getItemAsync(KEYS.NOTIFICATION_PROMPT_SHOWN));
 }
 
 /**
@@ -169,11 +176,15 @@ export async function getContextualAskState(userId: string): Promise<ContextualA
   return parseContextualAskState(raw);
 }
 
-export async function recordContextualAskDecline(userId: string, now: Date): Promise<void> {
+export async function recordContextualAskDecline(
+  userId: string,
+  festivalId: string | null,
+  now: Date,
+): Promise<void> {
   const current = await getContextualAskState(userId);
   await SecureStore.setItemAsync(
     `${KEYS.CONTEXTUAL_NOTIFICATION_ASK_PREFIX}${userId}`,
-    JSON.stringify(withDecline(current, now)),
+    JSON.stringify(withDecline(current, festivalId, now)),
   );
 }
 

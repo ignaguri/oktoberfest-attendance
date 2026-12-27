@@ -29,6 +29,11 @@ describe("parseTrackedEvent", () => {
     });
   });
 
+  it("accepts an answer to the notification launch prompt", () => {
+    const props = { prompt: "notification_launch", answer: "dismissed" };
+    expect(parseTrackedEvent(event({ name: "prompt_answered", props }))?.props).toEqual(props);
+  });
+
   it("rejects an unknown name, including prototype keys", () => {
     expect(parseTrackedEvent(event({ name: "made_up" }))).toBeNull();
     expect(parseTrackedEvent(event({ name: "toString" }))).toBeNull();

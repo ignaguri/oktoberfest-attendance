@@ -3737,6 +3737,10 @@
         "title": "Seguí de cerca a tu grupo",
         "body": "Activá las notificaciones para enterarte cuando tu grupo entre a una carpa o desbloquee logros."
       },
+      "drinkLogged": {
+        "title": "Seguí de cerca el festival",
+        "body": "Te avisamos cuando tus amigos entren a una carpa y cuando desbloquees un logro."
+      },
       "enable": "Activar",
       "openSettings": "Abrir ajustes",
       "notNow": "Ahora no",

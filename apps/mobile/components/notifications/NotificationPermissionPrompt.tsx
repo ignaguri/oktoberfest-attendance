@@ -21,7 +21,6 @@ interface NotificationPermissionPromptProps {
   isOpen: boolean;
   onClose: () => void;
   onEnable: () => Promise<void>;
-  onSkip: () => void;
 }
 
 /**
@@ -34,7 +33,6 @@ export function NotificationPermissionPrompt({
   isOpen,
   onClose,
   onEnable,
-  onSkip,
 }: NotificationPermissionPromptProps) {
   const { t } = useTranslation();
 
@@ -109,10 +107,7 @@ export function NotificationPermissionPrompt({
           <Button
             variant="link"
             className="w-full"
-            onPress={() => {
-              onSkip();
-              onClose();
-            }}
+            onPress={onClose}
             accessibilityLabel={t("profile.notifications.skip")}
           >
             <ButtonText className="text-typography-500">
