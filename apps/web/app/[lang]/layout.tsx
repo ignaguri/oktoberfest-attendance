@@ -12,6 +12,7 @@ import { GA_ID } from "@/lib/constants";
 import { DataProvider } from "@/lib/data/query-client";
 import { I18nProvider } from "@/lib/i18n/client";
 import { randomOgImage } from "@/lib/marketing/openGraph";
+import { toSupportedLanguage } from "@/lib/utils/marketingUrl";
 import { APP_VERSION } from "@/lib/version";
 
 import { SerwistProvider } from "../serwist-provider";
@@ -76,7 +77,8 @@ export default async function RootLayout({
   children: React.ReactNode;
   params: Promise<{ lang: string }>;
 }) {
-  const { lang } = await params;
+  const { lang: langParam } = await params;
+  const lang = toSupportedLanguage(langParam);
 
   return (
     <ViewTransitions>
@@ -84,7 +86,7 @@ export default async function RootLayout({
         <body className="bg-slate-50">
           <SerwistProvider swUrl="/serwist/sw.js">
             <DataProvider>
-              <I18nProvider>{children}</I18nProvider>
+              <I18nProvider lang={lang}>{children}</I18nProvider>
             </DataProvider>
             <Toaster richColors closeButton />
             <SpeedInsights />

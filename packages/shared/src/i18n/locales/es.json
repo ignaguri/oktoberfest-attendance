@@ -1604,7 +1604,6 @@
         "es": "Español",
         "fr": "Français"
       },
-      "updateSuccess": "Preferencia de idioma actualizada",
       "updateError": "Error al actualizar la preferencia de idioma"
     },
     "about": {

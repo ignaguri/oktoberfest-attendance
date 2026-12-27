@@ -1,5 +1,7 @@
 import { i18n, initI18n } from "@prostcounter/shared/i18n/core";
 
+import { toSupportedLanguage } from "@/lib/utils/marketingUrl";
+
 // Initialize i18n for server
 initI18n();
 
@@ -8,14 +10,14 @@ initI18n();
  *
  * @example
  * ```tsx
- * export default async function Page() {
- *   const t = getTranslations();
+ * export default async function Page({ params }) {
+ *   const t = getTranslations((await params).lang);
  *   return <h1>{t('groups.pageTitle')}</h1>;
  * }
  * ```
  */
-export function getTranslations() {
-  return i18n.getFixedT("en");
+export function getTranslations(lang: string) {
+  return i18n.getFixedT(toSupportedLanguage(lang));
 }
 
 /**

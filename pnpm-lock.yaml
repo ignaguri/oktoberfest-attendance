@@ -66,6 +66,9 @@ overrides:
 pnpmfileChecksum: sha256-TNnVIzoSa63uCZCyJak9CxiQ26U6+IvHw+ybY4cty/8=
 
 patchedDependencies:
+  next-view-transitions@0.3.5:
+    hash: d63c275df67e4735fe0ce9597eabd2952aa76f3e26a3fcd7625d1ee20028147f
+    path: patches/next-view-transitions@0.3.5.patch
   react-native@0.88.2:
     hash: 7b8208dd1323ccabd5a2c934664f26c1c9f97b85aa0774b968aaa8cb717f3d58
     path: patches/react-native@0.88.2.patch
@@ -536,7 +539,7 @@ importers:
         version: 0.4.6(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       next-view-transitions:
         specifier: ^0.3.5
-        version: 0.3.5(next@16.5.3(@babel/core@7.29.7)(@opentelemetry/api@1.10.0)(@playwright/test@1.66.1)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        version: 0.3.5(patch_hash=d63c275df67e4735fe0ce9597eabd2952aa76f3e26a3fcd7625d1ee20028147f)(next@16.5.3(@babel/core@7.29.7)(@opentelemetry/api@1.10.0)(@playwright/test@1.66.1)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       qrcode:
         specifier: ^1.5.4
         version: 1.5.4
@@ -19281,7 +19284,7 @@ snapshots:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
 
-  next-view-transitions@0.3.5(next@16.5.3(@babel/core@7.29.7)(@opentelemetry/api@1.10.0)(@playwright/test@1.66.1)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
+  next-view-transitions@0.3.5(patch_hash=d63c275df67e4735fe0ce9597eabd2952aa76f3e26a3fcd7625d1ee20028147f)(next@16.5.3(@babel/core@7.29.7)(@opentelemetry/api@1.10.0)(@playwright/test@1.66.1)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
       next: 16.5.3(@babel/core@7.29.7)(@opentelemetry/api@1.10.0)(@playwright/test@1.66.1)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react: 19.3.1

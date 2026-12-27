@@ -4,80 +4,52 @@ import {
   changeLanguage,
   i18n,
   I18nextProvider,
-  initI18n,
   SUPPORTED_LANGUAGES,
   Trans as TransBase,
   useTranslation as useTranslationBase,
 } from "@prostcounter/shared/i18n";
+import type { SupportedLanguage } from "@prostcounter/shared/i18n";
 import type { TFunction } from "i18next";
 import type { ReactNode } from "react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 
 import { useCurrentProfile } from "@/lib/data";
 import { detectBrowserLanguage } from "@/lib/utils/detectLanguage";
-import { getLangCookie, setLangCookie } from "@/lib/utils/langCookie";
 
-/**
- * Detect the initial language synchronously from cookie or browser.
- * Called once at module load to initialize i18n with the correct language
- * before any React rendering, eliminating the blank flash for anonymous users.
- */
-function detectInitialLanguage(): string {
-  const supported = [...SUPPORTED_LANGUAGES] as string[];
-
-  // 1. Check cookie (returning visitor)
-  const cookieLang = getLangCookie();
-  if (cookieLang && supported.includes(cookieLang)) {
-    return cookieLang;
-  }
-
-  // 2. Detect from browser (first visit)
-  const browserLang = detectBrowserLanguage(supported);
-
-  // Persist for next visit
-  setLangCookie(browserLang);
-
-  return browserLang;
-}
-
-// Initialize i18n synchronously with the detected language
-initI18n(detectInitialLanguage());
+import { applyLanguage } from "./applyLanguage";
+import { instanceFor } from "./instances";
 
 /**
  * I18n Provider for the web app.
- * For anonymous users, language is already set synchronously via cookie/browser detection.
- * For authenticated users, applies the saved preferred_language from their profile.
+ * Renders in the language of the route, which the rewrites pick from the cookie
+ * or the browser. Signed-in users then get their profile's language if it differs.
  */
-export function I18nProvider({ children }: { children: ReactNode }) {
+export function I18nProvider({ lang, children }: { lang: SupportedLanguage; children: ReactNode }) {
   const { data: profile } = useCurrentProfile();
   const hasAppliedProfile = useRef(false);
-  const [, forceUpdate] = useState(0);
+
+  // Client navigation can move to a route in another language (/de to /sign-in)
+  useLayoutEffect(() => {
+    if (i18n.language !== lang) {
+      void changeLanguage(lang);
+    }
+  }, [lang]);
 
   useEffect(() => {
     if (!profile || hasAppliedProfile.current) return;
+    hasAppliedProfile.current = true;
 
-    const applyProfileLanguage = async () => {
-      let languageToUse: string;
-
-      if (profile.preferred_language) {
-        languageToUse = profile.preferred_language;
-      } else {
-        languageToUse = detectBrowserLanguage([...SUPPORTED_LANGUAGES] as string[]);
-      }
-
-      if (i18n.language !== languageToUse) {
-        await changeLanguage(languageToUse);
-        setLangCookie(languageToUse);
-        forceUpdate((n) => n + 1);
-      }
-
-      hasAppliedProfile.current = true;
-    };
-
-    applyProfileLanguage();
+    // Even when it already matches: the cookie may be missing, and the next page depends on it
+    void applyLanguage(
+      profile.preferred_language || detectBrowserLanguage([...SUPPORTED_LANGUAGES]),
+    );
   }, [profile]);
 
-  return <I18nextProvider i18n={i18n}>{children}</I18nextProvider>;
+  // The browser uses the shared instance so changeLanguage and the date helpers
+  // apply to it; on the server that instance is shared between requests.
+  const instance = typeof window === "undefined" ? instanceFor(lang) : i18n;
+
+  return <I18nextProvider i18n={instance}>{children}</I18nextProvider>;
 }
 
 /**
@@ -95,11 +67,6 @@ export function useTranslation() {
  * Trans component for complex translations with embedded JSX
  */
 export { TransBase as Trans };
-
-/**
- * Get the current i18n instance
- */
-export { i18n };
 
 /**
  * Translate API error codes to localized messages

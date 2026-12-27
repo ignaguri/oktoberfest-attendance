@@ -1544,7 +1544,6 @@
         "es": "Espanol",
         "fr": "Francais"
       },
-      "updateSuccess": "Language preference updated",
       "updateError": "Failed to update language preference"
     },
     "about": {

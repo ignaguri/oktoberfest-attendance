@@ -1,9 +1,9 @@
 "use client";
 
-import { i18n, useTranslation } from "@/lib/i18n/client";
+import { useTranslation } from "@/lib/i18n/client";
 
 export default function ChildSafetyStandards() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
 
   return (
     <div className="container mx-auto max-w-4xl px-4 py-8">
@@ -16,6 +16,8 @@ export default function ChildSafetyStandards() {
             year: "numeric",
             month: "long",
             day: "numeric",
+            // The server renders in UTC; without this the Americas get the day before
+            timeZone: "UTC",
           })}
         </p>
 

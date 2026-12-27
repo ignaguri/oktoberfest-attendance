@@ -6,7 +6,7 @@
 import { standardSchemaResolver } from "@hookform/resolvers/standard-schema";
 import { ErrorCodes } from "@prostcounter/shared/errors";
 import { useTipCalculation } from "@prostcounter/shared/hooks";
-import { changeLanguage } from "@prostcounter/shared/i18n";
+import { SUPPORTED_LANGUAGES } from "@prostcounter/shared/i18n";
 import type { ProfileForm, TipMode } from "@prostcounter/shared/schemas";
 import { ProfileFormSchema } from "@prostcounter/shared/schemas";
 import { getTipModeLabels, TIP_MODES } from "@prostcounter/shared/utils";
@@ -26,7 +26,9 @@ import { PhotoPrivacySettings } from "@/components/ui/photo-privacy-settings";
 import { useDeleteProfile, useResetTutorial } from "@/hooks/useProfile";
 import { useCurrentProfile, useCurrentUser, useUpdateProfile } from "@/lib/data";
 import { ApiError } from "@/lib/api-client";
+import { applyLanguage } from "@/lib/i18n/applyLanguage";
 import { translateError, useTranslation } from "@/lib/i18n/client";
+import { detectBrowserLanguage } from "@/lib/utils/detectLanguage";
 
 export default function AccountForm() {
   const { t } = useTranslation();
@@ -176,18 +178,9 @@ export default function AccountForm() {
       // Update the profile in the database
       await updateProfileMutation({ preferred_language: language });
 
-      // Change the language immediately in i18n
-      if (language) {
-        await changeLanguage(language);
-      } else {
-        // Auto-detect and apply
-        const { detectBrowserLanguage } = await import("@/lib/utils/detectLanguage");
-        const { SUPPORTED_LANGUAGES } = await import("@prostcounter/shared/i18n");
-        const detected = detectBrowserLanguage([...SUPPORTED_LANGUAGES] as string[]);
-        await changeLanguage(detected);
-      }
-
-      toast.success(t("profile.languageSettings.updateSuccess"));
+      await applyLanguage(language || detectBrowserLanguage([...SUPPORTED_LANGUAGES]));
+      // The router still holds visited pages in the old language
+      window.location.reload();
     } catch {
       toast.error(t("profile.languageSettings.updateError"));
     }

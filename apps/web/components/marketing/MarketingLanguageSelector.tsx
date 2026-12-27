@@ -1,12 +1,12 @@
 "use client";
 
-import { changeLanguage, LANGUAGE_NAMES, SUPPORTED_LANGUAGES } from "@prostcounter/shared/i18n";
+import { LANGUAGE_NAMES, SUPPORTED_LANGUAGES } from "@prostcounter/shared/i18n";
 import { Globe } from "lucide-react";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { useCallback } from "react";
 
+import { applyLanguage } from "@/lib/i18n/applyLanguage";
 import { useMarketingLocale } from "@/lib/i18n/MarketingLocaleProvider";
-import { setLangCookie } from "@/lib/utils/langCookie";
 
 const LOCALE_PATTERN = /^\/(de|es)(\/|$)/;
 
@@ -44,26 +44,23 @@ function getLocalizedUrl(pathname: string, newLocale: string): string | null {
 
 export function MarketingLanguageSelector() {
   // The URL decides which language a marketing page is in, so the select follows
-  // the route rather than the global i18n state. It used to track the singleton,
-  // which the server renders as English no matter the path.
+  // the route rather than the global i18n state.
   const currentLang = useMarketingLocale();
   const pathname = usePathname();
-  const router = useRouter();
 
   const handleChange = useCallback(
     async (e: React.ChangeEvent<HTMLSelectElement>) => {
       const lang = e.target.value;
-      // Still updated so the preference carries into the app, which is not
-      // locale-routed and does read the singleton.
-      await changeLanguage(lang);
-      setLangCookie(lang);
+      // So the choice carries into the app, whose URLs have no language
+      await applyLanguage(lang);
 
       const newUrl = getLocalizedUrl(pathname, lang);
       if (newUrl && newUrl !== pathname) {
-        router.push(newUrl);
+        // A full load: the router still holds app pages prefetched in the old language
+        window.location.assign(newUrl);
       }
     },
-    [pathname, router],
+    [pathname],
   );
 
   return (
