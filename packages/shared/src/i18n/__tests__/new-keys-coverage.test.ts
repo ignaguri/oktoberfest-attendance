@@ -34,6 +34,19 @@ const REQUIRED_KEYS = [
   "joinGroup.invite.orInTheApp",
   "joinGroup.invite.openInApp",
   "joinGroup.invite.afterInstall",
+  // Creating a group
+  "groups.create.defaultName",
+  "groups.empty.startCrew",
+  // Invite card on Home
+  "home.inviteCard.title",
+  "home.inviteCard.bodyCreate",
+  "home.inviteCard.bodyGroups",
+  "home.inviteCard.bodyQr",
+  "home.inviteCard.actionCreate",
+  "home.inviteCard.actionGroups",
+  "home.inviteCard.actionQr",
+  "home.inviteCard.dismiss",
+  "home.inviteCard.dismissHint",
 ];
 
 function lookup(bundle: object, key: string): unknown {

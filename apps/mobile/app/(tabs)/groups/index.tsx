@@ -33,6 +33,7 @@ import { HStack } from "@/components/ui/hstack";
 import { Text } from "@/components/ui/text";
 import { View } from "@/components/ui/view";
 import { VStack } from "@/components/ui/vstack";
+import { useOpenNewGroup } from "@/hooks/useOpenNewGroup";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { IconColors } from "@/lib/constants/colors";
 import { useAdaptedGroups, useSyncRefresh } from "@/lib/database/adapted-hooks";
@@ -59,6 +60,7 @@ export default function GroupsScreen() {
     refetch,
   } = useAdaptedGroups(currentFestival?.id);
   const { syncAndRefresh, isSyncing } = useSyncRefresh();
+  const openNewGroup = useOpenNewGroup();
 
   // Handlers
   const handleGroupPress = useCallback(
@@ -77,15 +79,13 @@ export default function GroupsScreen() {
   }, []);
 
   const handleCreateSuccess = useCallback(
-    async (groupId: string) => {
+    (groupId: string) => {
       setIsCreateSheetOpen(false);
-      // Sync to pull the new group into local SQLite, then refresh
-      await syncAndRefresh();
       // Landing on the new group is the confirmation. A success dialog here would
-      // open on top of the group detail screen and block the invite buttons.
-      router.push(`/group-detail/${groupId}`);
+      // open on top of the group detail screen and block the QR code.
+      openNewGroup(groupId);
     },
-    [syncAndRefresh, router],
+    [openNewGroup],
   );
 
   const handleCarryOverSuccess = useCallback(

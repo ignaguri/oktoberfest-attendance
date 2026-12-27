@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   createMockChain,
   createMockSupabase,
+  mockSupabaseError,
   mockSupabaseNotFound,
   mockSupabaseSuccess,
 } from "../../__tests__/helpers/mock-supabase";
@@ -102,6 +103,29 @@ describe("Group Routes", () => {
         name: "Test Group",
         festivalId: "223e4567-e89b-12d3-a456-426614174000",
       });
+    });
+
+    it("answers 409 GROUP_NAME_TAKEN when the name is used in that festival", async () => {
+      vi.mocked(mockSupabase.rpc).mockResolvedValueOnce(
+        mockSupabaseError(
+          'duplicate key value violates unique constraint "unique_group_name_festival"',
+          "23505",
+        ) as never,
+      );
+
+      const req = createAuthRequest("/groups", {
+        method: "POST",
+        body: JSON.stringify({
+          name: "Test Group",
+          festivalId: "223e4567-e89b-12d3-a456-426614174000",
+          winningCriteria: "total_beers",
+        }),
+      });
+
+      const res = await app.request(req as Request);
+
+      expect(res.status).toBe(409);
+      expect(await res.json()).toMatchObject({ error: { code: "GROUP_NAME_TAKEN" } });
     });
 
     it("should validate required fields", async () => {

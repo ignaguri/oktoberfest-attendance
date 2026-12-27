@@ -1,7 +1,9 @@
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useApiClient } from "@prostcounter/shared/data";
 import { useCreateGroup } from "@prostcounter/shared/hooks";
 import { useTranslation } from "@prostcounter/shared/i18n";
-import { WinningCriteriaSchema } from "@prostcounter/shared/schemas";
+import { type GroupWithMembers, WinningCriteriaSchema } from "@prostcounter/shared/schemas";
+import { onlineManager } from "@tanstack/react-query";
 import { X } from "lucide-react-native";
 import { useCallback } from "react";
 import { Controller, useForm } from "react-hook-form";
@@ -33,7 +35,14 @@ import {
 } from "@/components/ui/select";
 import { Text } from "@/components/ui/text";
 import { VStack } from "@/components/ui/vstack";
+import { useAuth } from "@/lib/auth/AuthContext";
 import { Colors, IconColors } from "@/lib/constants/colors";
+import { useAdaptedProfile } from "@/lib/database/adapted-hooks";
+import {
+  createGroupWithFreeName,
+  getCrewOwnerName,
+  isGroupNameTaken,
+} from "@/lib/groups/create-group";
 import { logger } from "@/lib/logger";
 
 // Form validation schema
@@ -89,46 +98,74 @@ export function CreateGroupSheet({
   onSuccess,
 }: CreateGroupSheetProps) {
   const { t } = useTranslation();
+  const { user } = useAuth();
+  const userId = user?.id;
+  const { data: profile } = useAdaptedProfile(userId);
+  const apiClient = useApiClient();
   const createGroup = useCreateGroup();
+
+  const ownerName = getCrewOwnerName(profile);
+  const defaultName = ownerName ? t("groups.create.defaultName", { name: ownerName }) : "";
 
   const {
     control,
     handleSubmit,
     reset,
-    formState: { errors },
+    setError,
+    formState: { errors, isSubmitting },
   } = useForm<CreateGroupFormData>({
     resolver: zodResolver(CreateGroupFormSchema),
-    defaultValues: {
-      name: "",
-      winningCriteria: "total_beers",
-    },
+    values: { name: defaultName, winningCriteria: "total_beers" },
+    // The profile can load after the user started typing
+    resetOptions: { keepDirtyValues: true },
   });
+
+  // reset() inherits resetOptions, which would keep a typed name
+  const clearForm = useCallback(() => reset(undefined, { keepDirtyValues: false }), [reset]);
 
   const onSubmit = useCallback(
     async (data: CreateGroupFormData) => {
+      // Offline the mutation would wait for a connection instead of failing
+      if (!onlineManager.isOnline()) {
+        setError("root", { message: "groups.create.errors.failed" });
+        return;
+      }
       try {
-        const groupId = await createGroup.mutateAsync({
-          groupName: data.name,
-          festivalId,
-          winningCriteria: data.winningCriteria,
+        const groupId = await createGroupWithFreeName({
+          name: data.name,
+          userId,
+          canAddNumber: data.name === defaultName,
+          create: (groupName) =>
+            createGroup.mutateAsync({
+              groupName,
+              festivalId,
+              winningCriteria: data.winningCriteria,
+            }),
+          // One with other criteria isn't the group that was asked for
+          listGroups: async () =>
+            (await apiClient.groups.list({ festivalId })).data.filter(
+              (group: GroupWithMembers) => group.winningCriteria === data.winningCriteria,
+            ),
         });
 
-        reset();
+        clearForm();
         onSuccess(groupId);
       } catch (error) {
+        if (isGroupNameTaken(error)) {
+          setError("name", { message: "apiErrors.GROUP_NAME_TAKEN" });
+          return;
+        }
         logger.error("Failed to create group:", error);
-        // Error handling is done via the hook's error state
+        setError("root", { message: "groups.create.errors.failed" });
       }
     },
-    [createGroup, festivalId, reset, onSuccess],
+    [apiClient, createGroup, clearForm, defaultName, festivalId, setError, onSuccess, userId],
   );
 
   const handleClose = useCallback(() => {
-    reset();
+    clearForm();
     onClose();
-  }, [reset, onClose]);
-
-  const isSubmitting = createGroup.loading;
+  }, [clearForm, onClose]);
 
   return (
     <Actionsheet isOpen={isOpen} onClose={handleClose}>
@@ -227,6 +264,10 @@ export function CreateGroupSheet({
             <Text className="text-sm text-typography-500">{t("groups.create.criteriaHelp")}</Text>
           </VStack>
         </ActionsheetScrollView>
+
+        {errors.root?.message && (
+          <Text className="w-full px-2 pt-3 text-sm text-error-600">{t(errors.root.message)}</Text>
+        )}
 
         {/* Footer Buttons */}
         <HStack className="w-full gap-3 px-2 pt-3">

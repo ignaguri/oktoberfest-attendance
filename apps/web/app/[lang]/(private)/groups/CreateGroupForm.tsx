@@ -5,6 +5,7 @@
 // See: https://github.com/colinhacks/zod/issues/4879
 import { standardSchemaResolver } from "@hookform/resolvers/standard-schema";
 import { useFestival } from "@prostcounter/shared/contexts";
+import { ErrorCodes } from "@prostcounter/shared/errors";
 import type { CreateGroupForm as CreateGroupFormData } from "@prostcounter/shared/schemas";
 import { CreateGroupFormSchema } from "@prostcounter/shared/schemas";
 import { useTransitionRouter } from "next-view-transitions";
@@ -47,8 +48,13 @@ export const CreateGroupForm = () => {
         router.push(`/groups/${groupId}`);
         toast.success(t("notifications.success.groupCreated"));
       }
-    } catch {
-      toast.error(t("groups.create.errors.failed"));
+    } catch (error) {
+      const code = (error as { code?: string })?.code;
+      toast.error(
+        code === ErrorCodes.GROUP_NAME_TAKEN
+          ? t("apiErrors.GROUP_NAME_TAKEN")
+          : t("groups.create.errors.failed"),
+      );
     }
   };
 

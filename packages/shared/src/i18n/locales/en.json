@@ -300,6 +300,7 @@
     "create": {
       "title": "Create Group",
       "nameLabel": "Group Name",
+      "defaultName": "{{name}}'s crew",
       "namePlaceholder": "Enter group name",
       "winningCriteria": "Winning Criteria",
       "criteriaLabel": "Competition Type",
@@ -602,6 +603,7 @@
     "empty": {
       "title": "No groups yet",
       "description": "You haven't joined any groups for this festival yet. Create or join a group to compete with friends!",
+      "startCrew": "Start a crew and show the QR",
       "action": "Create or Join a Group"
     }
   },
@@ -3257,6 +3259,17 @@
     "saved": "Saved!"
   },
   "home": {
+    "inviteCard": {
+      "title": "Drinking with someone?",
+      "bodyCreate": "Start a crew and let them scan your QR.",
+      "bodyGroups": "Your crew is waiting in your groups.",
+      "bodyQr": "Let them scan your QR to join {{name}}.",
+      "actionCreate": "Start a crew",
+      "actionGroups": "Open groups",
+      "actionQr": "Show the QR",
+      "dismiss": "Not now",
+      "dismissHint": "Hides this card for this festival"
+    },
     "festivalStatus": {
       "currentDay": "It's day {{currentDay}} / {{totalDays}}",
       "startsInOneDay": "Starts tomorrow!",
@@ -3721,7 +3734,7 @@
     "CANNOT_REMOVE_SELF": "You cannot remove yourself. Use leave group instead.",
     "USER_NOT_GROUP_MEMBER": "User is not a member of this group.",
     "GROUP_ALREADY_CARRIED_OVER": "This group is already in that festival.",
-    "GROUP_NAME_TAKEN": "You already have a group with this name in that festival.",
+    "GROUP_NAME_TAKEN": "That name is taken for this festival. Try another one.",
     "ATTENDANCE_NOT_FOUND": "Attendance record not found.",
     "DUPLICATE_ATTENDANCE": "You already have an attendance for this date.",
     "INVALID_DATE": "Invalid date.",

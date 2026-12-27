@@ -46,6 +46,10 @@ export class SupabaseGroupRepository implements IGroupRepository {
     });
 
     if (error) {
+      // UNIQUE (name, festival_id) spans all users, not just this one
+      if (error.code === PgErrorCode.UNIQUE_VIOLATION) {
+        throw new ConflictError(ErrorCodes.GROUP_NAME_TAKEN);
+      }
       throw new DatabaseError(`Failed to create group: ${error.message}`);
     }
 

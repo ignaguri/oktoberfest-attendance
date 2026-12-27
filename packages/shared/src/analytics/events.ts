@@ -31,6 +31,7 @@ export const TRACKED_PROMPTS = [
   "crowd_report",
   "app_update",
   "festival_alert",
+  "invite_card",
 ] as const;
 export type TrackedPrompt = (typeof TRACKED_PROMPTS)[number];
 

@@ -300,6 +300,7 @@
     "create": {
       "title": "Gruppe erstellen",
       "nameLabel": "Gruppenname",
+      "defaultName": "Crew von {{name}}",
       "namePlaceholder": "Gruppennamen eingeben",
       "winningCriteria": "Gewinnkriterium",
       "criteriaLabel": "Wettbewerbstyp",
@@ -402,7 +403,7 @@
       "inviteLink": "Einladungslink",
       "inviteLinkDescription": "Teile diesen Link mit Personen, die du in deine Gruppe einladen möchten.",
       "tokenExpiresTitle": "⏰ Token läuft in 7 Tagen ab",
-      "tokenExpiresDescription": "Erstellen du einen neuen Link, wenn der aktuelle abläuft, um sicherzustellen, dass deine Einladungen aktiv bleiben.",
+      "tokenExpiresDescription": "Erstelle einen neuen Link, wenn der aktuelle abläuft, um sicherzustellen, dass deine Einladungen aktiv bleiben.",
       "generatePrompt": "Neuen Einladungslink erstellen ↓",
       "generateButton": "Neuen Einladungslink erstellen",
       "copyLink": "Link kopieren",
@@ -601,7 +602,8 @@
     },
     "empty": {
       "title": "Noch keine Gruppen",
-      "description": "du bist noch keiner Gruppe für dieses Festival beigetreten. Erstellen du eine Gruppe oder trete einer bei, um mit Freunden zu konkurrieren!",
+      "description": "Du bist noch keiner Gruppe für dieses Festival beigetreten. Erstelle eine Gruppe oder tritt einer bei, um mit Freunden zu konkurrieren!",
+      "startCrew": "Crew starten und QR-Code zeigen",
       "action": "Gruppe erstellen oder beitreten"
     }
   },
@@ -3494,6 +3496,17 @@
     "saved": "Gespeichert!"
   },
   "home": {
+    "inviteCard": {
+      "title": "Trinkst du mit jemandem?",
+      "bodyCreate": "Starte eine Crew und lass die anderen deinen QR-Code scannen.",
+      "bodyGroups": "Deine Crew wartet in deinen Gruppen.",
+      "bodyQr": "Mit deinem QR-Code kommen die anderen in {{name}}.",
+      "actionCreate": "Crew starten",
+      "actionGroups": "Gruppen öffnen",
+      "actionQr": "QR-Code zeigen",
+      "dismiss": "Nicht jetzt",
+      "dismissHint": "Blendet diese Karte für dieses Festival aus"
+    },
     "festivalStatus": {
       "currentDay": "Es ist Tag {{currentDay}} / {{totalDays}}",
       "startsInOneDay": "Beginnt morgen!",
@@ -3958,7 +3971,7 @@
     "CANNOT_REMOVE_SELF": "du kannst dich nicht selbst entfernen. Verwende 'Gruppe verlassen'.",
     "USER_NOT_GROUP_MEMBER": "Benutzer ist kein Mitglied dieser Gruppe.",
     "GROUP_ALREADY_CARRIED_OVER": "Diese Gruppe ist bereits bei diesem Festival.",
-    "GROUP_NAME_TAKEN": "Du hast bei diesem Festival bereits eine Gruppe mit diesem Namen.",
+    "GROUP_NAME_TAKEN": "Dieser Name ist bei diesem Festival schon vergeben. Probier einen anderen.",
     "ATTENDANCE_NOT_FOUND": "Besuchseintrag nicht gefunden.",
     "DUPLICATE_ATTENDANCE": "du hast bereits einen Besuch für dieses Datum.",
     "INVALID_DATE": "Ungültiges Datum.",

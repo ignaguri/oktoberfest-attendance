@@ -1,3 +1,4 @@
+import { useFestival } from "@prostcounter/shared/contexts";
 import { ErrorCodes } from "@prostcounter/shared/errors";
 import { useJoinGroupByToken } from "@prostcounter/shared/hooks";
 import { useTranslation } from "@prostcounter/shared/i18n";
@@ -14,14 +15,17 @@ import { MugLoader } from "@/components/ui/mug-loader";
 import { Text } from "@/components/ui/text";
 import { View } from "@/components/ui/view";
 import { VStack } from "@/components/ui/vstack";
+import { useGroupFestivalSync } from "@/hooks/useGroupFestivalSync";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { IconColors } from "@/lib/constants/colors";
+import { useSyncRefresh } from "@/lib/database/adapted-hooks";
 
 type JoinStatus = "loading" | "success" | "error" | "already_member";
 
 interface JoinResult {
   groupId?: string;
   groupName?: string;
+  groupFestivalId?: string;
   errorMessage?: string;
   canRetry?: boolean;
 }
@@ -36,6 +40,9 @@ function JoinGroupContent() {
   const { token } = useLocalSearchParams<{ token: string }>();
   const { isAuthenticated } = useAuth();
   const joinGroupByToken = useJoinGroupByToken();
+  const { syncAndRefresh } = useSyncRefresh();
+  const { currentFestival } = useFestival();
+  const festivalId = currentFestival?.id;
   const { ask } = useNotificationAsk();
 
   const [status, setStatus] = useState<JoinStatus>("loading");
@@ -69,6 +76,7 @@ function JoinGroupContent() {
       setResult({
         groupId: response.group.id,
         groupName: response.group.name,
+        groupFestivalId: response.group.festivalId,
       });
     } catch (error: any) {
       const errorMessage = error?.message || "";
@@ -107,19 +115,34 @@ function JoinGroupContent() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token, isAuthenticated]);
 
-  const handleViewGroup = () => {
-    if (result.groupId) {
-      router.replace(`/group-detail/${result.groupId}`);
-    }
-  };
+  // The Groups tab only lists the selected festival's groups
+  useGroupFestivalSync(result.groupId, result.groupFestivalId);
 
+  // The Groups tab reads from local SQLite. Opened from a link, the festival can
+  // load after the join, and a sync without one pulls nothing
+  const isMember = status === "success" || status === "already_member";
+  useEffect(() => {
+    if (isMember && festivalId) {
+      void syncAndRefresh();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isMember, festivalId]);
+
+  // dismissTo and not replace, see navigateToNotificationRoute
   const handleGoToGroups = () => {
-    router.replace("/(tabs)/groups");
+    router.dismissTo("/(tabs)/groups");
   };
 
   const handleGoHome = () => {
-    // @ts-ignore - Root route "/" works at runtime but isn't in typed routes with NativeTabs
-    router.replace("/");
+    router.dismissTo("/(tabs)/home");
+  };
+
+  const handleViewGroup = () => {
+    if (result.groupId) {
+      // Opened from a link, nothing lies below this screen to go back to
+      handleGoToGroups();
+      router.push(`/group-detail/${result.groupId}`);
+    }
   };
 
   // Loading state

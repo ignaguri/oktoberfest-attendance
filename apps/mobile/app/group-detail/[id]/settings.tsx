@@ -59,6 +59,7 @@ import { Colors, IconColors } from "@/lib/constants/colors";
 import { useSyncRefresh } from "@/lib/database/adapted-hooks";
 import { useOfflineSafe } from "@/lib/database/offline-provider";
 import { removeLeftGroup } from "@/lib/database/sync/pull-groups";
+import { hasLostGroupAccess } from "@/lib/groups/group-access";
 import { logger } from "@/lib/logger";
 
 // Form validation schema
@@ -245,8 +246,8 @@ export default function GroupSettingsScreen() {
     );
   }
 
-  // Error state
-  if (groupError) {
+  // Error state; a failed refresh keeps the group that is already loaded
+  if (groupError && (!group || hasLostGroupAccess(groupError))) {
     return (
       <View className="flex-1 items-center justify-center bg-background-50">
         <ErrorState error={groupError} onRetry={refetchGroup} />

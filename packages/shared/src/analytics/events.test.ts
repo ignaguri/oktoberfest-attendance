@@ -29,8 +29,8 @@ describe("parseTrackedEvent", () => {
     });
   });
 
-  it("accepts an answer to the notification launch prompt", () => {
-    const props = { prompt: "notification_launch", answer: "dismissed" };
+  it.each(["notification_launch", "invite_card"])("accepts an answer to %s", (prompt) => {
+    const props = { prompt, answer: "dismissed" };
     expect(parseTrackedEvent(event({ name: "prompt_answered", props }))?.props).toEqual(props);
   });
 
