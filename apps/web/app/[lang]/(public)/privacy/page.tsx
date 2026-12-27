@@ -52,16 +52,25 @@ export default function PrivacyPolicy() {
           </ul>
 
           <h3 className="mt-6 mb-3 text-xl font-medium">2.2 Information from Social Login</h3>
-          <p>When you sign in using Google or Facebook, we receive:</p>
+          <p>When you sign in using Google or Apple, we receive:</p>
           <ul className="ml-4 list-inside list-disc space-y-2">
-            <li>Your name and email address</li>
+            <li>
+              Your name and email address. With Apple, you can hide your email address and change
+              the name
+            </li>
             <li>Profile picture (if you choose to use it)</li>
             <li>Basic profile information as permitted by the social platform</li>
           </ul>
 
           <h3 className="mt-6 mb-3 text-xl font-medium">2.3 Automatically Collected Information</h3>
           <ul className="ml-4 list-inside list-disc space-y-2">
-            <li>Usage analytics through Google Analytics (anonymized)</li>
+            <li>
+              Visits to our website through Vercel Web Analytics: the page, the site you came from,
+              your approximate location (country, region and city), and your browser, operating
+              system and type of device. It doesn&apos;t use cookies and can&apos;t recognize you
+              for longer than 24 hours. We remove invite links, share links and account IDs before
+              anything is sent
+            </li>
             <li>
               In-app usage events while you are signed in (screens you open, flows you start or
               leave, prompts you answer), stored with your account to improve the app. They are
@@ -132,10 +141,14 @@ export default function PrivacyPolicy() {
               Share your real-time location with your group members and accepted friends when you
               opt in to location sharing in the mobile app
             </li>
+            <li>
+              Send you an occasional email about upcoming festivals. Every one has an unsubscribe
+              link, and we can see which of its links you open
+            </li>
           </ul>
           <p className="mt-4">
-            <strong>We do not:</strong> Send marketing emails, sell your data, or use your
-            information for advertising purposes.
+            <strong>We do not:</strong> Sell your data or use your information for advertising
+            purposes.
           </p>
         </section>
 
@@ -152,7 +165,7 @@ export default function PrivacyPolicy() {
               <strong>Supabase:</strong> Database and authentication services
             </li>
             <li>
-              <strong>Google Analytics:</strong> Anonymous usage statistics
+              <strong>Vercel:</strong> Website hosting and visit statistics
             </li>
             <li>
               <strong>Vexo:</strong> Mobile app session replays and usage heatmaps
@@ -165,6 +178,20 @@ export default function PrivacyPolicy() {
             </li>
             <li>
               <strong>Firebase:</strong> Push notification infrastructure
+            </li>
+            <li>
+              <strong>Expo:</strong> Push notification delivery and app updates
+            </li>
+            <li>
+              <strong>Resend:</strong> Account emails, festival emails and the feedback you send us
+            </li>
+            <li>
+              <strong>hCaptcha:</strong> Protection against bots when you sign up, sign in with a
+              password or reset it
+            </li>
+            <li>
+              <strong>Google Maps (Android) and Apple Maps (iPhone):</strong> The map for location
+              sharing
             </li>
           </ul>
 
@@ -202,9 +229,8 @@ export default function PrivacyPolicy() {
         <section>
           <h2 className="mb-4 text-2xl font-semibold">6. Data Retention</h2>
           <p>
-            We retain your personal information for up to 3 years from your last activity on the
-            platform. After this period, your data will be automatically deleted unless you actively
-            use the service.
+            We keep your personal information for as long as you have an account. You can delete
+            your account at any time.
           </p>
           <p className="mt-4">
             <strong>Location data:</strong> location points are short-lived and are automatically
@@ -314,8 +340,7 @@ export default function PrivacyPolicy() {
             <li>Basic functionality of the web application</li>
           </ul>
           <p className="mt-4">
-            We do not use tracking cookies for advertising or marketing purposes. Google Analytics
-            is configured to anonymize IP addresses and respect user privacy.
+            We don&apos;t use cookies for statistics, advertising or marketing.
           </p>
         </section>
 
@@ -332,8 +357,8 @@ export default function PrivacyPolicy() {
           <h2 className="mb-4 text-2xl font-semibold">11. International Data Transfers</h2>
           <p>
             Your data may be processed and stored outside of Germany through our service providers
-            (Supabase, Google, etc.). These transfers are protected by appropriate safeguards
-            including standard contractual clauses and adequacy decisions.
+            (Supabase, Vercel, Google, etc.). These transfers are protected by appropriate
+            safeguards including standard contractual clauses and adequacy decisions.
           </p>
         </section>
 
