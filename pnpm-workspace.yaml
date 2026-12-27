@@ -18,7 +18,6 @@ onlyBuiltDependencies:
   - "@shopify/react-native-skia"
   - "@swc/core"
   - "@tailwindcss/oxide"
-  - "@vercel/speed-insights"
   - esbuild
   - protobufjs
   - sharp

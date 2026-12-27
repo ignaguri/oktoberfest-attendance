@@ -74,8 +74,10 @@ const nextConfig: NextConfig = {
             // there is no default-src, so frames, XHR and styles are already
             // unrestricted and need no entry of their own.
             value:
-              "script-src 'self' 'unsafe-eval' 'unsafe-inline' https://vercel.live https://va.vercel-scripts.com https://www.gstatic.com https://fcm.googleapis.com https://www.googleapis.com https://www.googletagmanager.com https://hcaptcha.com https://*.hcaptcha.com",
+              "script-src 'self' 'unsafe-eval' 'unsafe-inline' https://vercel.live https://va.vercel-scripts.com https://www.gstatic.com https://fcm.googleapis.com https://www.googleapis.com https://hcaptcha.com https://*.hcaptcha.com",
           },
+          // Page URLs can hold invite and share tokens, so requests only name the site.
+          { key: "Referrer-Policy", value: "strict-origin" },
         ],
       },
       {

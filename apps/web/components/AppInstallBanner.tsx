@@ -7,7 +7,7 @@ import { useCallback, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { useNotifications } from "@/contexts/NotificationContext";
-import { useInstallBanner, type Store } from "@/hooks/use-install-banner";
+import { useInstallBanner } from "@/hooks/use-install-banner";
 import { ANDROID_PLAY_STORE_URL, IOS_APP_STORE_URL } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
@@ -32,7 +32,7 @@ export default function AppInstallBanner() {
     canAddToHomeScreen,
     triggerInstall,
     dismiss,
-    trackStoreClick,
+    handleStoreClick,
     iosInstructionsOpen,
     toggleIosInstructions,
     desktopQrOpen,
@@ -76,24 +76,24 @@ export default function AppInstallBanner() {
             canAddToHomeScreen={canAddToHomeScreen}
             iosInstructionsOpen={iosInstructionsOpen}
             toggleIosInstructions={toggleIosInstructions}
-            onStoreClick={() => trackStoreClick("ios")}
+            onStoreClick={handleStoreClick}
             onDismiss={handleClose}
           />
         )}
         {variant === "android" && (
-          <AndroidContent onStoreClick={() => trackStoreClick("android")} onDismiss={handleClose} />
+          <AndroidContent onStoreClick={handleStoreClick} onDismiss={handleClose} />
         )}
         {variant === "desktop-pwa" && (
           <DesktopPwaContent
             installPWA={triggerInstall}
             qrOpen={desktopQrOpen}
             toggleQr={toggleDesktopQr}
-            onStoreClick={trackStoreClick}
+            onStoreClick={handleStoreClick}
             onDismiss={handleClose}
           />
         )}
         {variant === "desktop-qr" && (
-          <DesktopQrContent onStoreClick={trackStoreClick} onDismiss={handleClose} />
+          <DesktopQrContent onStoreClick={handleStoreClick} onDismiss={handleClose} />
         )}
       </div>
     </div>
@@ -210,7 +210,7 @@ function DesktopPwaContent({
   installPWA: () => void;
   qrOpen: boolean;
   toggleQr: () => void;
-  onStoreClick: (store: Store) => void;
+  onStoreClick: () => void;
   onDismiss: () => void;
 }) {
   const { t } = useTranslation();
@@ -244,7 +244,7 @@ function DesktopQrContent({
   onStoreClick,
   onDismiss,
 }: {
-  onStoreClick: (store: Store) => void;
+  onStoreClick: () => void;
   onDismiss: () => void;
 }) {
   const { t } = useTranslation();
@@ -263,7 +263,7 @@ function DesktopQrContent({
   );
 }
 
-function PhoneSection({ onStoreClick }: { onStoreClick: (store: Store) => void }) {
+function PhoneSection({ onStoreClick }: { onStoreClick: () => void }) {
   const { t } = useTranslation();
   return (
     <div className="flex flex-col items-center gap-3 pt-2">
@@ -279,7 +279,7 @@ function PhoneSection({ onStoreClick }: { onStoreClick: (store: Store) => void }
           href={IOS_APP_STORE_URL}
           target="_blank"
           rel="noopener noreferrer"
-          onClick={() => onStoreClick("ios")}
+          onClick={onStoreClick}
           className="inline-flex items-center justify-center rounded-md bg-black px-3 py-2 text-xs font-medium text-white transition hover:bg-gray-800"
         >
           <Download className="mr-2 size-3.5" />
@@ -289,7 +289,7 @@ function PhoneSection({ onStoreClick }: { onStoreClick: (store: Store) => void }
           href={ANDROID_PLAY_STORE_URL}
           target="_blank"
           rel="noopener noreferrer"
-          onClick={() => onStoreClick("android")}
+          onClick={onStoreClick}
           className="inline-flex items-center justify-center rounded-md bg-black px-3 py-2 text-xs font-medium text-white transition hover:bg-gray-800"
         >
           <Download className="mr-2 size-3.5" />

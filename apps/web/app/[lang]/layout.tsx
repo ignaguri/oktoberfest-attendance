@@ -1,14 +1,12 @@
 import "@/styles/globals.css";
 
-import { GoogleAnalytics } from "@next/third-parties/google";
 import { DEV_URL, IS_PROD, PROD_URL } from "@prostcounter/shared/constants";
 import { SUPPORTED_LANGUAGES } from "@prostcounter/shared/i18n/core";
-import { SpeedInsights } from "@vercel/speed-insights/next";
 import type { Metadata } from "next";
 import { ViewTransitions } from "next-view-transitions";
 
+import { VisitCounter } from "@/components/Analytics/VisitCounter";
 import { Toaster } from "@/components/ui/sonner";
-import { GA_ID } from "@/lib/constants";
 import { DataProvider } from "@/lib/data/query-client";
 import { I18nProvider } from "@/lib/i18n/client";
 import { randomOgImage } from "@/lib/marketing/openGraph";
@@ -89,8 +87,7 @@ export default async function RootLayout({
               <I18nProvider lang={lang}>{children}</I18nProvider>
             </DataProvider>
             <Toaster richColors closeButton />
-            <SpeedInsights />
-            {IS_PROD && <GoogleAnalytics gaId={GA_ID} />}
+            <VisitCounter />
           </SerwistProvider>
         </body>
       </html>

@@ -13,10 +13,16 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 /**
  * Web path segments whose next segment is a dynamic value. Mirrors the
  * [id] routes under apps/web/app/[lang]/(private): groups/[id],
- * group-settings/[id], user/[id]. user/[id] may be a username, which is why
- * this is by parent and not by "looks like an id".
+ * group-settings/[id], user/[id], plus the public share link w/[token].
+ * user/[id] may be a username, which is why this is by parent and not by
+ * "looks like an id".
  */
-const WEB_DYNAMIC_PARENTS: ReadonlySet<string> = new Set(["groups", "group-settings", "user"]);
+const WEB_DYNAMIC_PARENTS: ReadonlySet<string> = new Set([
+  "groups",
+  "group-settings",
+  "user",
+  "w",
+]);
 
 /** Mobile: expo-router segments are already templates ("[id]"); drop "(tabs)"-style groups. */
 export function screenFromSegments(segments: readonly string[]): string {
