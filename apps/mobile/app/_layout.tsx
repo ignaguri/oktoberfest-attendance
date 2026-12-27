@@ -9,7 +9,14 @@ import { ApiClientProvider } from "@prostcounter/shared/data";
 import { UnlockQueueProvider } from "@prostcounter/shared/hooks";
 import { I18nextProvider } from "@prostcounter/shared/i18n";
 import { i18n } from "@prostcounter/shared/i18n";
-import { Stack, usePathname, useRootNavigationState, useRouter, useSegments } from "expo-router";
+import {
+  Stack,
+  useGlobalSearchParams,
+  usePathname,
+  useRootNavigationState,
+  useRouter,
+  useSegments,
+} from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { ArrowUpCircle } from "lucide-react-native";
 import { useEffect, useRef, useState } from "react";
@@ -57,6 +64,12 @@ import {
 } from "@/lib/database/background-sync";
 import { OfflineDataProvider } from "@/lib/database/offline-provider";
 import { mobileFestivalStorage } from "@/lib/festival-storage";
+import {
+  clearPendingInvite,
+  getInviteTokenFromRoute,
+  readPendingInvite,
+  savePendingInvite,
+} from "@/lib/groups/pending-invite";
 import { initMobileI18n } from "@/lib/i18n";
 import { LiveActivityController } from "@/lib/live-activity/LiveActivityController";
 import { LocationProvider } from "@/lib/location";
@@ -103,6 +116,10 @@ function NavigationGuard({ children }: { children: React.ReactNode }) {
   const { isAuthenticated, isLoading } = useAuth();
   const segments = useSegments();
   const router = useRouter();
+  const inviteToken = getInviteTokenFromRoute(
+    segments,
+    useGlobalSearchParams<{ token?: string }>(),
+  );
 
   useEffect(() => {
     if (isLoading) return;
@@ -110,34 +127,71 @@ function NavigationGuard({ children }: { children: React.ReactNode }) {
     const inAuthGroup = segments[0] === "(auth)";
 
     if (!isAuthenticated && !inAuthGroup) {
+      if (inviteToken) {
+        savePendingInvite(inviteToken);
+      }
       router.replace("/(auth)/sign-in");
     } else if (isAuthenticated && inAuthGroup) {
       // @ts-ignore - Root route "/" works at runtime but isn't in typed routes with NativeTabs
       router.replace("/");
     }
-  }, [isAuthenticated, isLoading, segments, router]);
+  }, [isAuthenticated, isLoading, segments, router, inviteToken]);
 
   return <>{children}</>;
 }
 
-// Navigates on notification taps once the router has settled. "/" is only
+// True once the user is signed in and the router has settled. "/" is only
 // ever the (tabs) index Redirect, and the auth group is about to be replaced by
 // NavigationGuard, so routing from either would be clobbered right after.
-function NotificationResponseHandler() {
+function useCanNavigateAfterLaunch(): boolean {
   const { isAuthenticated, isLoading } = useAuth();
   const segments = useSegments();
   const pathname = usePathname();
   const rootNavigationState = useRootNavigationState();
 
-  const canNavigate =
+  return (
     Platform.OS !== "web" &&
     !!rootNavigationState?.key &&
     !isLoading &&
     isAuthenticated &&
     segments[0] !== "(auth)" &&
-    pathname !== "/";
+    pathname !== "/"
+  );
+}
 
-  useNotificationResponseNavigation(canNavigate);
+// Navigates on notification taps
+function NotificationResponseHandler() {
+  useNotificationResponseNavigation(useCanNavigateAfterLaunch());
+
+  return null;
+}
+
+// Opens a group invite again that NavigationGuard had to send to sign-in
+function PendingInviteHandler() {
+  const canNavigate = useCanNavigateAfterLaunch();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (!canNavigate) {
+      return;
+    }
+
+    // The router can move once more right after sign-in; the next run takes over
+    let isCancelled = false;
+    const openPendingInvite = async () => {
+      const token = await readPendingInvite();
+      if (!token || isCancelled) {
+        return;
+      }
+      clearPendingInvite();
+      router.push(`/join-group/${encodeURIComponent(token)}`);
+    };
+    openPendingInvite();
+
+    return () => {
+      isCancelled = true;
+    };
+  }, [canNavigate, router]);
 
   return null;
 }
@@ -459,6 +513,7 @@ export default function RootLayout() {
                                           <BackgroundSyncHandler />
                                           <SentryUserContextHandler />
                                           <NotificationResponseHandler />
+                                          <PendingInviteHandler />
                                           <WatchBridge />
                                           <LiveActivityController />
                                           <NovuAutoSubscriber />

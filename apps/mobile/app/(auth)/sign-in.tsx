@@ -130,9 +130,8 @@ export default function SignInScreen() {
       return;
     }
 
-    // Navigate to main app
-    // @ts-ignore - Root route "/" works at runtime but isn't in typed routes with NativeTabs
-    router.replace("/");
+    // NavigationGuard leaves this screen. A second replace here would close a
+    // group invite that opens right after sign-in.
   };
 
   const handleBiometricAuth = async () => {
@@ -165,10 +164,8 @@ export default function SignInScreen() {
       return;
     }
 
-    // Session restored, proceed to app
+    // Session restored, NavigationGuard proceeds to the app
     setShowBiometricPrompt(false);
-    // @ts-ignore - Root route "/" works at runtime but isn't in typed routes with NativeTabs
-    router.replace("/");
   };
 
   const handleUsePassword = () => {
@@ -181,14 +178,10 @@ export default function SignInScreen() {
   const handleEnableBiometric = async () => {
     await enableBiometrics();
     setShowBiometricEnablePrompt(false);
-    // @ts-ignore - Root route "/" works at runtime but isn't in typed routes with NativeTabs
-    router.replace("/");
   };
 
   const handleSkipBiometric = () => {
     setShowBiometricEnablePrompt(false);
-    // @ts-ignore - Root route "/" works at runtime but isn't in typed routes with NativeTabs
-    router.replace("/");
   };
 
   const handleGoogleSignIn = async () => {
