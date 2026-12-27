@@ -1,7 +1,5 @@
 import { redirect } from "next/navigation";
 
-import RedirectTracker from "./RedirectTracker";
-
 // Predefined redirect mappings
 const REDIRECTS = {
   bugs: "/home?feedback=bug",
@@ -23,9 +21,7 @@ export default async function RedirectPage({ params }: RedirectPageProps) {
 
   // Check if the slug is a valid redirect
   if (slug in REDIRECTS) {
-    const url = REDIRECTS[slug as RedirectSlug];
-
-    return <RedirectTracker slug={slug as RedirectSlug} url={url} />;
+    redirect(REDIRECTS[slug as RedirectSlug]);
   }
 
   // Fallback for invalid redirect slugs
