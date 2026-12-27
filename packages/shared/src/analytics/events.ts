@@ -27,6 +27,7 @@ export type TrackedSheet = (typeof TRACKED_SHEETS)[number];
 
 export const TRACKED_PROMPTS = [
   "notification_ask",
+  "notification_launch",
   "crowd_report",
   "app_update",
   "festival_alert",

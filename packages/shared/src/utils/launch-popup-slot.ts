@@ -3,8 +3,8 @@
  *
  * The first popup to claim the slot holds it until it releases it; later
  * claimants back off. A module variable is the session: web reloads and
- * mobile cold starts reset it. Only the feedback prompt claims it today;
- * the other launch popups can adopt it without changing this module.
+ * mobile cold starts reset it. The feedback prompt and the notification
+ * asks claim it today; the other launch popups can adopt it without changing this module.
  */
 let holder: string | null = null;
 

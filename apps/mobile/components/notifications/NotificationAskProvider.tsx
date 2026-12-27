@@ -1,4 +1,6 @@
+import { useTrack } from "@prostcounter/shared/analytics/react";
 import { useCanShowLaunchPopups } from "@prostcounter/shared/contexts";
+import { claimLaunchPopupSlot, releaseLaunchPopupSlot } from "@prostcounter/shared/utils";
 import type { ReactNode } from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Linking, Platform } from "react-native";
@@ -7,6 +9,7 @@ import { NotificationAskDialog } from "@/components/notifications/NotificationAs
 import { useAuth } from "@/lib/auth/AuthContext";
 import { getContextualAskState, recordContextualAskDecline } from "@/lib/auth/secure-storage";
 import { logger } from "@/lib/logger";
+import { hasAskedThisSession, markAskedThisSession } from "@/lib/notifications/ask-session";
 import {
   CONTEXTUAL_ASK_OPEN_DELAY_MS,
   type NotificationAskTrigger,
@@ -18,6 +21,8 @@ import {
   shouldShowContextualAsk,
 } from "@/lib/notifications/push-registration-rules";
 import { usePushRegistration } from "@/lib/notifications/usePushRegistration";
+
+const SLOT_OWNER = "notification-ask";
 
 type AskFunction = (trigger: NotificationAskTrigger) => void;
 
@@ -54,8 +59,10 @@ async function openDeviceSettings(): Promise<void> {
 export function NotificationAskProvider({ children }: { children: ReactNode }) {
   const { user } = useAuth();
   const userId = user?.id ?? null;
-  const { permissionStatus, isPermissionLoading, requestPermission } = useNotificationContextSafe();
+  const { permissionStatus, isPermissionLoading, requestPermission, markPromptAsShown } =
+    useNotificationContextSafe();
   const { register } = usePushRegistration();
+  const track = useTrack();
   const canShowLaunchPopups = useCanShowLaunchPopups();
 
   const [isOpen, setIsOpen] = useState(false);
@@ -68,7 +75,6 @@ export function NotificationAskProvider({ children }: { children: ReactNode }) {
   // The user the open dialog was shown to. Declines are stored under this id,
   // not the current one, in case auth changed while the dialog was up.
   const askedUserIdRef = useRef<string | null>(null);
-  const hasAskedThisSessionRef = useRef(false);
   const openTimerIdRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // ask() runs from mutation callbacks and a timer, after renders it did not see,
@@ -93,12 +99,13 @@ export function NotificationAskProvider({ children }: { children: ReactNode }) {
       if (openTimerIdRef.current !== null) {
         clearTimeout(openTimerIdRef.current);
       }
+      releaseLaunchPopupSlot(SLOT_OWNER);
     };
   }, []);
 
   const ask = useCallback((trigger: NotificationAskTrigger) => {
     const requestingUserId = latestRef.current.userId;
-    if (!requestingUserId || hasAskedThisSessionRef.current || openTimerIdRef.current !== null) {
+    if (!requestingUserId || hasAskedThisSession() || openTimerIdRef.current !== null) {
       return;
     }
 
@@ -111,7 +118,7 @@ export function NotificationAskProvider({ children }: { children: ReactNode }) {
           isWeb: Platform.OS === "web",
           declineCount: state.declineCount,
           lastDeclinedAt: state.lastDeclinedAt ? new Date(state.lastDeclinedAt) : null,
-          hasAskedThisSession: hasAskedThisSessionRef.current,
+          hasAskedThisSession: hasAskedThisSession(),
           now: new Date(),
         });
         if (!isAllowed || openTimerIdRef.current !== null) {
@@ -124,17 +131,17 @@ export function NotificationAskProvider({ children }: { children: ReactNode }) {
           // Another popup is showing, the user changed, or permission
           // moved: drop this ask without counting it, the next trigger can try again.
           const shouldOpen = shouldOpenPendingContextualAsk({
-            hasAskedThisSession: hasAskedThisSessionRef.current,
+            hasAskedThisSession: hasAskedThisSession(),
             canShowLaunchPopups: current.canShowLaunchPopups,
             requestingUserId,
             currentUserId: current.userId,
             permissionStatus: current.permissionStatus,
             isPermissionLoading: current.isPermissionLoading,
           });
-          if (!shouldOpen) {
+          if (!shouldOpen || !claimLaunchPopupSlot(SLOT_OWNER)) {
             return;
           }
-          hasAskedThisSessionRef.current = true;
+          markAskedThisSession();
           isDialogOpenRef.current = true;
           askedUserIdRef.current = requestingUserId;
           setDisplayedTrigger(trigger);
@@ -146,14 +153,19 @@ export function NotificationAskProvider({ children }: { children: ReactNode }) {
       });
   }, []);
 
+  const closeDialog = useCallback(() => {
+    isDialogOpenRef.current = false;
+    setIsOpen(false);
+    releaseLaunchPopupSlot(SLOT_OWNER);
+  }, []);
+
   // The provider sits outside NavigationGuard, so a sign-out or account switch
   // does not unmount it. Drop a dialog that belongs to another user, uncounted.
   useEffect(() => {
     if (isDialogOpenRef.current && askedUserIdRef.current !== userId) {
-      isDialogOpenRef.current = false;
-      setIsOpen(false);
+      closeDialog();
     }
-  }, [userId]);
+  }, [userId, closeDialog]);
 
   const recordDecline = useCallback(async () => {
     const askedUserId = askedUserIdRef.current;
@@ -167,21 +179,21 @@ export function NotificationAskProvider({ children }: { children: ReactNode }) {
     if (!isDialogOpenRef.current) {
       return;
     }
-    isDialogOpenRef.current = false;
-    setIsOpen(false);
+    closeDialog();
+    track("prompt_answered", { prompt: "notification_ask", answer: "dismissed" });
     try {
-      await recordDecline();
+      await Promise.all([recordDecline(), markPromptAsShown()]);
     } catch (error) {
       logger.error("[NotificationAsk] Failed to record decline", error);
     }
-  }, [recordDecline]);
+  }, [closeDialog, track, recordDecline, markPromptAsShown]);
 
   const handlePrimary = useCallback(async () => {
     if (!isDialogOpenRef.current) {
       return;
     }
-    isDialogOpenRef.current = false;
-    setIsOpen(false);
+    closeDialog();
+    track("prompt_answered", { prompt: "notification_ask", answer: "accepted" });
     try {
       await runContextualAskPrimary({
         permissionStatus,
@@ -193,7 +205,7 @@ export function NotificationAskProvider({ children }: { children: ReactNode }) {
     } catch (error) {
       logger.error("[NotificationAsk] Failed to enable notifications", error);
     }
-  }, [permissionStatus, requestPermission, register, recordDecline]);
+  }, [closeDialog, track, permissionStatus, requestPermission, register, recordDecline]);
 
   useEffect(() => {
     registeredAsk = ask;

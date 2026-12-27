@@ -29,8 +29,8 @@ import { UnlockToastHost } from "@/components/achievements/unlock-toast-host";
 import { ErrorBoundary } from "@/components/error-boundary";
 import { FeedbackPromptHandler } from "@/components/feedback/feedback-prompt-handler";
 import { useIsGameScreen } from "@/components/game/use-is-game-screen";
+import { LaunchPromptHandler } from "@/components/notifications/launch-prompt-handler";
 import { NotificationAskProvider } from "@/components/notifications/NotificationAskProvider";
-import { NotificationPermissionPrompt } from "@/components/notifications/NotificationPermissionPrompt";
 import { NovuAutoSubscriber } from "@/components/notifications/NovuAutoSubscriber";
 import { FestivalSwitchPrompt } from "@/components/shared/festival-switch-prompt";
 import { AndroidBrandedSplash, hideNativeSplash } from "@/components/splash/android-branded-splash";
@@ -236,59 +236,6 @@ function BackgroundSyncHandler() {
   }, [isAuthenticated, user?.id, currentFestival?.id]);
 
   return null;
-}
-
-// Auto-show notification permission prompt after first login
-function NotificationPromptHandler() {
-  const { isAuthenticated } = useAuth();
-  const {
-    hasPromptBeenShown,
-    permissionStatus,
-    isPermissionLoading,
-    requestPermission,
-    markPromptAsShown,
-  } = useNotificationContext();
-  const { register } = usePushRegistration();
-  const [showPrompt, setShowPrompt] = useState(false);
-  const canShowLaunchPopups = useCanShowLaunchPopups();
-  const isGameScreen = useIsGameScreen();
-
-  useEffect(() => {
-    // Show prompt if user is authenticated, hasn't seen prompt, and permission is undetermined
-    if (
-      isAuthenticated &&
-      !hasPromptBeenShown &&
-      !isPermissionLoading &&
-      permissionStatus === "undetermined" &&
-      Platform.OS !== "web"
-    ) {
-      // Small delay to let the app settle after login
-      const timer = setTimeout(() => setShowPrompt(true), 1000);
-      return () => clearTimeout(timer);
-    }
-  }, [isAuthenticated, hasPromptBeenShown, isPermissionLoading, permissionStatus]);
-
-  const handleEnable = async () => {
-    setShowPrompt(false);
-    const granted = await requestPermission();
-    if (granted) {
-      await register();
-    }
-  };
-
-  const handleSkip = () => {
-    setShowPrompt(false);
-    markPromptAsShown();
-  };
-
-  return (
-    <NotificationPermissionPrompt
-      isOpen={showPrompt && canShowLaunchPopups && !isGameScreen}
-      onClose={() => setShowPrompt(false)}
-      onEnable={handleEnable}
-      onSkip={handleSkip}
-    />
-  );
 }
 
 // One-time catch-up for devices that granted permission before the launch
@@ -517,7 +464,7 @@ export default function RootLayout() {
                                           <WatchBridge />
                                           <LiveActivityController />
                                           <NovuAutoSubscriber />
-                                          <NotificationPromptHandler />
+                                          <LaunchPromptHandler />
                                           <PushRegistrationSync />
                                           <OtaUpdateHandler />
                                           <StoreUpdatePromptHandler />
