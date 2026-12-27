@@ -25,6 +25,7 @@ import {
   stopBackgroundLocationUpdates,
 } from "./background-location";
 import { endOrphanedLocationSession } from "./end-orphaned-session";
+import { createLocationSender, msUntilSessionEnd } from "./location-sender";
 import { useLocation } from "./useLocation";
 
 /**
@@ -102,6 +103,7 @@ const LocationContext = createContext<LocationContextType | undefined>(undefined
 export function LocationProvider({ children }: { children: ReactNode }) {
   const { t } = useTranslation();
   const location = useLocation();
+  const { stopWatching } = location;
 
   // Prompt state
   const [hasPromptBeenShown, setHasPromptBeenShown] = useState(false);
@@ -162,25 +164,43 @@ export function LocationProvider({ children }: { children: ReactNode }) {
   }, []);
 
   /**
-   * Update location on the server
+   * Stop sending positions and forget the session in the app
    */
-  const updateLocationOnServer = useCallback(
-    async (loc: Location.LocationObject) => {
-      if (!activeSession) return;
+  const stopTracking = useCallback(async () => {
+    await stopBackgroundLocationUpdates();
+    setBackgroundLocationCallback(null);
 
-      try {
-        await apiClient.location.updateLocation(activeSession.id, {
-          latitude: loc.coords.latitude,
-          longitude: loc.coords.longitude,
-          accuracy: loc.coords.accuracy ?? undefined,
-          timestamp: new Date(loc.timestamp).toISOString(),
-        });
-      } catch (error) {
-        logger.error("Error updating location", error);
-      }
+    stopWatching();
+    locationWatchActive.current = false;
+
+    setActiveSession(null);
+  }, [stopWatching]);
+
+  /**
+   * End a session whose time is up. The server is told too: with a phone clock
+   * that runs ahead, it would still count the session as active.
+   */
+  const endExpiredSession = useCallback(
+    async (sessionId: string) => {
+      await stopTracking();
+      await endOrphanedLocationSession(sessionId);
     },
-    [activeSession],
+    [stopTracking],
   );
+
+  // Positions check the end as well: this timer pauses while the app is suspended
+  useEffect(() => {
+    if (!activeSession) {
+      return;
+    }
+
+    const endTimerId = setTimeout(
+      () => void endExpiredSession(activeSession.id),
+      Math.max(0, msUntilSessionEnd(activeSession)),
+    );
+
+    return () => clearTimeout(endTimerId);
+  }, [activeSession, endExpiredSession]);
 
   /**
    * Start location sharing.
@@ -235,6 +255,7 @@ export function LocationProvider({ children }: { children: ReactNode }) {
         const session = result.session;
         setActiveSession(session);
         await storeLocationSessionId(session.id);
+        const sendLocation = createLocationSender(session, () => endExpiredSession(session.id));
 
         // Get user info from Supabase for background task
         const { data: userData } = await supabase.auth.getUser();
@@ -251,32 +272,12 @@ export function LocationProvider({ children }: { children: ReactNode }) {
             festivalId,
           };
 
-          // Set the callback for background updates
-          // Validate stored session to avoid stale closure references
-          setBackgroundLocationCallback(async (loc, bgData) => {
-            const storedSessionId = await getStoredLocationSessionId();
-            if (!storedSessionId || storedSessionId !== bgData.sessionId) {
-              return;
-            }
-            try {
-              await apiClient.location.updateLocation(storedSessionId, {
-                latitude: loc.coords.latitude,
-                longitude: loc.coords.longitude,
-                accuracy: loc.coords.accuracy ?? undefined,
-                timestamp: new Date(loc.timestamp).toISOString(),
-              });
-            } catch (err) {
-              logger.error("Background update error", err);
-            }
-          });
+          // No keychain access in here: iOS blocks it while the phone is locked
+          setBackgroundLocationCallback(sendLocation);
 
-          try {
-            await startBackgroundLocationUpdates(backgroundData);
-            backgroundEnabled = true;
-          } catch (bgError) {
-            logger.warn("Failed to start background location updates", {
-              error: bgError,
-            });
+          // Reports a failure as false, it never throws
+          backgroundEnabled = await startBackgroundLocationUpdates(backgroundData);
+          if (!backgroundEnabled) {
             backgroundWarning = t("location.warnings.backgroundNotStarted");
           }
         } else if (!location.hasBackgroundPermission) {
@@ -287,7 +288,10 @@ export function LocationProvider({ children }: { children: ReactNode }) {
         locationWatchActive.current = true;
         await location.startWatching(
           (loc) => {
-            updateLocationOnServer(loc);
+            // The background task also runs while the app is open
+            if (!backgroundEnabled) {
+              void sendLocation(loc);
+            }
           },
           {
             accuracy: Location.Accuracy.Balanced,
@@ -331,7 +335,7 @@ export function LocationProvider({ children }: { children: ReactNode }) {
         setIsSessionLoading(false);
       }
     },
-    [location, updateLocationOnServer, t],
+    [location, endExpiredSession, t],
   );
 
   /**
@@ -357,16 +361,7 @@ export function LocationProvider({ children }: { children: ReactNode }) {
       }
 
       // Server session stopped successfully, now clear local state
-      // Stop background updates
-      await stopBackgroundLocationUpdates();
-      setBackgroundLocationCallback(null);
-
-      // Stop foreground watching
-      location.stopWatching();
-      locationWatchActive.current = false;
-
-      // Clear local state
-      setActiveSession(null);
+      await stopTracking();
       await clearLocationSessionId();
 
       return true;
@@ -376,7 +371,7 @@ export function LocationProvider({ children }: { children: ReactNode }) {
     } finally {
       setIsSessionLoading(false);
     }
-  }, [activeSession, location]);
+  }, [activeSession, stopTracking]);
 
   /**
    * Refresh nearby members and tents
