@@ -1,11 +1,13 @@
 import { describe, expect, it, vi } from "vitest";
 
 import {
+  countDeclinesFor,
   EMPTY_CONTEXTUAL_ASK_STATE,
   parseContextualAskState,
   runContextualAskPrimary,
   withDecline,
 } from "../contextual-ask";
+import { LEGACY_FESTIVAL_ID } from "../launch-prompt";
 
 describe("parseContextualAskState", () => {
   it("starts empty when nothing is stored", () => {
@@ -13,11 +15,17 @@ describe("parseContextualAskState", () => {
   });
 
   it("reads a stored state", () => {
-    const raw = JSON.stringify({ declineCount: 2, lastDeclinedAt: "2026-09-10T08:00:00.000Z" });
-    expect(parseContextualAskState(raw)).toEqual({
+    const state = {
       declineCount: 2,
       lastDeclinedAt: "2026-09-10T08:00:00.000Z",
-    });
+      festivalId: "spring",
+    };
+    expect(parseContextualAskState(JSON.stringify(state))).toEqual(state);
+  });
+
+  it("books declines stored without a festival on Oktoberfest 2026", () => {
+    const raw = JSON.stringify({ declineCount: 2, lastDeclinedAt: "2026-09-10T08:00:00.000Z" });
+    expect(parseContextualAskState(raw).festivalId).toBe(LEGACY_FESTIVAL_ID);
   });
 
   it("falls back to empty for corrupt or wrongly shaped values", () => {
@@ -35,12 +43,37 @@ describe("parseContextualAskState", () => {
   });
 });
 
+const declined = {
+  declineCount: 3,
+  lastDeclinedAt: "2026-09-20T12:00:00.000Z",
+  festivalId: "autumn",
+};
+
+describe("countDeclinesFor", () => {
+  it("counts declines for the selected festival only", () => {
+    expect(countDeclinesFor(declined, "autumn")).toBe(3);
+    expect(countDeclinesFor(declined, "spring")).toBe(0);
+    // No festival loaded: don't forget what they said
+    expect(countDeclinesFor(declined, null)).toBe(3);
+  });
+});
+
 describe("withDecline", () => {
-  it("counts the decline and stamps the time", () => {
-    const now = new Date("2026-09-20T12:00:00.000Z");
-    expect(withDecline({ declineCount: 1, lastDeclinedAt: null }, now)).toEqual({
-      declineCount: 2,
-      lastDeclinedAt: "2026-09-20T12:00:00.000Z",
+  const now = new Date("2027-03-01T12:00:00.000Z");
+
+  it("adds to the count for the same festival", () => {
+    expect(withDecline(declined, "autumn", now)).toEqual({
+      declineCount: 4,
+      lastDeclinedAt: now.toISOString(),
+      festivalId: "autumn",
+    });
+  });
+
+  it("starts over at one for a new festival", () => {
+    expect(withDecline(declined, "spring", now)).toEqual({
+      declineCount: 1,
+      lastDeclinedAt: now.toISOString(),
+      festivalId: "spring",
     });
   });
 });

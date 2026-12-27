@@ -23,30 +23,34 @@ describe("contextual ask storage", () => {
     await expect(getContextualAskState("user-1")).resolves.toEqual({
       declineCount: 0,
       lastDeclinedAt: null,
+      festivalId: null,
     });
   });
 
   it("counts declines per user", async () => {
-    await recordContextualAskDecline("user-1", new Date("2026-09-10T08:00:00.000Z"));
-    await recordContextualAskDecline("user-1", new Date("2026-09-18T08:00:00.000Z"));
+    await recordContextualAskDecline("user-1", "autumn", new Date("2026-09-10T08:00:00.000Z"));
+    await recordContextualAskDecline("user-1", "autumn", new Date("2026-09-18T08:00:00.000Z"));
 
     await expect(getContextualAskState("user-1")).resolves.toEqual({
       declineCount: 2,
       lastDeclinedAt: "2026-09-18T08:00:00.000Z",
+      festivalId: "autumn",
     });
     await expect(getContextualAskState("user-2")).resolves.toEqual({
       declineCount: 0,
       lastDeclinedAt: null,
+      festivalId: null,
     });
   });
 
   it("recovers from a corrupt stored value", async () => {
     store.set("prostcounter_contextual_notification_ask_v1_user-1", "{oops");
-    await recordContextualAskDecline("user-1", new Date("2026-09-18T08:00:00.000Z"));
+    await recordContextualAskDecline("user-1", "autumn", new Date("2026-09-18T08:00:00.000Z"));
 
     await expect(getContextualAskState("user-1")).resolves.toEqual({
       declineCount: 1,
       lastDeclinedAt: "2026-09-18T08:00:00.000Z",
+      festivalId: "autumn",
     });
   });
 });

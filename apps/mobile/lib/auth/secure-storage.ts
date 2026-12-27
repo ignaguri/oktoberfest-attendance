@@ -176,11 +176,15 @@ export async function getContextualAskState(userId: string): Promise<ContextualA
   return parseContextualAskState(raw);
 }
 
-export async function recordContextualAskDecline(userId: string, now: Date): Promise<void> {
+export async function recordContextualAskDecline(
+  userId: string,
+  festivalId: string | null,
+  now: Date,
+): Promise<void> {
   const current = await getContextualAskState(userId);
   await SecureStore.setItemAsync(
     `${KEYS.CONTEXTUAL_NOTIFICATION_ASK_PREFIX}${userId}`,
-    JSON.stringify(withDecline(current, now)),
+    JSON.stringify(withDecline(current, festivalId, now)),
   );
 }
 

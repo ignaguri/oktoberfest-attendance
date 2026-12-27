@@ -24,6 +24,7 @@ import { FriendRequestsBanner } from "@/components/friends/friend-requests-banne
 import { GameHomeCard } from "@/components/game/game-home-card";
 import { PersonalProgressCard } from "@/components/home/personal-progress-card";
 import { LocationSharingToggle, TentProximityBanner } from "@/components/location";
+import { useNotificationAsk } from "@/components/notifications/NotificationAskProvider";
 import { FestivalAlertCard } from "@/components/notifications/festival-alert-card";
 import { AppHeader } from "@/components/shared/app-header";
 import { FestivalStatus } from "@/components/shared/festival-status";
@@ -95,6 +96,7 @@ export default function HomeScreen() {
     setShowCrowdFab,
     setOnCrowdFabPress,
   } = useQuickAttendance();
+  const { ask: askForNotifications } = useNotificationAsk();
   const bottomPadding = useTabScreenBottomPadding({ hasCrowdFab: showCrowdFab });
 
   // Crowd report prompt state
@@ -141,6 +143,8 @@ export default function HomeScreen() {
 
   // Handle pending crowd report from QuickAttendanceSheet
   const crowdPromptTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Set only for a crowd question that follows a logged drink, not for the button
+  const shouldAskAfterCrowdPromptRef = useRef(false);
 
   // Clear timer on unmount
   useEffect(() => {
@@ -154,7 +158,7 @@ export default function HomeScreen() {
   useEffect(() => {
     if (!userId || !pendingCrowdReport || pendingCrowdReport.tentIds.length === 0) return;
 
-    const { tentIds } = pendingCrowdReport;
+    const { tentIds, shouldAskForPush } = pendingCrowdReport;
     // Consume immediately so we don't re-trigger
     setPendingCrowdReport(null);
 
@@ -164,6 +168,9 @@ export default function HomeScreen() {
     void filterUnpromptedTents(userId, tentIds, today).then((unprompted) => {
       const resolved = resolveTentNames(unprompted);
       if (resolved.length === 0) {
+        if (shouldAskForPush) {
+          askForNotifications("drink_logged");
+        }
         return;
       }
       // Small delay so the quick attendance sheet close animation finishes.
@@ -176,11 +183,19 @@ export default function HomeScreen() {
           resolved.map((tent) => tent.id),
           today,
         );
+        shouldAskAfterCrowdPromptRef.current = shouldAskForPush;
         setCrowdPromptTents(resolved);
         setShowCrowdPrompt(true);
       }, 500);
     });
-  }, [pendingCrowdReport, resolveTentNames, setPendingCrowdReport, today, userId]);
+  }, [
+    askForNotifications,
+    pendingCrowdReport,
+    resolveTentNames,
+    setPendingCrowdReport,
+    today,
+    userId,
+  ]);
 
   // Handle crowd FAB press
   const handleCrowdFabPress = useCallback(() => {
@@ -205,7 +220,11 @@ export default function HomeScreen() {
   const handleCrowdPromptClose = useCallback(() => {
     setShowCrowdPrompt(false);
     setCrowdPromptTents([]);
-  }, []);
+    if (shouldAskAfterCrowdPromptRef.current) {
+      shouldAskAfterCrowdPromptRef.current = false;
+      askForNotifications("drink_logged");
+    }
+  }, [askForNotifications]);
 
   // Handle pull-to-refresh
   const handleRefresh = useCallback(async () => {

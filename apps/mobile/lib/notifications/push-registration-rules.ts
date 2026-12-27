@@ -52,8 +52,8 @@ export const CONTEXTUAL_ASK_MAX_DECLINES = 3;
 
 /**
  * Whether to offer notifications right after an action that has an obvious
- * payoff (a friend request, a day plan, a group join). Denied still asks: the
- * dialog then offers device settings instead of the OS prompt.
+ * payoff (a friend request, a day plan, a group join, a logged drink). Denied still
+ * asks: the dialog then offers device settings instead of the OS prompt.
  */
 export function shouldShowContextualAsk(input: {
   permissionStatus: PermissionStatus;

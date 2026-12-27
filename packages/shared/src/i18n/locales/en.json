@@ -3677,6 +3677,10 @@
         "title": "Stay in the loop with your group",
         "body": "Turn on notifications to know when your group checks into a tent or unlocks achievements."
       },
+      "drinkLogged": {
+        "title": "Keep up with the festival",
+        "body": "We'll tell you when friends check in and when you unlock a badge."
+      },
       "enable": "Turn on",
       "openSettings": "Open settings",
       "notNow": "Not now",

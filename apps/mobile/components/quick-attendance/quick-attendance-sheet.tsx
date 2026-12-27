@@ -1,6 +1,6 @@
 import { formatDateForDatabase } from "@prostcounter/shared";
 import { useSheetTracking } from "@prostcounter/shared/analytics/react";
-import { useFestival } from "@prostcounter/shared/contexts";
+import { isFestivalLiveOrUpcoming, useFestival } from "@prostcounter/shared/contexts";
 import { useTipCalculation } from "@prostcounter/shared/hooks";
 
 import { useDrinkPrice } from "@/hooks/useDrinkPrice";
@@ -26,6 +26,7 @@ import { ActivityIndicator, Image, View } from "react-native";
 
 import { RadlerIcon } from "@/components/icons/radler-icon";
 import { type ImageSource, ImageSourcePicker } from "@/components/image-source-picker";
+import { useNotificationAsk } from "@/components/notifications/NotificationAskProvider";
 import { PhotoTagRow } from "@/components/photo-tags/photo-tag-row";
 import { TentSelectorSheet } from "@/components/tent-selector/tent-selector-sheet";
 import {
@@ -149,6 +150,7 @@ export function QuickAttendanceSheet({
   const { currentFestival } = useFestival();
   const festivalId = currentFestival?.id;
   const { setPendingCrowdReport } = useQuickAttendance();
+  const { ask: askForNotifications } = useNotificationAsk();
   const { markSubmitted } = useSheetTracking("quick_attendance", isOpen);
 
   // Get today's date in the festival's timezone, which is how the server groups
@@ -420,9 +422,17 @@ export function QuickAttendanceSheet({
         ),
       });
 
-      // Signal crowd report prompt if tents were selected
+      const shouldAskForPush =
+        saveActions.shouldLogConsumption &&
+        !!selectedDrinkType &&
+        !!currentFestival &&
+        isFestivalLiveOrUpcoming(currentFestival);
+
+      // Home asks about the crowd first, then about notifications
       if (selectedTentId) {
-        setPendingCrowdReport({ tentIds: [selectedTentId] });
+        setPendingCrowdReport({ tentIds: [selectedTentId], shouldAskForPush });
+      } else if (shouldAskForPush) {
+        askForNotifications("drink_logged");
       }
 
       markSubmitted();
@@ -463,6 +473,8 @@ export function QuickAttendanceSheet({
     refetchAttendance,
     toast,
     onClose,
+    currentFestival,
+    askForNotifications,
     setPendingCrowdReport,
     t,
     markSubmitted,

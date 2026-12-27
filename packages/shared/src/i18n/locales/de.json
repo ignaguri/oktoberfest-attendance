@@ -3914,6 +3914,10 @@
         "title": "Bleib bei deiner Gruppe auf dem Laufenden",
         "body": "Aktiviere Benachrichtigungen, damit du erfährst, wenn deine Gruppe in ein Zelt eincheckt oder Erfolge freischaltet."
       },
+      "drinkLogged": {
+        "title": "Bleib beim Fest auf dem Laufenden",
+        "body": "Wir sagen dir Bescheid, wenn Freunde einchecken und wenn du einen Erfolg freischaltest."
+      },
       "enable": "Aktivieren",
       "openSettings": "Einstellungen öffnen",
       "notNow": "Nicht jetzt",
