@@ -16,6 +16,7 @@ import {
   storeFCMToken as saveExpoPushToken,
 } from "@/lib/auth/secure-storage";
 import { logger } from "@/lib/logger";
+import { toPermissionStatus } from "@/lib/notifications/permission-status";
 import { isPushServiceUnavailableError } from "@/lib/notifications/push-registration-rules";
 
 /**
@@ -131,15 +132,7 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
         }
 
         // Check actual device permission status and sync with stored state
-        const { status: deviceStatus } = await Notifications.getPermissionsAsync();
-
-        // Map expo permission status to our status type
-        let actualStatus: NotificationPermissionStatus = "undetermined";
-        if (deviceStatus === "granted") {
-          actualStatus = "granted";
-        } else if (deviceStatus === "denied") {
-          actualStatus = "denied";
-        }
+        const actualStatus = toPermissionStatus(await Notifications.getPermissionsAsync());
 
         // If device status differs from stored status, use device status (source of truth)
         if (actualStatus !== storedStatus) {
@@ -199,14 +192,7 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
 
       (async () => {
         try {
-          const { status: deviceStatus } = await Notifications.getPermissionsAsync();
-
-          let actualStatus: NotificationPermissionStatus = "undetermined";
-          if (deviceStatus === "granted") {
-            actualStatus = "granted";
-          } else if (deviceStatus === "denied") {
-            actualStatus = "denied";
-          }
+          const actualStatus = toPermissionStatus(await Notifications.getPermissionsAsync());
 
           if (actualStatus !== permissionStatusRef.current) {
             logger.debug(
@@ -251,17 +237,10 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
         return true;
       }
 
-      const { status } = await Notifications.requestPermissionsAsync();
-
-      if (status === "granted") {
-        setPermissionStatusState("granted");
-        await setNotificationPermissionStatus("granted");
-        return true;
-      }
-
-      setPermissionStatusState("denied");
-      await setNotificationPermissionStatus("denied");
-      return false;
+      const status = toPermissionStatus(await Notifications.requestPermissionsAsync());
+      setPermissionStatusState(status);
+      await setNotificationPermissionStatus(status);
+      return status === "granted";
     } catch (error) {
       logger.error("Error requesting notification permission:", error);
       setPermissionStatusState("denied");
