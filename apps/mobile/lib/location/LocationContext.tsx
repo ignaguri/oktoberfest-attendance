@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 
 import { apiClient } from "@/lib/api-client";
+import { useAuth } from "@/lib/auth/AuthContext";
 import {
   clearLocationSessionId,
   getStoredLocationSessionId,
@@ -102,6 +103,7 @@ const LocationContext = createContext<LocationContextType | undefined>(undefined
  */
 export function LocationProvider({ children }: { children: ReactNode }) {
   const { t } = useTranslation();
+  const { user } = useAuth();
   const location = useLocation();
   const { stopWatching } = location;
 
@@ -178,15 +180,28 @@ export function LocationProvider({ children }: { children: ReactNode }) {
 
   /**
    * End a session whose time is up. The server is told too: with a phone clock
-   * that runs ahead, it would still count the session as active.
+   * that runs ahead, it would still count the session as active. The button stays
+   * blocked meanwhile, or a new start would get the session that is being ended.
    */
   const endExpiredSession = useCallback(
     async (sessionId: string) => {
-      await stopTracking();
-      await endOrphanedLocationSession(sessionId);
+      setIsSessionLoading(true);
+      try {
+        await stopTracking();
+        await endOrphanedLocationSession(sessionId);
+      } finally {
+        setIsSessionLoading(false);
+      }
     },
     [stopTracking],
   );
+
+  // Nobody signed in any more: signOut has already ended the session on the server
+  useEffect(() => {
+    if (!user && activeSession) {
+      void stopTracking();
+    }
+  }, [user, activeSession, stopTracking]);
 
   // Positions check the end as well: this timer pauses while the app is suspended
   useEffect(() => {
@@ -601,7 +616,7 @@ export function LocationProvider({ children }: { children: ReactNode }) {
 
   /**
    * Cleanup on unmount: stop sharing, subscriptions, and tracking. Signing out
-   * unmounts this too, because NovuProviderWrapper changes the tree.
+   * usually unmounts this too, because NovuProviderWrapper changes the tree.
    */
   useEffect(() => {
     return () => {
