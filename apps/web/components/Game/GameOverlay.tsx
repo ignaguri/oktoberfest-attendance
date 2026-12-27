@@ -41,7 +41,7 @@ export function GameOverlay({ onClose }: GameOverlayProps) {
             ref={iframeRef}
             src={GAME_URL}
             title={t("game.frameTitle")}
-            allow="autoplay"
+            allow="autoplay; web-share"
             className="size-full border-0"
             onLoad={focusGame}
           />
