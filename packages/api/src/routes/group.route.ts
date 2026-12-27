@@ -93,6 +93,14 @@ const createGroupRoute = createRoute({
         },
       },
     },
+    409: {
+      description: "Conflict - Name already used in this festival",
+      content: {
+        "application/json": {
+          schema: ApiErrorSchema,
+        },
+      },
+    },
   },
   security: [{ bearerAuth: [] }],
 });

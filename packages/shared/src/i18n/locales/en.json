@@ -308,7 +308,8 @@
       "submit": "Create Group",
       "success": "Group created successfully!",
       "errors": {
-        "failed": "Failed to create group"
+        "failed": "Failed to create group",
+        "nameTaken": "That name is taken for this festival. Try another one."
       }
     },
     "join": {

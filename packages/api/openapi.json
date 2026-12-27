@@ -4614,6 +4614,16 @@
                 }
               }
             }
+          },
+          "409": {
+            "description": "Conflict - Name already used in this festival",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
           }
         }
       },

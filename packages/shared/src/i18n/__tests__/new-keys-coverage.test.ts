@@ -34,6 +34,8 @@ const REQUIRED_KEYS = [
   "joinGroup.invite.orInTheApp",
   "joinGroup.invite.openInApp",
   "joinGroup.invite.afterInstall",
+  // Creating a group
+  "groups.create.errors.nameTaken",
 ];
 
 function lookup(bundle: object, key: string): unknown {
