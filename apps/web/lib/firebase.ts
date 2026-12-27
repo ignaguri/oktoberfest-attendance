@@ -1,6 +1,6 @@
 import { initializeApp } from "firebase/app";
-import type { MessagePayload } from "firebase/messaging";
-import { getMessaging, getToken, onMessage } from "firebase/messaging";
+import type { MessagePayload, Messaging } from "firebase/messaging";
+import { getMessaging, getToken, isSupported, onMessage } from "firebase/messaging";
 
 import { logger } from "@/lib/logger";
 
@@ -15,26 +15,23 @@ const firebaseConfig = {
 // Initialize Firebase
 const app = initializeApp(firebaseConfig);
 
-// Initialize Firebase Cloud Messaging and get a reference to the service
-let messaging: ReturnType<typeof getMessaging> | null = null;
-
-if (typeof window !== "undefined") {
-  messaging = getMessaging(app);
+// Never call getMessaging at import time: it throws without service workers
+// (e.g. the Google app on iOS) and takes down every page that imports this file.
+async function getSupportedMessaging(): Promise<Messaging | null> {
+  return (await isSupported()) ? getMessaging(app) : null;
 }
 
 /**
  * Get FCM registration token for the current device/browser
  */
 export async function getFCMToken(): Promise<string | null> {
-  if (!messaging) {
-    logger.debug(
-      "Firebase messaging not available (SSR context)",
-      logger.clientComponent("firebase"),
-    );
-    return null;
-  }
-
   try {
+    const messaging = await getSupportedMessaging();
+    if (!messaging) {
+      logger.debug("Firebase messaging not supported", logger.clientComponent("firebase"));
+      return null;
+    }
+
     // Get registration token (Firebase will handle service worker registration)
     const currentToken = await getToken(messaging, {
       vapidKey: process.env.NEXT_PUBLIC_FIREBASE_VAPID_KEY,
@@ -54,7 +51,9 @@ export async function getFCMToken(): Promise<string | null> {
 /**
  * Listen for FCM messages when the app is in the foreground
  */
-export function onMessageListener(): Promise<MessagePayload> {
+export async function onMessageListener(): Promise<MessagePayload> {
+  const messaging = await getSupportedMessaging();
+
   return new Promise((resolve) => {
     if (!messaging) {
       logger.debug(
@@ -69,5 +68,3 @@ export function onMessageListener(): Promise<MessagePayload> {
     });
   });
 }
-
-export { app, messaging };
