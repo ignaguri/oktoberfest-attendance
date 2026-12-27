@@ -604,6 +604,7 @@
     "empty": {
       "title": "Todavía no hay grupos",
       "description": "Todavía no te uniste a ningún grupo para este festival. ¡Creá o unite a un grupo para competir con amigos!",
+      "startCrew": "Armá un grupo y mostrá el QR",
       "action": "Crear o unirse a un grupo"
     }
   },

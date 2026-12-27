@@ -13,6 +13,7 @@ import type {
   LeaderboardEntry,
   WinningCriteria,
 } from "@prostcounter/shared/schemas";
+import { cn } from "@prostcounter/ui";
 import * as Clipboard from "expo-clipboard";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import {
@@ -79,7 +80,7 @@ const CRITERIA_LABELS: Record<WinningCriteria, string> = {
 export default function GroupDetailScreen() {
   const { t } = useTranslation();
   const router = useRouter();
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, showQr } = useLocalSearchParams<{ id: string; showQr?: string }>();
   const { user } = useAuth();
   const { currentFestival } = useFestival();
   const { dialog, showDialog, closeDialog } = useAlertDialog();
@@ -120,7 +121,7 @@ export default function GroupDetailScreen() {
   const isRefetching = isRefetchingGroup || isRefetchingLeaderboard || isRefetchingGameBoards;
 
   // QR Code sheet state
-  const [isQRCodeOpen, setIsQRCodeOpen] = useState(false);
+  const [isQRCodeOpen, setIsQRCodeOpen] = useState(showQr === "1");
 
   // Share action sheet state
   const [isShareSheetOpen, setIsShareSheetOpen] = useState(false);
@@ -220,6 +221,16 @@ export default function GroupDetailScreen() {
     refetchGameBoards();
   }, [refetchGroup, refetchLeaderboard, refetchGameBoards]);
 
+  const handleQRCodeClose = useCallback(() => {
+    // The sheet can call this again while it is already closing
+    if (!isQRCodeOpen) {
+      return;
+    }
+    setIsQRCodeOpen(false);
+    // Someone may have joined while the code was on screen
+    onRefresh();
+  }, [isQRCodeOpen, onRefresh]);
+
   // Loading state
   if (isLoading && !group) {
     return (
@@ -253,6 +264,19 @@ export default function GroupDetailScreen() {
 
   const winningCriteria = group.winningCriteria as WinningCriteria;
   const criteriaLabel = t(CRITERIA_LABELS[winningCriteria]);
+  const isAlone = group.memberCount === 1;
+
+  const qrCodeButton = (
+    <Button
+      variant={isAlone ? "solid" : "outline"}
+      action={isAlone ? "primary" : "secondary"}
+      size="sm"
+      onPress={handleQRCode}
+    >
+      <QrCode size={16} color={isAlone ? IconColors.white : IconColors.default} />
+      <ButtonText className="ml-1">{t("groups.actions.qrCode")}</ButtonText>
+    </Button>
+  );
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
@@ -296,7 +320,7 @@ export default function GroupDetailScreen() {
               )}
 
               {/* Nudge a creator who has not invited anyone yet */}
-              {group.memberCount === 1 && (
+              {isAlone && (
                 <Text className="rounded-md bg-warning-50 p-3 text-sm text-warning-700">
                   {t("groups.share.alone")}
                 </Text>
@@ -304,14 +328,12 @@ export default function GroupDetailScreen() {
 
               {/* Action Buttons */}
               <HStack space="sm" className="mt-2 flex-wrap">
+                {isAlone && qrCodeButton}
                 <Button variant="outline" action="secondary" size="sm" onPress={handleShare}>
                   <Share2 size={16} color={IconColors.default} />
                   <ButtonText className="ml-1">{t("groups.actions.share")}</ButtonText>
                 </Button>
-                <Button variant="outline" action="secondary" size="sm" onPress={handleQRCode}>
-                  <QrCode size={16} color={IconColors.default} />
-                  <ButtonText className="ml-1">{t("groups.actions.qrCode")}</ButtonText>
-                </Button>
+                {!isAlone && qrCodeButton}
                 <Button variant="outline" action="secondary" size="sm" onPress={handleGallery}>
                   {/* eslint-disable-next-line jsx-a11y/alt-text */}
                   <Image
@@ -327,8 +349,8 @@ export default function GroupDetailScreen() {
                 </Button>
                 {isCreator && (
                   <Button
-                    variant="solid"
-                    action="primary"
+                    variant={isAlone ? "outline" : "solid"}
+                    action={isAlone ? "secondary" : "primary"}
                     size="sm"
                     onPress={handleSettings}
                     accessibilityLabel={t("groups.actions.settings")}
@@ -338,11 +360,21 @@ export default function GroupDetailScreen() {
                         : undefined
                     }
                   >
-                    <Settings size={16} color={IconColors.white} />
+                    <Settings size={16} color={isAlone ? IconColors.default : IconColors.white} />
                     <ButtonText className="ml-1">{t("groups.actions.settings")}</ButtonText>
                     {pendingJoinRequestCount > 0 && (
-                      <View className="ml-1 min-w-5 items-center rounded-full bg-white px-1.5">
-                        <Text className="text-xs font-semibold text-primary-600">
+                      <View
+                        className={cn(
+                          "ml-1 min-w-5 items-center rounded-full px-1.5",
+                          isAlone ? "bg-primary-500" : "bg-white",
+                        )}
+                      >
+                        <Text
+                          className={cn(
+                            "text-xs font-semibold",
+                            isAlone ? "text-white" : "text-primary-600",
+                          )}
+                        >
                           {pendingJoinRequestCount}
                         </Text>
                       </View>
@@ -408,7 +440,7 @@ export default function GroupDetailScreen() {
       {group && (
         <QRCodeSheet
           isOpen={isQRCodeOpen}
-          onClose={() => setIsQRCodeOpen(false)}
+          onClose={handleQRCodeClose}
           groupId={id!}
           groupName={group.name}
           inviteToken={group.inviteToken}

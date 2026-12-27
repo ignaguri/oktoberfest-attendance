@@ -604,6 +604,7 @@
     "empty": {
       "title": "No groups yet",
       "description": "You haven't joined any groups for this festival yet. Create or join a group to compete with friends!",
+      "startCrew": "Start a crew and show the QR",
       "action": "Create or Join a Group"
     }
   },

@@ -604,6 +604,7 @@
     "empty": {
       "title": "Noch keine Gruppen",
       "description": "du bist noch keiner Gruppe für dieses Festival beigetreten. Erstellen du eine Gruppe oder trete einer bei, um mit Freunden zu konkurrieren!",
+      "startCrew": "Crew starten und QR-Code zeigen",
       "action": "Gruppe erstellen oder beitreten"
     }
   },

@@ -37,6 +37,7 @@ const REQUIRED_KEYS = [
   // Creating a group
   "groups.create.defaultName",
   "groups.create.errors.nameTaken",
+  "groups.empty.startCrew",
 ];
 
 function lookup(bundle: object, key: string): unknown {

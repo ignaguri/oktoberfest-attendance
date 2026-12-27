@@ -98,7 +98,8 @@ export function CreateGroupSheet({
 }: CreateGroupSheetProps) {
   const { t } = useTranslation();
   const { user } = useAuth();
-  const { data: profile } = useAdaptedProfile(user?.id);
+  const userId = user?.id;
+  const { data: profile } = useAdaptedProfile(userId);
   const apiClient = useApiClient();
   const createGroup = useCreateGroup();
 
@@ -118,12 +119,15 @@ export function CreateGroupSheet({
     resetOptions: { keepDirtyValues: true },
   });
 
+  // reset() inherits resetOptions, which would keep a typed name
+  const clearForm = useCallback(() => reset(undefined, { keepDirtyValues: false }), [reset]);
+
   const onSubmit = useCallback(
     async (data: CreateGroupFormData) => {
       try {
         const groupId = await createGroupWithFreeName({
           name: data.name,
-          userId: user?.id,
+          userId,
           canAddNumber: data.name === defaultName,
           create: (groupName) =>
             createGroup.mutateAsync({
@@ -134,7 +138,7 @@ export function CreateGroupSheet({
           listGroups: async () => (await apiClient.groups.list({ festivalId })).data,
         });
 
-        reset();
+        clearForm();
         onSuccess(groupId);
       } catch (error) {
         if (isGroupNameTaken(error)) {
@@ -145,13 +149,13 @@ export function CreateGroupSheet({
         setError("root", { message: "groups.create.errors.failed" });
       }
     },
-    [apiClient, createGroup, defaultName, festivalId, reset, setError, onSuccess, user?.id],
+    [apiClient, createGroup, clearForm, defaultName, festivalId, setError, onSuccess, userId],
   );
 
   const handleClose = useCallback(() => {
-    reset();
+    clearForm();
     onClose();
-  }, [reset, onClose]);
+  }, [clearForm, onClose]);
 
   return (
     <Actionsheet isOpen={isOpen} onClose={handleClose}>

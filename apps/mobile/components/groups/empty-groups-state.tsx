@@ -1,5 +1,5 @@
 import { useTranslation } from "@prostcounter/shared/i18n";
-import { Plus, UserPlus, Users } from "lucide-react-native";
+import { QrCode, UserPlus, Users } from "lucide-react-native";
 
 import { OtherFestivalGroupsHint } from "@/components/groups/other-festival-groups-hint";
 import { Button, ButtonText } from "@/components/ui/button";
@@ -43,8 +43,8 @@ export function EmptyGroupsState({ onCreateGroup, onJoinGroup }: EmptyGroupsStat
               className="w-full"
               onPress={onCreateGroup}
             >
-              <Plus size={20} color={IconColors.white} />
-              <ButtonText className="ml-2">{t("groups.actions.create")}</ButtonText>
+              <QrCode size={20} color={IconColors.white} />
+              <ButtonText className="ml-2">{t("groups.empty.startCrew")}</ButtonText>
             </Button>
 
             <Button
