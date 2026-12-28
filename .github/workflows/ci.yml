@@ -8,6 +8,9 @@ on:
 jobs:
   lint-and-typecheck:
     name: Lint & Type Check
+    # GitHub only looks for the flag in commit messages, so PR titles are checked here.
+    # Unit Tests needs this job, so it is skipped too.
+    if: ${{ !contains(github.event.pull_request.title, '[skip ci]') && !contains(github.event.pull_request.title, '[ci skip]') }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
