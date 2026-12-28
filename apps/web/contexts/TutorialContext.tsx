@@ -11,6 +11,8 @@ import { type TutorialStep, tutorialSteps } from "@/lib/tutorialSteps";
 
 interface TutorialContextType {
   isActive: boolean;
+  /** Showing, about to start, or not known yet */
+  isTutorialDue: boolean;
   currentStep: TutorialStep | null;
   currentStepIndex: number;
   isCompleted: boolean;
@@ -172,8 +174,12 @@ export function TutorialProvider({
   };
 
   // Auto-start tutorial for new users (only after status is loaded)
+  const shouldAutoStart = !isLoadingStatus && !isCompleted && !isActive && isFestivalActive;
+  // Home renders before the festival is known, and a live one can still start the tutorial
+  const isTutorialDue = isActive || isLoadingStatus || !currentFestival || shouldAutoStart;
+
   useEffect(() => {
-    if (!isLoadingStatus && !isCompleted && !isActive && isFestivalActive) {
+    if (shouldAutoStart) {
       // Small delay to ensure page is loaded
       const timer = setTimeout(() => {
         startTutorial();
@@ -181,10 +187,11 @@ export function TutorialProvider({
       return () => clearTimeout(timer);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isLoadingStatus, isCompleted, isActive, isFestivalActive]);
+  }, [shouldAutoStart]);
 
   const value: TutorialContextType = {
     isActive,
+    isTutorialDue,
     currentStep,
     currentStepIndex,
     isCompleted,
