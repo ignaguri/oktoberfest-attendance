@@ -1,6 +1,11 @@
 import { Platform } from "react-native";
 
 export const changelog: Record<string, string[]> = {
+  "1.14.0": [
+    "Start a crew in two taps and let your friends scan the QR to join",
+    "Open a group invite before you have an account, and it's still there after you sign up",
+    "Friends see you move on the map while you share your location, and Check In on the map works again",
+  ],
   "1.13.0": [
     "Play Biergarten Rush, our waiter game: pour, carry and serve before your guests lose patience",
     ...(Platform.OS === "ios" ? ["The app now fits the iPhone Duo, folded and unfolded"] : []),

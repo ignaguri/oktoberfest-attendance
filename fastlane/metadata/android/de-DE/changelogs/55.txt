@@ -1,0 +1,5 @@
+- Starte in zwei Schritten eine Crew und lass deine Freunde den QR-Code scannen.
+- Gruppeneinladungen bleiben jetzt auch nach der Registrierung erhalten.
+- Dein Live-Standort bewegt sich auf der Karte deiner Freunde mit, solange du ihn teilst.
+- Check-in auf der Karte funktioniert wieder.
+Prost!

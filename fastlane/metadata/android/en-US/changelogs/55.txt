@@ -1,0 +1,5 @@
+- Start a crew in two taps and let your friends scan the QR to join.
+- Group invites now survive signing up.
+- Live location keeps moving on your friends' map while you share it.
+- Check In on the map works again.
+Prost!

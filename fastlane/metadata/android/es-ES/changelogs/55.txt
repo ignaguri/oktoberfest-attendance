@@ -1,0 +1,5 @@
+- Armá un grupo en dos toques y que tus amigos escaneen el QR para sumarse.
+- Las invitaciones a grupos ya no se pierden al registrarte.
+- Tu ubicación en vivo se sigue moviendo en el mapa de tus amigos mientras la compartís.
+- El check-in desde el mapa vuelve a funcionar.
+¡Prost!
