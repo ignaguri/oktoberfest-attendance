@@ -4,12 +4,14 @@ Egal ob du Wiesn-Veteran bist oder dein erstes Oktoberfest 2026 planst – Prost
 
 FUNKTIONEN
 • Tägliches Besuchstagebuch – Maß, Zelte und Tage festhalten
-• Zelt-Tracking – finde deine Favoriten auf der Theresienwiese, vom Schottenhamel bis zum Hofbräuhaus
+• Zelt-Tracking – finde deine Favoriten auf der Theresienwiese, vom Schottenhamel bis zum Hofbräu-Festzelt
 • Gruppen-Wettbewerb – lade Freunde ein, teile eine private Bestenliste, schau wer vorne liegt
 • Bierfotos und Erinnerungen – fotografiere und speichere Bilder von jedem Tag
 • Erfolge – schalte Abzeichen frei, je mehr Tage, Zelte und Liter du sammelst
 • Persönliches Wrapped – sieh dir am Ende der Saison deine Festival-Zusammenfassung an
 • Karte der Theresienwiese – finde Zelte, Fahrgeschäfte und deine Gruppe auf einen Blick
+• Standort teilen – lass deine Freunde dich auf der Wiesn finden, jederzeit ein- und ausschaltbar
+• Ausgaben-Übersicht – sieh, was dich die Maß über das Festival gekostet haben
 • Mehrere Festivals – funktioniert für Oktoberfest, Frühlingsfest, Cannstatter Wasen und weitere Bierfeste
 • Offline-fähig – im Zelt loggen, später synchronisieren
 
