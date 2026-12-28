@@ -41,7 +41,7 @@ overrides:
   liquidjs: ">=10.26.0 <11"
   socket.io-parser: ">=4.2.6 <5"
   node-forge: ">=1.4.4 <2"
-  vite: "8.4.5"
+  vite: "8.4.6"
   postcss: ">=8.5.35 <9"
   yaml: ">=2.8.3 <3"
   qs: ">=6.16.1 <7"
