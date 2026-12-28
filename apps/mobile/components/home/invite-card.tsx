@@ -12,7 +12,7 @@ import type { GroupInvitation, GroupWithMembers } from "@prostcounter/shared/sch
 import { useQueryClient } from "@tanstack/react-query";
 import { useFocusEffect, useRouter } from "expo-router";
 import { QrCode } from "lucide-react-native";
-import { useCallback, useEffect, useState } from "react";
+import { type ReactNode, useCallback, useEffect, useState } from "react";
 
 import { CreateGroupSheet } from "@/components/groups/create-group-sheet";
 import { Button, ButtonText } from "@/components/ui/button";
@@ -24,6 +24,7 @@ import { useOpenNewGroup } from "@/hooks/useOpenNewGroup";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { IconColors } from "@/lib/constants/colors";
 import { useAdaptedAttendances } from "@/lib/database/adapted-hooks";
+import { useOfflineSafe } from "@/lib/database/offline-provider";
 import { getInviteCardAction } from "@/lib/groups/invite-card";
 import { dismissInviteCard, isInviteCardDismissed } from "@/lib/groups/invite-card-dismissal";
 
@@ -33,8 +34,13 @@ const COPY = {
   show_qr: { body: "home.inviteCard.bodyQr", action: "home.inviteCard.actionQr" },
 } as const;
 
+interface InviteCardProps {
+  /** Shown instead once it's clear that there is nothing to suggest */
+  fallback: ReactNode;
+}
+
 /** Suggests starting a crew to someone who has logged a day but drinks alone in the app. */
-export function InviteCard() {
+export function InviteCard({ fallback }: InviteCardProps) {
   const { t } = useTranslation();
   const track = useTrack();
   const router = useRouter();
@@ -50,14 +56,19 @@ export function InviteCard() {
   const liveFestivalId = isFestivalLive ? festivalId : undefined;
 
   const { data: attendances } = useAdaptedAttendances(liveFestivalId);
+  const { lastSyncAt } = useOfflineSafe();
+  // A fresh sign-in starts with an empty database: no days counts only after a sync
+  const isLoggedDayKnown = !!attendances && (attendances.length > 0 || lastSyncAt !== null);
   const { data: groupsData } = useUserGroups(liveFestivalId);
   const groups = groupsData as GroupWithMembers[] | null;
   const { data: carryOverCandidates } = useCarryOverCandidates(liveFestivalId);
   const { data: invitationsData } = useIncomingGroupInvitations(isFestivalLive);
   const invitations = invitationsData as GroupInvitation[] | null;
 
-  // Which festival the stored answer was read for; until then the card stays hidden
-  const [shownFestivalId, setShownFestivalId] = useState<string | null>(null);
+  // The stored answer and the festival it was read for
+  const [dismissal, setDismissal] = useState<{ festivalId: string; isDismissed: boolean } | null>(
+    null,
+  );
   useEffect(() => {
     if (!userId || !festivalId) {
       return;
@@ -65,7 +76,7 @@ export function InviteCard() {
     let isCancelled = false;
     isInviteCardDismissed(userId, festivalId).then((isDismissed) => {
       if (!isCancelled) {
-        setShownFestivalId(isDismissed ? null : festivalId);
+        setDismissal({ festivalId, isDismissed });
       }
     });
     return () => {
@@ -75,14 +86,14 @@ export function InviteCard() {
 
   const action = getInviteCardAction({
     isFestivalLive,
-    hasLoggedDay: (attendances?.length ?? 0) > 0,
-    isDismissed: shownFestivalId !== festivalId,
+    hasLoggedDay: isLoggedDayKnown ? attendances.length > 0 : null,
+    isDismissed: dismissal && dismissal.festivalId === festivalId ? dismissal.isDismissed : null,
     groups,
     carryOverCount: carryOverCandidates?.length ?? null,
     invitationCount:
       invitations?.filter((invitation) => invitation.festivalId === festivalId).length ?? null,
   });
-  const isVisible = action !== null;
+  const isVisible = !!action;
 
   // Someone may have joined or invited this user since
   useFocusEffect(
@@ -97,7 +108,7 @@ export function InviteCard() {
   );
 
   if (!isFestivalLive || !userId || !festivalId) {
-    return null;
+    return fallback;
   }
 
   const handleAccept = () => {
@@ -120,7 +131,7 @@ export function InviteCard() {
 
   const handleDismiss = () => {
     track("prompt_answered", { prompt: "invite_card", answer: "dismissed" });
-    setShownFestivalId(null);
+    setDismissal({ festivalId, isDismissed: true });
     void dismissInviteCard(userId, festivalId);
   };
 
@@ -131,6 +142,7 @@ export function InviteCard() {
 
   return (
     <>
+      {action === null && fallback}
       {action && (
         <Card size="md" variant="elevated" className="p-4">
           <VStack space="sm">

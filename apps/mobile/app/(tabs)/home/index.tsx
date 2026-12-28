@@ -24,6 +24,7 @@ import { FriendRequestsBanner } from "@/components/friends/friend-requests-banne
 import { GameHomeCard } from "@/components/game/game-home-card";
 import { InviteCard } from "@/components/home/invite-card";
 import { PersonalProgressCard } from "@/components/home/personal-progress-card";
+import { SignupSourceCard } from "@/components/home/signup-source-card";
 import { LocationSharingToggle, TentProximityBanner } from "@/components/location";
 import { useNotificationAsk } from "@/components/notifications/NotificationAskProvider";
 import { FestivalAlertCard } from "@/components/notifications/festival-alert-card";
@@ -305,8 +306,8 @@ export default function HomeScreen() {
           {/* Personal progress: expanded for solo users, one line for social ones */}
           <PersonalProgressCard />
 
-          {/* Start a crew, for people who drink without one */}
-          <InviteCard />
+          {/* Start a crew, for people who drink without one. Else ask how they found the app */}
+          <InviteCard fallback={<SignupSourceCard />} />
 
           {currentFestival && getFestivalStatus(currentFestival) !== "active" && <GameHomeCard />}
 

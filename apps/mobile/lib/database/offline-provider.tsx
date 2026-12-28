@@ -60,7 +60,7 @@ export interface OfflineContextType {
   lastSyncResult: SyncResult | null;
   /** Number of pending operations in the sync queue */
   pendingCount: number;
-  /** Last time a sync was completed */
+  /** When this user's last successful sync was done and the local caches re-read */
   lastSyncAt: Date | null;
   /** Error message if sync failed */
   error: string | null;
@@ -148,6 +148,7 @@ export function OfflineDataProvider({
   useEffect(() => {
     lastSyncTimeRef.current = 0;
     attemptedFestivalIdRef.current = undefined;
+    setLastSyncAt(null);
   }, [userId]);
 
   // Initialize database on mount
@@ -276,7 +277,6 @@ export function OfflineDataProvider({
         // have fixed it — for MIN_SYNC_INTERVAL, over stale rows shown as truth.
         if (result.success) {
           lastSyncTimeRef.current = Date.now();
-          setLastSyncAt(new Date());
         }
 
         // Local caches re-read SQLite after a successful sync; highlights also
@@ -286,6 +286,9 @@ export function OfflineDataProvider({
             queryClient.invalidateQueries({ queryKey: [prefix] }),
           ),
         );
+        if (result.success) {
+          setLastSyncAt(new Date());
+        }
 
         // Before leaving "syncing": the bar reads idle plus a stale count as
         // "N pending", which flashed between the mug and the bar disappearing.

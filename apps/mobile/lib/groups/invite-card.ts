@@ -3,17 +3,21 @@ export type InviteCardAction =
   | { type: "open_groups" }
   | { type: "show_qr"; groupId: string; groupName: string };
 
+/** Null means unknown. */
 interface InviteCardInput {
   isFestivalLive: boolean;
-  hasLoggedDay: boolean;
-  isDismissed: boolean;
-  /** This festival's groups, newest first. Null, here and below, means unknown. */
+  hasLoggedDay: boolean | null;
+  isDismissed: boolean | null;
+  /** This festival's groups, newest first */
   groups: { id: string; name: string; memberCount: number }[] | null;
   carryOverCount: number | null;
   invitationCount: number | null;
 }
 
-/** What Home suggests to someone who drinks without a crew, if anything. */
+/**
+ * What Home suggests to someone who drinks without a crew. Null is nothing,
+ * undefined is not known yet.
+ */
 export function getInviteCardAction({
   isFestivalLive,
   hasLoggedDay,
@@ -21,13 +25,19 @@ export function getInviteCardAction({
   groups,
   carryOverCount,
   invitationCount,
-}: InviteCardInput): InviteCardAction | null {
-  if (!isFestivalLive || !hasLoggedDay || isDismissed) {
+}: InviteCardInput): InviteCardAction | null | undefined {
+  if (!isFestivalLive || hasLoggedDay === false || isDismissed) {
     return null;
   }
   // Unknown is not "none": don't tell someone with a crew to start one
-  if (groups === null || carryOverCount === null || invitationCount === null) {
-    return null;
+  if (
+    hasLoggedDay === null ||
+    isDismissed === null ||
+    groups === null ||
+    carryOverCount === null ||
+    invitationCount === null
+  ) {
+    return undefined;
   }
   if (groups.some((group) => group.memberCount > 1)) {
     return null;
