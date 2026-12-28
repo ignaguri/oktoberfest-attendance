@@ -28,7 +28,7 @@
 | **Validation**      | Zod 4.2                     | Runtime type validation & schemas               |
 | **Testing**         | Vitest 2.1.8                | Unit & integration tests                        |
 | **Build**           | Turborepo 2.7.2             | Monorepo task runner                            |
-| **Package Manager** | pnpm 9.15.0                 | Workspace management                            |
+| **Package Manager** | pnpm 12.31.0                | Workspace management                            |
 
 ### Essential Commands
 
