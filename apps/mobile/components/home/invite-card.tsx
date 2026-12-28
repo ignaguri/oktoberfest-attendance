@@ -56,9 +56,10 @@ export function InviteCard({ fallback }: InviteCardProps) {
   const liveFestivalId = isFestivalLive ? festivalId : undefined;
 
   const { data: attendances } = useAdaptedAttendances(liveFestivalId);
-  const { lastSyncAt } = useOfflineSafe();
-  // A fresh sign-in starts with an empty database: no days counts only after a sync
-  const isLoggedDayKnown = !!attendances && (attendances.length > 0 || lastSyncAt !== null);
+  const { pulledFestivalId } = useOfflineSafe();
+  // The local database can still be empty: no days counts only after this festival's pull
+  const isLoggedDayKnown =
+    !!attendances && (attendances.length > 0 || pulledFestivalId === festivalId);
   const { data: groupsData } = useUserGroups(liveFestivalId);
   const groups = groupsData as GroupWithMembers[] | null;
   const { data: carryOverCandidates } = useCarryOverCandidates(liveFestivalId);

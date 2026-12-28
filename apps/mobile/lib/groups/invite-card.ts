@@ -26,7 +26,8 @@ export function getInviteCardAction({
   carryOverCount,
   invitationCount,
 }: InviteCardInput): InviteCardAction | null | undefined {
-  if (!isFestivalLive || hasLoggedDay === false || isDismissed) {
+  const hasCrew = groups?.some((group) => group.memberCount > 1);
+  if (!isFestivalLive || hasLoggedDay === false || isDismissed || hasCrew) {
     return null;
   }
   // Unknown is not "none": don't tell someone with a crew to start one
@@ -38,9 +39,6 @@ export function getInviteCardAction({
     invitationCount === null
   ) {
     return undefined;
-  }
-  if (groups.some((group) => group.memberCount > 1)) {
-    return null;
   }
   if (groups.length > 0) {
     return { type: "show_qr", groupId: groups[0].id, groupName: groups[0].name };
