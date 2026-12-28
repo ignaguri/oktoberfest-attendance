@@ -2,27 +2,24 @@ packages:
   - "apps/*"
   - "packages/*"
 
-# better-sqlite3 ships prebuilt binaries in its tarball (prebuilds/*.node) and has
-# no install/postinstall hook, only opt-in build-release / build-debug scripts. It
-# loads fine with scripts blocked, so it does not belong in onlyBuiltDependencies;
-# listing it here just silences pnpm's warning.
-ignoredBuiltDependencies:
-  - better-sqlite3
+# Metro and Expo rely on packages being reachable from the root node_modules.
+# Lives here because pnpm 11+ only reads auth and registry settings from .npmrc.
+shamefullyHoist: true
 
-# onlyBuiltDependencies and overrides moved here from the "pnpm" field in
-# package.json: pnpm 10.14 no longer reads that field, which silently disabled
-# both of them.
-onlyBuiltDependencies:
-  - "@firebase/util"
-  - "@sentry/cli"
-  - "@shopify/react-native-skia"
-  - "@swc/core"
-  - "@tailwindcss/oxide"
-  - esbuild
-  - protobufjs
-  - sharp
-  - supabase
-  - unrs-resolver
+# Which dependencies may run install scripts. pnpm fails the install when a
+# package with a build script is missing from this list.
+allowBuilds:
+  "@firebase/util": true
+  "@sentry/cli": true
+  "@shopify/react-native-skia": true
+  "@swc/core": true
+  "@tailwindcss/oxide": true
+  # Ships prebuilt binaries in its tarball and loads fine with scripts blocked
+  better-sqlite3: false
+  esbuild: true
+  protobufjs: true
+  sharp: true
+  supabase: true
 
 overrides:
   sharp: "^0.35.6"
