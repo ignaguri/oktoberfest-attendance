@@ -6,7 +6,7 @@ export default function PrivacyPolicy() {
       <div className="prose prose-lg max-w-none space-y-6">
         <p className="mb-8 text-sm text-gray-600">
           <strong>Last updated:</strong>{" "}
-          {new Date("2026-12-27").toLocaleDateString("en-US", {
+          {new Date("2026-12-28").toLocaleDateString("en-US", {
             year: "numeric",
             month: "long",
             day: "numeric",
@@ -49,6 +49,7 @@ export default function PrivacyPolicy() {
             <li>Photos you choose to upload related to your festival attendance</li>
             <li>Group memberships and competition participation</li>
             <li>Your best scores in Biergarten Rush, if you play it while signed in</li>
+            <li>How you found ProstCounter, if you answer that question</li>
           </ul>
 
           <h3 className="mt-6 mb-3 text-xl font-medium">2.2 Information from Social Login</h3>
