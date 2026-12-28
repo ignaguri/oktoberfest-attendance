@@ -181,6 +181,7 @@ GestureHandlerRootView → SafeAreaProvider → I18nextProvider → ErrorBoundar
 - **RLS Policies**: All tables have Row Level Security - test with real Supabase
 - **Before Committing**: Always run `pnpm lint` and `pnpm type-check` on the whole project and ensure there are no errors
 - **Commit Message Title**: Max 72 characters. The pre-commit hook enforces this limit
+- **Skipping CI**: Put `[skip ci]` in the commit message or PR title when a change can't affect lint, types or tests (docs, store texts). Never on code changes
 - **Work on Branches**: Never commit directly to main. Always create a feature branch for changes and submit via pull request
 - **Do NOT Push**: Do not push commits to the remote repository unless explicitly asked
 - **No `defaultValue` in translations**: Never use `defaultValue` fallbacks in `t()` calls. Always add translation keys to all 3 locale files. Use proper characters: umlauts (ä, ö, ü, ß) for German, accents and inverted punctuation (á, é, í, ó, ú, ñ, ¿, ¡) for Spanish
