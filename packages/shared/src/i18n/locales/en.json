@@ -2248,6 +2248,7 @@
           "empty_state_seen": "Saw an empty screen",
           "error_shown": "Saw an error",
           "persona_collection_opened": "Opened the persona collection",
+          "signup_source": "Said how they found the app",
           "unknown": "Event: {{name}}"
         }
       }
@@ -3269,6 +3270,20 @@
       "actionQr": "Show the QR",
       "dismiss": "Not now",
       "dismissHint": "Hides this card for this festival"
+    },
+    "signupSource": {
+      "title": "How did you find ProstCounter?",
+      "options": {
+        "friend": "A friend",
+        "festival": "At the festival",
+        "instagram": "Instagram",
+        "app_store": "App store",
+        "web_search": "Web search",
+        "other": "Other"
+      },
+      "optionHint": "Sends this answer and closes the card",
+      "dismiss": "Close",
+      "dismissHint": "Hides this question for good"
     },
     "festivalStatus": {
       "currentDay": "It's day {{currentDay}} / {{totalDays}}",

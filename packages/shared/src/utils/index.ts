@@ -92,6 +92,9 @@ export {
   type HomeAudienceInput,
 } from "./home-audience";
 
+// Signup source question
+export { cameThroughInvite, isWithinSignupSourceWindow } from "./signup-source";
+
 // Personal festival progress lines (Home card, web Highlights)
 export { getHeadlineLine, getProgressLines, type ProgressLine } from "./festival-progress";
 

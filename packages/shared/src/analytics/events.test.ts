@@ -29,9 +29,21 @@ describe("parseTrackedEvent", () => {
     });
   });
 
-  it.each(["notification_launch", "invite_card"])("accepts an answer to %s", (prompt) => {
-    const props = { prompt, answer: "dismissed" };
-    expect(parseTrackedEvent(event({ name: "prompt_answered", props }))?.props).toEqual(props);
+  it.each(["notification_launch", "invite_card", "signup_source"])(
+    "accepts an answer to %s",
+    (prompt) => {
+      const props = { prompt, answer: "dismissed" };
+      expect(parseTrackedEvent(event({ name: "prompt_answered", props }))?.props).toEqual(props);
+    },
+  );
+
+  it("accepts only a listed signup source and nothing next to it", () => {
+    const parseSource = (props: Record<string, unknown>) =>
+      parseTrackedEvent(event({ name: "signup_source", props }));
+
+    expect(parseSource({ source: "friend" })?.props).toEqual({ source: "friend" });
+    expect(parseSource({ source: "my cousin" })).toBeNull();
+    expect(parseSource({ source: "friend", note: "x" })).toBeNull();
   });
 
   it("rejects an unknown name, including prototype keys", () => {
@@ -65,6 +77,7 @@ describe("parseTrackedEvent", () => {
         "screen_viewed",
         "sheet_abandoned",
         "sheet_opened",
+        "signup_source",
         "tutorial_step",
       ].sort(),
     );
