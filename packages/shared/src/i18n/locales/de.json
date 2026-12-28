@@ -2485,6 +2485,7 @@
           "empty_state_seen": "Leeren Bildschirm gesehen",
           "error_shown": "Fehler gesehen",
           "persona_collection_opened": "Persona-Sammlung geöffnet",
+          "signup_source": "Gesagt, woher er oder sie die App kennt",
           "unknown": "Ereignis: {{name}}"
         }
       }
@@ -3506,6 +3507,20 @@
       "actionQr": "QR-Code zeigen",
       "dismiss": "Nicht jetzt",
       "dismissHint": "Blendet diese Karte für dieses Festival aus"
+    },
+    "signupSource": {
+      "title": "Wie hast du ProstCounter gefunden?",
+      "options": {
+        "friend": "Über Freunde",
+        "festival": "Auf dem Fest",
+        "instagram": "Instagram",
+        "app_store": "Im App-Store",
+        "web_search": "Websuche",
+        "other": "Anders"
+      },
+      "optionHint": "Schickt diese Antwort und schließt die Karte",
+      "dismiss": "Schließen",
+      "dismissHint": "Blendet diese Frage dauerhaft aus"
     },
     "festivalStatus": {
       "currentDay": "Es ist Tag {{currentDay}} / {{totalDays}}",

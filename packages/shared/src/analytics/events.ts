@@ -32,10 +32,22 @@ export const TRACKED_PROMPTS = [
   "app_update",
   "festival_alert",
   "invite_card",
+  "signup_source",
 ] as const;
 export type TrackedPrompt = (typeof TRACKED_PROMPTS)[number];
 
 export const TRACKED_EMPTY_STATES = ["groups", "friends", "leaderboard"] as const;
+
+/** Answers to "How did you find ProstCounter?", in the order they are shown. */
+export const SIGNUP_SOURCES = [
+  "friend",
+  "festival",
+  "instagram",
+  "app_store",
+  "web_search",
+  "other",
+] as const;
+export type SignupSource = (typeof SIGNUP_SOURCES)[number];
 
 /** Where the Wrapped persona collection was opened from. */
 export const PERSONA_COLLECTION_SOURCES = ["prost_slide", "archive", "profile"] as const;
@@ -69,6 +81,7 @@ export const EVENT_PROPS_SCHEMAS = {
     .strict(),
   empty_state_seen: z.object({ screen: z.enum(TRACKED_EMPTY_STATES) }).strict(),
   persona_collection_opened: z.object({ source: z.enum(PERSONA_COLLECTION_SOURCES) }).strict(),
+  signup_source: z.object({ source: z.enum(SIGNUP_SOURCES) }).strict(),
   error_shown: z
     .object({
       screen: ScreenSchema,

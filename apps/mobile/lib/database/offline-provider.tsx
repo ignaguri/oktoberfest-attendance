@@ -62,6 +62,8 @@ export interface OfflineContextType {
   pendingCount: number;
   /** Last time a sync was completed */
   lastSyncAt: Date | null;
+  /** The festival this user's last successful pull loaded into the local caches */
+  pulledFestivalId: string | null;
   /** Error message if sync failed */
   error: string | null;
   /** Trigger a sync (defaults to the "auto" trigger) */
@@ -130,6 +132,7 @@ export function OfflineDataProvider({
   const [lastSyncResult, setLastSyncResult] = useState<SyncResult | null>(null);
   const [pendingCount, setPendingCount] = useState(0);
   const [lastSyncAt, setLastSyncAt] = useState<Date | null>(null);
+  const [pulledFestivalId, setPulledFestivalId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   // Refs for stable references
@@ -148,6 +151,7 @@ export function OfflineDataProvider({
   useEffect(() => {
     lastSyncTimeRef.current = 0;
     attemptedFestivalIdRef.current = undefined;
+    setPulledFestivalId(null);
   }, [userId]);
 
   // Initialize database on mount
@@ -286,6 +290,9 @@ export function OfflineDataProvider({
             queryClient.invalidateQueries({ queryKey: [prefix] }),
           ),
         );
+        if (result.success && result.direction !== "push" && options.festivalId) {
+          setPulledFestivalId(options.festivalId);
+        }
 
         // Before leaving "syncing": the bar reads idle plus a stale count as
         // "N pending", which flashed between the mug and the bar disappearing.
@@ -471,6 +478,7 @@ export function OfflineDataProvider({
       lastSyncResult,
       pendingCount,
       lastSyncAt,
+      pulledFestivalId,
       error,
       sync,
       abortSync,
@@ -488,6 +496,7 @@ export function OfflineDataProvider({
       lastSyncResult,
       pendingCount,
       lastSyncAt,
+      pulledFestivalId,
       error,
       sync,
       abortSync,
@@ -554,6 +563,7 @@ const DEFAULT_OFFLINE_CONTEXT: OfflineContextType = {
   lastSyncResult: null,
   pendingCount: 0,
   lastSyncAt: null,
+  pulledFestivalId: null,
   error: null,
   sync: async () => ({
     success: false,

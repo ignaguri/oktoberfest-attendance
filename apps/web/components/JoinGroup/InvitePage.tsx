@@ -4,14 +4,16 @@ import { Beer } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { useDevicePlatform } from "@/hooks/use-device-platform";
-import { ANDROID_PLAY_STORE_URL, APP_URL_SCHEME, IOS_APP_STORE_URL } from "@/lib/constants";
+import { APP_URL_SCHEME, storeUrls } from "@/lib/constants";
 import { useTranslation } from "@/lib/i18n/client";
 
 import { continueInBrowser } from "./actions";
 
+const INVITE_STORE_URLS = storeUrls("invite");
+
 const STORES = {
-  ios: { url: IOS_APP_STORE_URL, labelKey: "installBanner.ios.cta" },
-  android: { url: ANDROID_PLAY_STORE_URL, labelKey: "installBanner.android.cta" },
+  ios: { url: INVITE_STORE_URLS.ios, labelKey: "installBanner.ios.cta" },
+  android: { url: INVITE_STORE_URLS.android, labelKey: "installBanner.android.cta" },
 } as const;
 
 function StoreButton({ store }: { store: keyof typeof STORES }) {

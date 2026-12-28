@@ -39,20 +39,35 @@ describe("getInviteCardAction", () => {
     expect(getInviteCardAction({ ...due, groups, invitationCount: 1 })?.type).toBe("show_qr");
   });
 
+  const unknown = {
+    hasLoggedDay: null,
+    isDismissed: null,
+    groups: null,
+    carryOverCount: null,
+    invitationCount: null,
+  };
+
+  const crew = [
+    { id: "a", name: "A", memberCount: 1 },
+    { id: "b", name: "B", memberCount: 2 },
+  ];
+
   it.each([
-    {
-      groups: [
-        { id: "a", name: "A", memberCount: 1 },
-        { id: "b", name: "B", memberCount: 2 },
-      ],
-    },
     { isFestivalLive: false },
     { hasLoggedDay: false },
     { isDismissed: true },
+    { groups: crew },
+  ])("needs nothing else to rule the card out for %o", (change) => {
+    expect(getInviteCardAction({ isFestivalLive: true, ...unknown, ...change })).toBeNull();
+  });
+
+  it.each([
+    { hasLoggedDay: null },
+    { isDismissed: null },
     { groups: null },
     { carryOverCount: null },
     { invitationCount: null },
-  ])("shows nothing for %o", (change) => {
-    expect(getInviteCardAction({ ...due, ...change })).toBeNull();
+  ])("doesn't know yet for %o", (change) => {
+    expect(getInviteCardAction({ ...due, ...change })).toBeUndefined();
   });
 });

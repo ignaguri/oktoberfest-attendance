@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { SIGNUP_SOURCES } from "../../analytics/events";
 import de from "../locales/de.json";
 import en from "../locales/en.json";
 import es from "../locales/es.json";
@@ -47,6 +48,12 @@ const REQUIRED_KEYS = [
   "home.inviteCard.actionQr",
   "home.inviteCard.dismiss",
   "home.inviteCard.dismissHint",
+  // Signup source question on Home
+  "home.signupSource.title",
+  ...SIGNUP_SOURCES.map((source) => `home.signupSource.options.${source}`),
+  "home.signupSource.optionHint",
+  "home.signupSource.dismiss",
+  "home.signupSource.dismissHint",
 ];
 
 function lookup(bundle: object, key: string): unknown {

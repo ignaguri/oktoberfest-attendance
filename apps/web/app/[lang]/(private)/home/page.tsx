@@ -30,6 +30,7 @@ import LeaderboardPreview from "./LeaderboardPreview";
 import MapButton from "./MapButton";
 import MissingFields from "./MissingFields";
 import { QuickAttendanceWrapper } from "./QuickAttendanceWrapper";
+import { SignupSourceCard } from "./SignupSourceCard";
 
 export default function Home() {
   const { t } = useTranslation();
@@ -60,6 +61,8 @@ export default function Home() {
             <QuickAttendanceWrapper />
           </div>
         </div>
+
+        <SignupSourceCard />
 
         <FriendRequestsBanner />
 

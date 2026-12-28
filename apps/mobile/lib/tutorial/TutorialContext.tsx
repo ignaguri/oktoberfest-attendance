@@ -46,6 +46,8 @@ export interface TargetMeasurement {
 interface TutorialContextValue {
   /** Whether the tutorial is currently showing */
   isActive: boolean;
+  /** Whether the tutorial is showing, about to start, or its status is still loading */
+  isTutorialDue: boolean;
   /** Current step index (0-based) */
   currentStepIndex: number;
   /** Current step data */
@@ -102,39 +104,30 @@ function TutorialProviderInner({ children }: TutorialProviderProps) {
     ? getFestivalStatus(currentFestival) === "active"
     : false;
 
-  // Auto-start tutorial for new users (only once per session)
-  useEffect(() => {
-    // Safety check: only auto-start if we have valid tutorial status data
-    // Explicitly check tutorialStatus is defined (not just truthy)
-    if (
-      isAuthenticated &&
-      !isLoading &&
-      tutorialStatus !== undefined &&
-      tutorialStatus !== null &&
-      !isCompleted &&
-      !hasAutoStarted &&
-      !isActive &&
-      isFestivalActive &&
-      isOnTabs
-    ) {
-      const timer = setTimeout(() => {
-        setIsActive(true);
-        setCurrentStepIndex(0);
-        setHasAutoStarted(true);
-      }, TUTORIAL_TIMING.AUTO_START_DELAY);
+  // Only for new users, once per session, and only with a loaded tutorial status
+  const shouldAutoStart =
+    isAuthenticated &&
+    !isLoading &&
+    !!tutorialStatus &&
+    !isCompleted &&
+    !hasAutoStarted &&
+    !isActive &&
+    isFestivalActive &&
+    isOnTabs;
+  const isTutorialDue = isActive || isLoading || shouldAutoStart;
 
-      return () => clearTimeout(timer);
+  useEffect(() => {
+    if (!shouldAutoStart) {
+      return;
     }
-  }, [
-    isAuthenticated,
-    isLoading,
-    tutorialStatus,
-    isCompleted,
-    hasAutoStarted,
-    isActive,
-    isFestivalActive,
-    isOnTabs,
-  ]);
+    const timer = setTimeout(() => {
+      setIsActive(true);
+      setCurrentStepIndex(0);
+      setHasAutoStarted(true);
+    }, TUTORIAL_TIMING.AUTO_START_DELAY);
+
+    return () => clearTimeout(timer);
+  }, [shouldAutoStart]);
 
   const currentStep = useMemo(() => TUTORIAL_STEPS[currentStepIndex] ?? null, [currentStepIndex]);
 
@@ -228,6 +221,7 @@ function TutorialProviderInner({ children }: TutorialProviderProps) {
   const value = useMemo(
     () => ({
       isActive,
+      isTutorialDue,
       currentStepIndex,
       currentStep,
       totalSteps: TOTAL_STEPS,
@@ -244,6 +238,7 @@ function TutorialProviderInner({ children }: TutorialProviderProps) {
     }),
     [
       isActive,
+      isTutorialDue,
       currentStepIndex,
       currentStep,
       isCompleted,
@@ -274,6 +269,7 @@ export function TutorialProvider({ children }: TutorialProviderProps) {
   if (!isAuthenticated) {
     const emptyValue: TutorialContextValue = {
       isActive: false,
+      isTutorialDue: false,
       currentStepIndex: 0,
       currentStep: null,
       totalSteps: TOTAL_STEPS,

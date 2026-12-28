@@ -2308,6 +2308,7 @@
           "empty_state_seen": "Vio una pantalla vacía",
           "error_shown": "Vio un error",
           "persona_collection_opened": "Abrió la colección de personas",
+          "signup_source": "Contó cómo encontró la app",
           "unknown": "Evento: {{name}}"
         }
       }
@@ -3329,6 +3330,20 @@
       "actionQr": "Mostrar el QR",
       "dismiss": "Ahora no",
       "dismissHint": "Oculta esta tarjeta durante este festival"
+    },
+    "signupSource": {
+      "title": "¿Cómo encontraste ProstCounter?",
+      "options": {
+        "friend": "Por amigos",
+        "festival": "En el festival",
+        "instagram": "Instagram",
+        "app_store": "En la tienda de apps",
+        "web_search": "Buscando en la web",
+        "other": "Otra forma"
+      },
+      "optionHint": "Envía esta respuesta y cierra la tarjeta",
+      "dismiss": "Cerrar",
+      "dismissHint": "Oculta esta pregunta para siempre"
     },
     "festivalStatus": {
       "currentDay": "Es el día {{currentDay}} / {{totalDays}}",

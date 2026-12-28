@@ -44,7 +44,7 @@ export function useUserGroups(festivalId?: string) {
  *
  * Keyed under userGroups, so the join/create/leave invalidations cover it.
  */
-export function useAllUserGroups() {
+export function useAllUserGroups(enabled = true) {
   const apiClient = useApiClient();
 
   return useQuery(
@@ -54,6 +54,7 @@ export function useAllUserGroups() {
       return data;
     },
     {
+      enabled,
       staleTime: 2 * 60 * 1000,
       gcTime: 10 * 60 * 1000,
     },
