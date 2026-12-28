@@ -41,7 +41,7 @@ overrides:
   liquidjs: ">=10.26.0 <11"
   socket.io-parser: ">=4.2.6 <5"
   node-forge: ">=1.4.4 <2"
-  vite: "8.4.5"
+  vite: "8.4.6"
   postcss: ">=8.5.35 <9"
   yaml: ">=2.8.3 <3"
   qs: ">=6.16.1 <7"
@@ -72,6 +72,10 @@ overrides:
   terser: ">=5.51.3 <6"
   # ESM-only from 8; css-select@5 (react-native-svg) only uses named exports, which still resolve
   css-what: ">=8.1.0 <9"
+  # 4 is ESM-only and drops isTag, which css-select@5's default adapter needs. Safe because
+  # react-native-svg always passes its own adapter
+  domutils: ">=4.1.0 <5"
+  es-toolkit: ">=1.53.1 <2"
   browserslist: ">=4.28.7 <5"
   body-parser: ">=2.3.0 <3"
   "postcss-selector-parser@6": ">=6.1.5 <7"
