@@ -7,7 +7,8 @@
         "paths": [
           "/join-group",
           "/join-group/*",
-          "/groups/*"
+          "/groups/*",
+          "/connect-game"
         ]
       }
     ]
