@@ -32,6 +32,9 @@ DECLARE
   c_max_gardens constant integer := 20;
   v_others integer;
 BEGIN
+  -- One at a time per person, or two new gardens at once would both fit.
+  PERFORM pg_advisory_xact_lock(hashtextextended(NEW.user_id::text, 0));
+
   SELECT count(*) INTO v_others
   FROM public.game_scores s
   WHERE s.user_id = NEW.user_id AND s.board = NEW.board AND s.garden <> NEW.garden;

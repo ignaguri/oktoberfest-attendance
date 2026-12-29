@@ -130,6 +130,26 @@ describe("game scores (Local DB)", () => {
     });
   });
 
+  it("stops at twenty gardens when several new ones arrive at once", async () => {
+    const letters = [..."abcdefghijklmnopqrs"]; // 19
+    const { error } = await admin.from("game_scores").insert(
+      letters.map((letter) => ({
+        user_id: stranger.id,
+        board: "woche",
+        garden: `x${letter}`,
+        points: 10,
+      })),
+    );
+    expect(error).toBeNull();
+
+    const saves = await Promise.allSettled(
+      ["one", "two", "three", "four", "five", "six"].map((garden) =>
+        repoAs(stranger).submit({ board: "woche", garden, points: 10 }),
+      ),
+    );
+    expect(saves.filter(({ status }) => status === "fulfilled")).toHaveLength(1);
+  });
+
   it("ranks equal scores by who got there first", async () => {
     const tie = { board: "endlos", garden: "isar", points: 500 };
     // The later one goes in first, so row order alone gives the wrong answer
