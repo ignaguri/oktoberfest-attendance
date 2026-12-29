@@ -22,8 +22,8 @@ vi.mock("next/navigation", () => ({
     throw Object.assign(new Error("NEXT_REDIRECT"), { digest: "NEXT_REDIRECT" });
   }),
 }));
-vi.mock("@/lib/pending-invite", () => ({
-  consumePendingInvite: vi.fn(async () => "/join-group?token=abc"),
+vi.mock("@/lib/pending-link", () => ({
+  consumePendingLink: vi.fn(async () => "/join-group?token=abc"),
 }));
 vi.mock("@/utils/sentry", () => ({
   INVALID_CREDENTIALS_MESSAGE: "Invalid email or password",
@@ -33,7 +33,7 @@ vi.mock("@/utils/sentry", () => ({
 
 import { redirect } from "next/navigation";
 
-import { consumePendingInvite } from "@/lib/pending-invite";
+import { consumePendingLink } from "@/lib/pending-link";
 
 import { login, resetPassword, signUp } from "../actions";
 
@@ -102,7 +102,7 @@ describe("login redirect target", () => {
     ["https://evil.example", "/home"],
   ])("sends %s to %s", async (target, expected) => {
     signInWithPassword.mockReset().mockResolvedValue({ error: null });
-    vi.mocked(consumePendingInvite).mockResolvedValueOnce(null);
+    vi.mocked(consumePendingLink).mockResolvedValueOnce(null);
 
     await login({ email: "a@b.com", password: "pw" }, target).catch(() => {});
 

@@ -1,18 +1,18 @@
 import { NextRequest } from "next/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const consumePendingInvite = vi.hoisted(() => vi.fn());
+const consumePendingLink = vi.hoisted(() => vi.fn());
 
 vi.mock("@/utils/supabase/server", () => ({
   createClient: async () => ({ auth: { verifyOtp: async () => ({ error: null }) } }),
 }));
-vi.mock("@/lib/pending-invite", () => ({ consumePendingInvite }));
+vi.mock("@/lib/pending-link", () => ({ consumePendingLink }));
 
 import { GET } from "./route";
 
 describe("auth confirm with a waiting group invite", () => {
   beforeEach(() => {
-    consumePendingInvite.mockReset().mockResolvedValue("/join-group?token=abc");
+    consumePendingLink.mockReset().mockResolvedValue("/join-group?token=abc");
   });
 
   it("goes back to the invite after confirming the email", async () => {
@@ -31,6 +31,6 @@ describe("auth confirm with a waiting group invite", () => {
     );
 
     expect(res.headers.get("location")).toBe("http://localhost/update-password");
-    expect(consumePendingInvite).not.toHaveBeenCalled();
+    expect(consumePendingLink).not.toHaveBeenCalled();
   });
 });

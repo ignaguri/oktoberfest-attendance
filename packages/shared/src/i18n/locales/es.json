@@ -4430,6 +4430,30 @@
       "title": "¿Te gustó?",
       "body": "La app también funciona sin conexión.",
       "dismiss": "Ahora no"
+    },
+    "connect": {
+      "title": "¿Conectar Biergarten Rush?",
+      "body": "Puede ver tu nombre de usuario y tus puntajes del juego, y guardar nuevos. Nada más.",
+      "signedInAs": "Sesión iniciada como {{name}}",
+      "connect": "Conectar",
+      "notNow": "Ahora no",
+      "signIn": "Iniciá sesión para conectar",
+      "broken": "Este enlace ya no funciona. Empezá de nuevo desde el juego.",
+      "failed": "No funcionó. Por favor, intentá de nuevo.",
+      "done": "Ya casi",
+      "doneBody": "Volvé al juego. Si te pide un código, escribí este:",
+      "openGame": "Abrir el juego"
+    },
+    "connections": {
+      "title": "Apps conectadas",
+      "iphone": "iPhone",
+      "android": "Android",
+      "mac": "Mac",
+      "lastUsed": "Último uso: {{date}}",
+      "remove": "Desconectar",
+      "confirmTitle": "¿Desconectar este juego?",
+      "confirmBody": "El juego en ese dispositivo deja de guardar en tu cuenta. Tus puntajes quedan.",
+      "removeFailed": "No se pudo desconectar el juego. Por favor, intentá de nuevo."
     }
   }
 }

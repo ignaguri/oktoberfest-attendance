@@ -4607,6 +4607,30 @@
       "title": "Gefällt's dir?",
       "body": "Die App funktioniert auch offline.",
       "dismiss": "Nicht jetzt"
+    },
+    "connect": {
+      "title": "Biergarten Rush verbinden?",
+      "body": "Das Spiel sieht deinen Benutzernamen und deine Spielergebnisse und speichert neue. Sonst nichts.",
+      "signedInAs": "Angemeldet als {{name}}",
+      "connect": "Verbinden",
+      "notNow": "Nicht jetzt",
+      "signIn": "Anmelden und verbinden",
+      "broken": "Dieser Link funktioniert nicht mehr. Starte im Spiel noch einmal.",
+      "failed": "Das hat nicht geklappt. Bitte versuch es noch einmal.",
+      "done": "Fast fertig",
+      "doneBody": "Geh zurück zum Spiel. Falls es nach einem Code fragt, gib diesen ein:",
+      "openGame": "Spiel öffnen"
+    },
+    "connections": {
+      "title": "Verbundene Apps",
+      "iphone": "iPhone",
+      "android": "Android",
+      "mac": "Mac",
+      "lastUsed": "Zuletzt benutzt: {{date}}",
+      "remove": "Trennen",
+      "confirmTitle": "Dieses Spiel trennen?",
+      "confirmBody": "Das Spiel auf dem Gerät speichert nicht mehr in deinem Konto. Deine Ergebnisse bleiben.",
+      "removeFailed": "Das Spiel konnte nicht getrennt werden. Bitte versuch es noch einmal."
     }
   }
 }
