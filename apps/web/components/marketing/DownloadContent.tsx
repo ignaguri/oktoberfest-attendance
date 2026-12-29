@@ -4,9 +4,10 @@ import { motion } from "framer-motion";
 import { Beer, Download, Globe, Smartphone, Watch } from "lucide-react";
 import Image from "next/image";
 import { Link } from "next-view-transitions";
+import { useSyncExternalStore } from "react";
 
 import { Button } from "@/components/ui/button";
-import { ANDROID_PLAY_STORE_URL, IOS_APP_STORE_URL } from "@/lib/constants";
+import { getDownloadCampaign, storeUrls } from "@/lib/constants";
 import { useTranslation } from "@/lib/i18n/client";
 import { cn } from "@/lib/utils";
 
@@ -26,19 +27,22 @@ const stagger = {
   },
 };
 
-const platformKeys = [
+const subscribeToNothing = () => () => {};
+const readCampaign = () => getDownloadCampaign(window.location.search);
+
+const getPlatforms = (stores: ReturnType<typeof storeUrls>) => [
   {
     key: "ios",
     icon: Smartphone,
     name: "iOS",
-    href: IOS_APP_STORE_URL,
+    href: stores.ios,
     available: true,
   },
   {
     key: "android",
     icon: Smartphone,
     name: "Android",
-    href: ANDROID_PLAY_STORE_URL,
+    href: stores.android,
     available: true,
   },
   {
@@ -48,10 +52,13 @@ const platformKeys = [
     href: "/sign-up",
     available: true,
   },
-] as const;
+];
 
 export function DownloadContent() {
   const { t } = useTranslation();
+  // Read in the browser, so the page itself can stay static
+  const campaign = useSyncExternalStore(subscribeToNothing, readCampaign, () => "website" as const);
+  const platforms = getPlatforms(storeUrls(campaign));
 
   return (
     <div className="entrance-scope px-4 py-16 sm:px-6">
@@ -78,7 +85,7 @@ export function DownloadContent() {
 
         {/* Platform cards */}
         <motion.div className="mb-12 grid gap-4 sm:grid-cols-3" variants={stagger}>
-          {platformKeys.map((platform) => (
+          {platforms.map((platform) => (
             <motion.div
               key={platform.key}
               variants={entrance}

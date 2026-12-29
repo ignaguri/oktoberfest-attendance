@@ -9,12 +9,14 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import GameImage from "@/public/images/biergarten-rush.png";
 
+import { useGameStoreUrl } from "./useGameStoreUrl";
 import { useMyGameBests } from "./useMyGameBests";
 
 /** Something to do between festivals. */
 export function GameHomeCard() {
   const { t, i18n } = useTranslation();
   const bests = useMyGameBests();
+  const storeUrl = useGameStoreUrl();
   const best = bests && highestScore(bests);
 
   return (
@@ -39,6 +41,16 @@ export function GameHomeCard() {
               t("game.tagline")
             )}
           </p>
+        )}
+        {storeUrl && (
+          <a
+            href={storeUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-block py-1 text-sm font-medium text-yellow-700 underline underline-offset-4 hover:no-underline"
+          >
+            {t("game.getApp")}
+          </a>
         )}
       </div>
       <Button asChild variant="yellow">

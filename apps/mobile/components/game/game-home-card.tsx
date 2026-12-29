@@ -6,10 +6,14 @@ import { Image } from "react-native";
 import { Button, ButtonText } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { HStack } from "@/components/ui/hstack";
+import { Pressable } from "@/components/ui/pressable";
 import { Text } from "@/components/ui/text";
 import { VStack } from "@/components/ui/vstack";
+import { GAME_STORE_URL, openGameStorePage } from "@/lib/game/store";
 
 import { useMyGameBests } from "./use-my-game-bests";
+
+const LINK_HIT_SLOP = 12;
 
 /** Something to do between festivals. */
 export function GameHomeCard() {
@@ -41,6 +45,20 @@ export function GameHomeCard() {
                 t("game.tagline")
               )}
             </Text>
+          )}
+          {GAME_STORE_URL && (
+            <Pressable
+              onPress={openGameStorePage}
+              hitSlop={LINK_HIT_SLOP}
+              className="mt-1 self-start"
+              accessibilityRole="link"
+              accessibilityLabel={t("game.getApp")}
+              accessibilityHint={t("game.getAppHint")}
+            >
+              <Text className="text-sm font-medium text-primary-700 underline">
+                {t("game.getApp")}
+              </Text>
+            </Pressable>
           )}
         </VStack>
         <Button

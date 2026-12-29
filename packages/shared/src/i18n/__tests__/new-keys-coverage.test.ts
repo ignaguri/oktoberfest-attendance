@@ -54,6 +54,12 @@ const REQUIRED_KEYS = [
   "home.signupSource.optionHint",
   "home.signupSource.dismiss",
   "home.signupSource.dismissHint",
+  // The game's own app
+  "game.getApp",
+  "game.getAppHint",
+  "game.appPrompt.title",
+  "game.appPrompt.body",
+  "game.appPrompt.dismiss",
 ];
 
 function lookup(bundle: object, key: string): unknown {

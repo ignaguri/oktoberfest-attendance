@@ -3279,6 +3279,7 @@
         "instagram": "Instagram",
         "app_store": "App store",
         "web_search": "Web search",
+        "game": "Biergarten Rush",
         "other": "Other"
       },
       "optionHint": "Sends this answer and closes the card",
@@ -4361,6 +4362,13 @@
     "loadFailed": "Couldn't load the game. Check your connection.",
     "frameTitle": "Biergarten Rush game",
     "close": "Close the game",
-    "saveFailed": "Couldn't save your score."
+    "saveFailed": "Couldn't save your score.",
+    "getApp": "Get the app",
+    "getAppHint": "Opens the game's page in the app store",
+    "appPrompt": {
+      "title": "Like it?",
+      "body": "The app also works offline.",
+      "dismiss": "Not now"
+    }
   }
 }

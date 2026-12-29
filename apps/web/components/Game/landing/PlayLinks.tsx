@@ -1,14 +1,13 @@
-import { GAME_URL } from "@prostcounter/shared/game";
+import { GAME_STORE_URLS, GAME_URL } from "@prostcounter/shared/game";
 
-import { GAME_ANDROID_URL, GAME_IOS_URL } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
 const BUTTON_CLASS =
   "font-rush border-rush-ink text-rush-ink focus-visible:outline-rush-ink inline-block rounded-2xl border-[3px] px-6 py-3 text-2xl leading-none transition-transform focus-visible:outline-3 focus-visible:outline-offset-3 active:translate-y-0.5";
 
 const STORES = [
-  { name: "the App Store", url: GAME_IOS_URL },
-  { name: "Google Play", url: GAME_ANDROID_URL },
+  { name: "the App Store", url: GAME_STORE_URLS.ios },
+  { name: "Google Play", url: GAME_STORE_URLS.android },
 ];
 
 /** The web game, the stores it's in, and the ones it's still coming to. */

@@ -29,7 +29,7 @@ describe("parseTrackedEvent", () => {
     });
   });
 
-  it.each(["notification_launch", "invite_card", "signup_source"])(
+  it.each(["notification_launch", "invite_card", "signup_source", "game_app"])(
     "accepts an answer to %s",
     (prompt) => {
       const props = { prompt, answer: "dismissed" };
