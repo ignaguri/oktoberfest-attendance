@@ -10,13 +10,16 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { DatabaseError } from "../../middleware/error";
 import type { IGameScoreRepository } from "../interfaces";
 
+/** Postgres can't say that a view's columns are never null, so they're typed as if. */
+type NeverNull<Row> = { [Column in keyof Row]: NonNullable<Row[Column]> };
+
 /** Runs as the caller: RLS limits reads to themselves and their group mates. */
 export class SupabaseGameScoreRepository implements IGameScoreRepository {
   constructor(private supabase: SupabaseClient<Database>) {}
 
   async getBests(userId: string): Promise<GameBests> {
     const { data, error } = await this.supabase
-      .from("game_scores")
+      .from("v_game_bests")
       .select("board, garden, points")
       .eq("user_id", userId);
 
@@ -25,7 +28,7 @@ export class SupabaseGameScoreRepository implements IGameScoreRepository {
     }
 
     const bests: GameBests = {};
-    for (const { board, garden, points } of data) {
+    for (const { board, garden, points } of data as NeverNull<(typeof data)[number]>[]) {
       bests[board as GameBoard] = { garden, points };
     }
     return bests;
@@ -45,7 +48,7 @@ export class SupabaseGameScoreRepository implements IGameScoreRepository {
 
   async getForGroup(groupId: string): Promise<Record<GameBoard, GameLeaderboardEntry[]>> {
     const { data, error } = await this.supabase
-      .from("game_scores")
+      .from("v_game_bests")
       .select(
         `
         user_id, board, garden, points,
@@ -68,7 +71,7 @@ export class SupabaseGameScoreRepository implements IGameScoreRepository {
       endlos: [],
       woche: [],
     };
-    for (const row of data) {
+    for (const row of data as NeverNull<(typeof data)[number]>[]) {
       const entries = boards[row.board as GameBoard];
       entries.push({
         userId: row.user_id,

@@ -998,6 +998,92 @@ export type Database = {
           },
         ]
       }
+      game_connect_codes: {
+        Row: {
+          challenge: string
+          code: string
+          device: string
+          expires_at: string
+          user_id: string
+          wrong_tries: number
+        }
+        ComputedFields: never
+        Insert: {
+          challenge: string
+          code: string
+          device: string
+          expires_at: string
+          user_id: string
+          wrong_tries?: number
+        }
+        Update: {
+          challenge?: string
+          code?: string
+          device?: string
+          expires_at?: string
+          user_id?: string
+          wrong_tries?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "game_connect_codes_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "leaderboard"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "game_connect_codes_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      game_connections: {
+        Row: {
+          created_at: string
+          device: string
+          id: string
+          key_hash: string
+          last_used_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          device: string
+          id?: string
+          key_hash: string
+          last_used_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          device?: string
+          id?: string
+          key_hash?: string
+          last_used_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "game_connections_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "leaderboard"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "game_connections_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       game_scores: {
         Row: {
           achieved_at: string
@@ -2627,6 +2713,32 @@ export type Database = {
           },
         ]
       }
+      v_game_bests: {
+        Row: {
+          achieved_at: string | null
+          board: string | null
+          garden: string | null
+          points: number | null
+          user_id: string | null
+        }
+        ComputedFields: never
+        Relationships: [
+          {
+            foreignKeyName: "game_scores_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "leaderboard"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "game_scores_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       v_user_shared_group_members: {
         Row: {
           festival_id: string
@@ -2887,6 +2999,20 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: undefined
       }
+      connect_game: {
+        Args: { p_code: string; p_secret: string }
+        Returns: {
+          game_key: string
+          scores: Json
+          status: string
+          user_id: string
+          username: string
+        }[]
+      }
+      create_game_connect_code: {
+        Args: { p_challenge: string; p_device: string }
+        Returns: string
+      }
       create_group_with_member: {
         Args: {
           p_carried_over_from?: string
@@ -2921,6 +3047,10 @@ export type Database = {
         Args: { p_attendance_id: string }
         Returns: undefined
       }
+      disconnect_game: {
+        Args: { p_key: string }
+        Returns: undefined
+      }
       expire_old_location_sessions: {
         Args: Record<PropertyKey, never>
         Returns: undefined
@@ -2953,6 +3083,10 @@ export type Database = {
           user_id: string
           username: string
         }[]
+      }
+      game_secret_hash: {
+        Args: { p_secret: string }
+        Returns: string
       }
       generate_username: {
         Args: { p_email: string; p_full_name: string }
@@ -3004,6 +3138,14 @@ export type Database = {
           source_url: string
           stats_year: number
           visitors: number
+        }[]
+      }
+      get_game_scores_by_key: {
+        Args: { p_key: string }
+        Returns: {
+          scores: Json
+          user_id: string
+          username: string
         }[]
       }
       get_global_leaderboard: {
@@ -3349,6 +3491,15 @@ export type Database = {
       submit_game_score: {
         Args: { p_board: string; p_garden: string; p_points: number }
         Returns: undefined
+      }
+      submit_game_score_by_key: {
+        Args: {
+          p_board: string
+          p_garden: string
+          p_key: string
+          p_points: number
+        }
+        Returns: boolean
       }
       tier_to_rarity: {
         Args: { p_tier: number }
