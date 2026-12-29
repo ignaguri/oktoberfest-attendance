@@ -30,18 +30,18 @@ export function HelpAndPrivacy() {
         </section>
 
         <section id="privacy" className="scroll-mt-8">
-          <h3 className={HEADING_CLASS}>Privacy in the phone app</h3>
+          <h3 className={HEADING_CLASS}>Privacy in the apps</h3>
           <p>
             <strong>
-              The Biergarten Rush app for iPhone and Android has no account, ads, tracking or play
-              stats.
+              The Biergarten Rush apps for iPhone, Android and Mac have no ads, tracking or play
+              stats, and you don&apos;t need an account.
             </strong>{" "}
-            Playing on your own works without internet and sends us nothing.
+            Playing on your own works without internet and sends us nothing, unless you connect
+            ProstCounter.
           </p>
           <p className="mt-4">
-            Your scores and settings are saved on your phone, and in your phone&apos;s own backup if
-            that&apos;s switched on. We never see them. Deleting the app deletes them from your
-            phone.
+            Your scores and settings are saved on your device, and in its own backup if that&apos;s
+            switched on. On a phone, deleting the app deletes them too.
           </p>
           <p className="mt-4">
             Games with friends need a connection, and work as described under{" "}
@@ -49,6 +49,27 @@ export function HelpAndPrivacy() {
               Games with friends
             </a>
             .
+          </p>
+        </section>
+
+        <section id="connect" className="scroll-mt-8">
+          <h3 className={HEADING_CLASS}>Connecting ProstCounter</h3>
+          <p>
+            If you want, you can connect the apps to your ProstCounter account, to keep your scores
+            when you change phones. ProstCounter is for adults.
+          </p>
+          <p className="mt-4">
+            Your best score in each mode and garden is then saved to your account, and your groups
+            can see your best ones. The app gets your ProstCounter ID, your username and a key for
+            your game scores. It can&apos;t see your drinks, photos, groups or email address.
+          </p>
+          <p className="mt-4">
+            You can disconnect in the game&apos;s Settings or in your ProstCounter profile. Scores
+            saved by then stay there until you delete the account or ask us to delete them. The{" "}
+            <Link href="/privacy" className={LINK_CLASS}>
+              ProstCounter privacy policy
+            </Link>{" "}
+            covers them.
           </p>
         </section>
 
@@ -84,8 +105,8 @@ export function HelpAndPrivacy() {
         <section id="friends" className="scroll-mt-8">
           <h3 className={HEADING_CLASS}>Games with friends</h3>
           <p>
-            In the phone app and the web game, a small server passes the moves between the players
-            of a room. It doesn&apos;t save the moves or keep logs.
+            In the apps and the web game, a small server passes the moves between the players of a
+            room. It doesn&apos;t save the moves or keep logs.
           </p>
           <p className="mt-4">
             So that a player who drops out can come back, it keeps each player&apos;s number in the
@@ -110,8 +131,9 @@ export function HelpAndPrivacy() {
           <h3 className={HEADING_CLASS}>Companies that run the game</h3>
           <p>
             The web game is hosted by Vercel, and its stats are in a Neon database in Frankfurt.
-            Games with friends go through Cloudflare, in the phone app too. Like any host, they see
-            your IP address when your browser or the app connects.
+            Games with friends go through Cloudflare, in the apps too. ProstCounter, which keeps the
+            scores of connected apps, is also hosted by Vercel, with its database at Supabase. Like
+            any host, they see your IP address when your browser or the app connects.
           </p>
         </section>
 

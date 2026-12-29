@@ -28,7 +28,7 @@ export function Modes() {
         </dl>
         <p className="border-rush-ink/30 border-t-2 border-dashed pt-5 text-lg leading-relaxed">
           Four difficulties, from Leicht to Schwer, and a tutorial that teaches you all of it in ten
-          short steps. On the house: no ads, no purchases, no account.
+          short steps. On the house: no ads, no purchases, no account needed.
         </p>
       </div>
     </section>
