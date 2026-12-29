@@ -15,13 +15,18 @@ vi.mock("@react-native-async-storage/async-storage", () => ({
 }));
 
 import {
-  clearPendingInvite,
-  getInviteTokenFromRoute,
-  readPendingInvite,
-  savePendingInvite,
-} from "../pending-invite";
+  clearPendingLink,
+  getPendingPathFromRoute,
+  readPendingLink,
+  savePendingLink,
+} from "../pending-link";
 
-describe("pending group invite", () => {
+const HOUR_MS = 60 * 60 * 1000;
+const INVITE = "/join-group/abc";
+const CHALLENGE = "0f".repeat(32);
+const CONNECT = `/connect-game?c=${CHALLENGE}&on=iphone`;
+
+describe("pending link", () => {
   beforeEach(() => {
     store.clear();
     vi.useFakeTimers();
@@ -32,34 +37,40 @@ describe("pending group invite", () => {
   });
 
   it.each([
-    [["join-group"], { token: "abc" }, "abc"],
-    [["join-group", "[token]"], { token: "abc" }, "abc"],
+    [["join-group"], { token: "abc" }, INVITE],
+    [["join-group", "[token]"], { token: "a/b" }, "/join-group/a%2Fb"],
     [["join-group"], {}, null],
     [["group-detail", "[id]"], { token: "abc" }, null],
-  ])("reads the token from %j with %j", (segments, params, expected) => {
-    expect(getInviteTokenFromRoute(segments, params)).toBe(expected);
+    [["connect-game"], { c: CHALLENGE, on: "iphone" }, CONNECT],
+    [["connect-game"], { c: "broken", on: "iphone" }, null],
+    [["connect-game"], {}, null],
+  ])("reads the path from %j with %j", (segments, params, expected) => {
+    expect(getPendingPathFromRoute(segments, params)).toBe(expected);
   });
 
-  it("keeps the invite until it is cleared", async () => {
-    await savePendingInvite("abc");
-    expect(await readPendingInvite()).toBe("abc");
+  it("keeps the link until it is cleared", async () => {
+    await savePendingLink(INVITE);
+    expect(await readPendingLink()).toBe(INVITE);
 
-    await clearPendingInvite();
-    expect(await readPendingInvite()).toBeNull();
+    await clearPendingLink();
+    expect(await readPendingLink()).toBeNull();
   });
 
-  it("forgets the invite after 24 hours", async () => {
-    await savePendingInvite("abc");
-    vi.advanceTimersByTime(24 * 60 * 60 * 1000);
-    expect(await readPendingInvite()).toBe("abc");
+  it.each([
+    [INVITE, 24],
+    [CONNECT, 1],
+  ])("forgets %s after %i hours", async (path, hours) => {
+    await savePendingLink(path);
+    vi.advanceTimersByTime(hours * HOUR_MS);
+    expect(await readPendingLink()).toBe(path);
 
     vi.advanceTimersByTime(1);
-    expect(await readPendingInvite()).toBeNull();
+    expect(await readPendingLink()).toBeNull();
   });
 
-  it("treats an unreadable value as no invite", async () => {
-    store.set("@prostcounter/groups/pending-invite", "{broken");
+  it("treats an unreadable value as no link", async () => {
+    store.set("@prostcounter/pending-link", "{broken");
 
-    expect(await readPendingInvite()).toBeNull();
+    expect(await readPendingLink()).toBeNull();
   });
 });

@@ -1,61 +1,79 @@
 /**
- * Remembers a group invite that was opened while signed out, so the app can
- * open it again after sign-in.
+ * Remembers a link that was opened while signed out, like a group invite, so
+ * the app can open it again after sign-in.
  */
 
+import { connectGamePath, parseConnectParams } from "@prostcounter/shared/game";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
 import { logger } from "@/lib/logger";
 
-const PENDING_INVITE_KEY = "@prostcounter/groups/pending-invite";
-const PENDING_INVITE_MAX_AGE_MS = 24 * 60 * 60 * 1000;
+const PENDING_LINK_KEY = "@prostcounter/pending-link";
+const HOUR_MS = 60 * 60 * 1000;
+const INVITE_MAX_AGE_MS = 24 * HOUR_MS;
+/** Someone is waiting in the game, or gave up */
+const CONNECT_GAME_MAX_AGE_MS = HOUR_MS;
 
-interface PendingInvite {
-  token: string;
-  savedAt: number;
+/** The screens that links open, by their first route segment. */
+const JOIN_GROUP = "join-group";
+const CONNECT_GAME = "connect-game";
+
+interface PendingLink {
+  path: string;
+  expiresAt: number;
 }
 
-/** Matches both invite routes: /join-group?token=TOKEN and /join-group/TOKEN */
-export function getInviteTokenFromRoute(
+export function isLinkScreen(segments: readonly string[]): boolean {
+  return segments[0] === JOIN_GROUP || segments[0] === CONNECT_GAME;
+}
+
+/** The path to open again: /join-group?token=TOKEN, /join-group/TOKEN or /connect-game?c=...&on=... */
+export function getPendingPathFromRoute(
   segments: readonly string[],
-  params: { token?: string | string[] },
+  params: Partial<Record<"token" | "c" | "on", string | string[]>>,
 ): string | null {
-  if (segments[0] !== "join-group" || typeof params.token !== "string") {
-    return null;
+  if (segments[0] === JOIN_GROUP && typeof params.token === "string" && params.token) {
+    return `/${JOIN_GROUP}/${encodeURIComponent(params.token)}`;
   }
-  return params.token || null;
+  if (segments[0] === CONNECT_GAME) {
+    const request = parseConnectParams(params.c, params.on);
+    return request && connectGamePath(request);
+  }
+  return null;
 }
 
-export async function savePendingInvite(token: string): Promise<void> {
+export async function savePendingLink(path: string): Promise<void> {
   try {
-    const invite: PendingInvite = { token, savedAt: Date.now() };
-    await AsyncStorage.setItem(PENDING_INVITE_KEY, JSON.stringify(invite));
+    const maxAge = path.startsWith(`/${CONNECT_GAME}`)
+      ? CONNECT_GAME_MAX_AGE_MS
+      : INVITE_MAX_AGE_MS;
+    const link: PendingLink = { path, expiresAt: Date.now() + maxAge };
+    await AsyncStorage.setItem(PENDING_LINK_KEY, JSON.stringify(link));
   } catch (error) {
-    logger.warn("Failed to save pending invite:", { error });
+    logger.warn("Failed to save pending link:", { error });
   }
 }
 
-/** The waiting invite, or null when there is none or it is over 24 hours old. */
-export async function readPendingInvite(): Promise<string | null> {
+/** The waiting path, or null when there is none or it is too old. */
+export async function readPendingLink(): Promise<string | null> {
   try {
-    const raw = await AsyncStorage.getItem(PENDING_INVITE_KEY);
+    const raw = await AsyncStorage.getItem(PENDING_LINK_KEY);
     if (!raw) {
       return null;
     }
 
-    const invite = JSON.parse(raw) as PendingInvite;
-    const isExpired = Date.now() - invite.savedAt > PENDING_INVITE_MAX_AGE_MS;
-    return isExpired ? null : invite.token;
+    const link = JSON.parse(raw) as PendingLink;
+    return Date.now() > link.expiresAt ? null : link.path;
   } catch (error) {
-    logger.warn("Failed to read pending invite:", { error });
+    logger.warn("Failed to read pending link:", { error });
     return null;
   }
 }
 
-export async function clearPendingInvite(): Promise<void> {
+export async function clearPendingLink(): Promise<void> {
   try {
-    await AsyncStorage.removeItem(PENDING_INVITE_KEY);
+    await AsyncStorage.removeItem(PENDING_LINK_KEY);
   } catch (error) {
-    logger.warn("Failed to clear pending invite:", { error });
+    logger.warn("Failed to clear pending link:", { error });
   }
 }
