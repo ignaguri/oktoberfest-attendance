@@ -5,15 +5,17 @@ import Image from "next/image";
 import { CONTACT_EMAIL, INSTAGRAM_URL } from "@prostcounter/shared/constants";
 import { Link } from "next-view-transitions";
 
-import { ANDROID_PLAY_STORE_URL, IOS_APP_STORE_URL } from "@/lib/constants";
 import { useTranslation } from "@/lib/i18n/client";
 import { useMarketingLocale } from "@/lib/i18n/MarketingLocaleProvider";
 import { marketingUrl } from "@/lib/utils/marketingUrl";
 import AppLogo from "@/public/android-chrome-512x512.png";
 
+import { useDownloadStoreUrls } from "./useDownloadStoreUrls";
+
 export function MarketingFooter() {
   const { t } = useTranslation();
   const lang = useMarketingLocale();
+  const stores = useDownloadStoreUrls();
 
   const blogLinks = [
     { href: "/blog/oktoberfest-2026-guide", labelKey: "oktoberfestGuide" },
@@ -83,7 +85,7 @@ export function MarketingFooter() {
             <ul className="space-y-2">
               <li>
                 <a
-                  href={IOS_APP_STORE_URL}
+                  href={stores.ios}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-sm text-gray-600 hover:text-gray-900"
@@ -93,7 +95,7 @@ export function MarketingFooter() {
               </li>
               <li>
                 <a
-                  href={ANDROID_PLAY_STORE_URL}
+                  href={stores.android}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-sm text-gray-600 hover:text-gray-900"

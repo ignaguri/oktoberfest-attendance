@@ -4,12 +4,13 @@ import { motion } from "framer-motion";
 import { Beer, Download, Globe, Smartphone, Watch } from "lucide-react";
 import Image from "next/image";
 import { Link } from "next-view-transitions";
-import { useSyncExternalStore } from "react";
 
 import { Button } from "@/components/ui/button";
-import { getDownloadCampaign, storeUrls } from "@/lib/constants";
+import type { storeUrls } from "@/lib/constants";
 import { useTranslation } from "@/lib/i18n/client";
 import { cn } from "@/lib/utils";
+
+import { useDownloadStoreUrls } from "./useDownloadStoreUrls";
 
 // See LandingContent: an `opacity: 0` hidden state is serialized into the SSR
 // markup, blanking the page until hydration. Slide only, and let the
@@ -26,9 +27,6 @@ const stagger = {
     },
   },
 };
-
-const subscribeToNothing = () => () => {};
-const readCampaign = () => getDownloadCampaign(window.location.search);
 
 const getPlatforms = (stores: ReturnType<typeof storeUrls>) => [
   {
@@ -56,9 +54,7 @@ const getPlatforms = (stores: ReturnType<typeof storeUrls>) => [
 
 export function DownloadContent() {
   const { t } = useTranslation();
-  // Read in the browser, so the page itself can stay static
-  const campaign = useSyncExternalStore(subscribeToNothing, readCampaign, () => "website" as const);
-  const platforms = getPlatforms(storeUrls(campaign));
+  const platforms = getPlatforms(useDownloadStoreUrls());
 
   return (
     <div className="entrance-scope px-4 py-16 sm:px-6">
