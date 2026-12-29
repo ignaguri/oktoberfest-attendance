@@ -17,11 +17,18 @@ import {
 interface ConfirmAlertDialogProps {
   dialog: AlertDialogState;
   onClose: () => void;
+  /** Instead of Confirm or OK */
+  confirmLabel?: string;
   /** Render in its own native modal, for use on top of a React Native Modal. */
   useRNModal?: boolean;
 }
 
-export function ConfirmAlertDialog({ dialog, onClose, useRNModal }: ConfirmAlertDialogProps) {
+export function ConfirmAlertDialog({
+  dialog,
+  onClose,
+  confirmLabel,
+  useRNModal,
+}: ConfirmAlertDialogProps) {
   const { t } = useTranslation();
   const isDestructive = dialog.type === "destructive";
 
@@ -54,7 +61,8 @@ export function ConfirmAlertDialog({ dialog, onClose, useRNModal }: ConfirmAlert
                 className="flex-1"
               >
                 <ButtonText>
-                  {isDestructive ? t("common.buttons.confirm") : t("common.buttons.ok")}
+                  {confirmLabel ??
+                    (isDestructive ? t("common.buttons.confirm") : t("common.buttons.ok"))}
                 </ButtonText>
               </Button>
             </>
