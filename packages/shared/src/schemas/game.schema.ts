@@ -56,3 +56,60 @@ export const GroupGameLeaderboardResponseSchema = z.object({
   boards: z.record(GameBoardSchema, z.array(GameLeaderboardEntrySchema)),
 });
 export type GroupGameLeaderboardResponse = z.infer<typeof GroupGameLeaderboardResponseSchema>;
+
+/** The Biergarten Rush apps that can connect. Must match the check on game_connections.device. */
+export const GAME_DEVICES = ["iphone", "android", "mac"] as const;
+export const GameDeviceSchema = z.enum(GAME_DEVICES);
+export type GameDevice = z.infer<typeof GameDeviceSchema>;
+
+const HEX_256_BITS = /^[0-9a-f]{64}$/;
+
+/**
+ * POST /api/v1/game/connect-codes
+ */
+export const CreateGameConnectCodeSchema = z.object({
+  /** SHA-256 of the secret the game keeps */
+  challenge: z.string().regex(HEX_256_BITS),
+  device: GameDeviceSchema,
+});
+export type CreateGameConnectCodeInput = z.infer<typeof CreateGameConnectCodeSchema>;
+
+export const CreateGameConnectCodeResponseSchema = z.object({
+  code: z.string(),
+  /** Opens the game, which finishes connecting with the code in it */
+  returnUrl: z.url(),
+});
+export type CreateGameConnectCodeResponse = z.infer<typeof CreateGameConnectCodeResponseSchema>;
+
+/**
+ * GET /api/v1/game/connections
+ */
+export const GameConnectionSchema = z.object({
+  id: z.uuid(),
+  device: GameDeviceSchema,
+  createdAt: z.string(),
+  lastUsedAt: z.string(),
+});
+export type GameConnection = z.infer<typeof GameConnectionSchema>;
+
+export const GameConnectionsResponseSchema = z.object({
+  connections: z.array(GameConnectionSchema),
+});
+export type GameConnectionsResponse = z.infer<typeof GameConnectionsResponseSchema>;
+
+export const GameConnectionIdParamSchema = z.object({ id: z.uuid() });
+
+/**
+ * /api/game-app/*: what the game itself calls, with its key instead of a session
+ */
+export const ConnectGameSchema = z.object({
+  secret: z.string().regex(HEX_256_BITS),
+  code: z.string().min(1).max(16),
+});
+
+/** More than the game has boards and gardens */
+const MAX_SCORES_AT_ONCE = 20;
+
+export const SubmitGameScoresSchema = z.object({
+  scores: z.array(SubmitGameScoreSchema).min(1).max(MAX_SCORES_AT_ONCE),
+});

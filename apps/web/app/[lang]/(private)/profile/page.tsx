@@ -1,4 +1,5 @@
 import AccountForm from "./AccountForm";
+import { GameConnections } from "./GameConnections";
 import { WrappedArchive } from "./WrappedArchive";
 
 export default function ProfilePage() {
@@ -6,6 +7,7 @@ export default function ProfilePage() {
     <>
       <AccountForm />
       <WrappedArchive />
+      <GameConnections />
     </>
   );
 }

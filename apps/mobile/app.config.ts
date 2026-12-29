@@ -82,8 +82,18 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
           },
           {
             scheme: "https",
+            host: "prostcounter.fun",
+            pathPrefix: "/connect-game",
+          },
+          {
+            scheme: "https",
             host: "www.prostcounter.fun",
             pathPrefix: "/join-group",
+          },
+          {
+            scheme: "https",
+            host: "www.prostcounter.fun",
+            pathPrefix: "/connect-game",
           },
         ],
         category: ["BROWSABLE", "DEFAULT"],

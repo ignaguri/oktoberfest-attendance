@@ -19,6 +19,12 @@ import { SupabaseGameScoreRepository } from "../game-score.repository";
 
 const PERMISSION_DENIED = "42501";
 
+/** What the first test leaves behind */
+const PLAYER_ROWS = [
+  { board: "schicht", garden: "wiesn", points: 900 },
+  { board: "schicht", garden: "isar", points: 1200 },
+];
+
 const admin = createTestSupabaseAdmin();
 let player: TestUser;
 let mate: TestUser;
@@ -33,8 +39,9 @@ function repoAs(user: TestUser) {
 async function readPlayerRowsAs(user: TestUser) {
   const { data, error } = await createTestSupabaseWithAuth(user.token)
     .from("game_scores")
-    .select("board, points")
-    .eq("user_id", player.id);
+    .select("board, garden, points")
+    .eq("user_id", player.id)
+    .order("points");
   expect(error).toBeNull();
   return data;
 }
@@ -58,17 +65,18 @@ afterAll(async () => {
 
 // The tests build on each other: later ones read the score the first one saves.
 describe("game scores (Local DB)", () => {
-  it("keeps the highest score, with the garden of that run", async () => {
+  it("keeps the highest score of each garden and answers with the best one", async () => {
     const repo = repoAs(player);
     await repo.submit({ board: "schicht", garden: "wiesn", points: 900 });
     await repo.submit({ board: "schicht", garden: "isar", points: 1200 });
     await repo.submit({ board: "schicht", garden: "wiesn", points: 800 });
 
+    expect(await readPlayerRowsAs(player)).toEqual(PLAYER_ROWS);
     expect(await repo.getBests(player.id)).toEqual({ schicht: { garden: "isar", points: 1200 } });
   });
 
   it("shows a score to group mates, not to strangers or anon", async () => {
-    expect(await readPlayerRowsAs(mate)).toEqual([{ board: "schicht", points: 1200 }]);
+    expect(await readPlayerRowsAs(mate)).toEqual(PLAYER_ROWS);
     expect(await readPlayerRowsAs(stranger)).toEqual([]);
 
     const { error } = await createTestSupabaseAnon().from("game_scores").select("user_id");
@@ -83,7 +91,7 @@ describe("game scores (Local DB)", () => {
     expect(error?.code).toBe(PERMISSION_DENIED);
 
     await mateClient.from("game_scores").update({ points: 1 }).eq("user_id", player.id);
-    expect(await readPlayerRowsAs(player)).toEqual([{ board: "schicht", points: 1200 }]);
+    expect(await readPlayerRowsAs(player)).toEqual(PLAYER_ROWS);
   });
 
   it("lists only the group's players, best first", async () => {
@@ -98,6 +106,48 @@ describe("game scores (Local DB)", () => {
     ]);
     expect(boards.endlos).toEqual([]);
     expect(boards.woche).toEqual([]);
+  });
+
+  it("stops at twenty gardens, but still takes better scores in those", async () => {
+    const points = 10;
+    const gardens = Array.from({ length: 20 }, (_, index) => `x${String.fromCharCode(97 + index)}`);
+    const rows = gardens.map((garden) => ({
+      user_id: stranger.id,
+      board: "endlos",
+      garden,
+      points,
+    }));
+    const strangerClient = createTestSupabaseWithAuth(stranger.token);
+    expect((await strangerClient.from("game_scores").insert(rows)).error).toBeNull();
+
+    await expect(
+      repoAs(stranger).submit({ board: "endlos", garden: "onemore", points }),
+    ).rejects.toThrow("Too many gardens");
+    await repoAs(stranger).submit({ board: "endlos", garden: gardens[0], points: 20 });
+    expect((await repoAs(stranger).getBests(stranger.id)).endlos).toEqual({
+      garden: gardens[0],
+      points: 20,
+    });
+  });
+
+  it("stops at twenty gardens when several new ones arrive at once", async () => {
+    const letters = [..."abcdefghijklmnopqrs"]; // 19
+    const { error } = await admin.from("game_scores").insert(
+      letters.map((letter) => ({
+        user_id: stranger.id,
+        board: "woche",
+        garden: `x${letter}`,
+        points: 10,
+      })),
+    );
+    expect(error).toBeNull();
+
+    const saves = await Promise.allSettled(
+      ["one", "two", "three", "four", "five", "six"].map((garden) =>
+        repoAs(stranger).submit({ board: "woche", garden, points: 10 }),
+      ),
+    );
+    expect(saves.filter(({ status }) => status === "fulfilled")).toHaveLength(1);
   });
 
   it("ranks equal scores by who got there first", async () => {

@@ -62,6 +62,7 @@ export class QueryKeys {
 
   // Game queries
   static gameContext = () => ["game", "context"] as const;
+  static gameConnections = () => ["game", "connections"] as const;
   static groupGameLeaderboard = (groupId: string) => ["game", "group", groupId] as const;
   /** Prefix covering every group's game boards, for invalidation after a new best. */
   static groupGameLeaderboardAll = () => ["game", "group"] as const;

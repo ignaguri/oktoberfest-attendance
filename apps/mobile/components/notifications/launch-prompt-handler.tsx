@@ -12,12 +12,12 @@ import { Platform } from "react-native";
 import { useIsGameScreen } from "@/components/game/use-is-game-screen";
 import { NotificationPermissionPrompt } from "@/components/notifications/NotificationPermissionPrompt";
 import { useAuth } from "@/lib/auth/AuthContext";
-import { readPendingInvite } from "@/lib/groups/pending-invite";
 import { logger } from "@/lib/logger";
 import { hasAskedThisSession, markAskedThisSession } from "@/lib/notifications/ask-session";
 import { shouldShowLaunchPrompt } from "@/lib/notifications/launch-prompt";
 import { useNotificationContext } from "@/lib/notifications/NotificationContext";
 import { usePushRegistration } from "@/lib/notifications/usePushRegistration";
+import { isLinkScreen, readPendingLink } from "@/lib/pending-link";
 
 const SLOT_OWNER = "notification-launch";
 /** Lets the app settle after login. */
@@ -38,21 +38,22 @@ export function LaunchPromptHandler() {
   const track = useTrack();
   const canShowLaunchPopups = useCanShowLaunchPopups();
   const isGameScreen = useIsGameScreen();
-  const isJoinScreen = useSegments()[0] === "join-group";
+  const isOnLinkScreen = isLinkScreen(useSegments());
 
   const [isOpen, setIsOpen] = useState(false);
   const [launchFestival, setLaunchFestival] = useState<typeof currentFestival>(null);
   // The prompt's buttons and gluestack can each call onClose again, so only the
   // first answer may count.
   const isOpenRef = useRef(false);
-  // Someone who opened an invite gets the "your group" ask this session instead
-  const hasOpenedInviteRef = useRef(false);
+  // Someone who came by a link came for something else. After a group invite
+  // they get the "your group" ask instead
+  const hasOpenedLinkRef = useRef(false);
 
   useEffect(() => {
-    if (isJoinScreen) {
-      hasOpenedInviteRef.current = true;
+    if (isOnLinkScreen) {
+      hasOpenedLinkRef.current = true;
     }
-  }, [isJoinScreen]);
+  }, [isOnLinkScreen]);
 
   const isAllowedOnScreen = isAuthenticated && canShowLaunchPopups && !isGameScreen;
   // A festival picked later in the session waits for the next launch
@@ -79,9 +80,9 @@ export function LaunchPromptHandler() {
     }
 
     let isCancelled = false;
-    const openUnlessInvited = async () => {
-      const pendingInvite = await readPendingInvite();
-      if (isCancelled || pendingInvite || hasOpenedInviteRef.current || hasAskedThisSession()) {
+    const openUnlessLinked = async () => {
+      const pendingLink = await readPendingLink();
+      if (isCancelled || pendingLink || hasOpenedLinkRef.current || hasAskedThisSession()) {
         return;
       }
       if (claimLaunchPopupSlot(SLOT_OWNER)) {
@@ -89,7 +90,7 @@ export function LaunchPromptHandler() {
         setIsOpen(true);
       }
     };
-    const timerId = setTimeout(openUnlessInvited, PROMPT_DELAY_MS);
+    const timerId = setTimeout(openUnlessLinked, PROMPT_DELAY_MS);
 
     return () => {
       isCancelled = true;

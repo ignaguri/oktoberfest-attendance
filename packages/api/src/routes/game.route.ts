@@ -1,16 +1,25 @@
 import { createRoute, OpenAPIHono } from "@hono/zod-openapi";
 import {
+  CreateGameConnectCodeResponseSchema,
+  CreateGameConnectCodeSchema,
+  GameConnectionIdParamSchema,
+  GameConnectionsResponseSchema,
   GameContextResponseSchema,
   GroupGameLeaderboardResponseSchema,
   GroupIdParamSchema,
   SubmitGameScoreResponseSchema,
   SubmitGameScoreSchema,
 } from "@prostcounter/shared";
+import { gameReturnUrl } from "@prostcounter/shared/game";
 
 import { ApiErrorSchema } from "../lib/error-response";
 import type { AuthContext } from "../middleware/auth";
-import { ForbiddenError, NotFoundError } from "../middleware/error";
-import { SupabaseGameScoreRepository, SupabaseGroupRepository } from "../repositories/supabase";
+import { ConflictError, ForbiddenError, NotFoundError } from "../middleware/error";
+import {
+  SupabaseGameConnectionRepository,
+  SupabaseGameScoreRepository,
+  SupabaseGroupRepository,
+} from "../repositories/supabase";
 
 // Game scores never count as drinking: no evaluateAfterWrite in this file.
 const app = new OpenAPIHono<AuthContext>();
@@ -171,6 +180,96 @@ app.openapi(groupGameLeaderboardRoute, async (c) => {
   const boards = await gameScoreRepo.getForGroup(id);
 
   return c.json({ boards }, 200);
+});
+
+// POST /game/connect-codes - Say yes to connecting a Biergarten Rush app
+const createConnectCodeRoute = createRoute({
+  method: "post",
+  path: "/game/connect-codes",
+  tags: ["game"],
+  summary: "Allow a Biergarten Rush app to save scores to this account",
+  description: "Returns a one-time code, and the link that takes it back to the game",
+  request: {
+    body: { content: { "application/json": { schema: CreateGameConnectCodeSchema } } },
+  },
+  responses: {
+    200: {
+      description: "Code created",
+      content: { "application/json": { schema: CreateGameConnectCodeResponseSchema } },
+    },
+    400: {
+      description: "Not a link the game made",
+      content: { "application/json": { schema: ApiErrorSchema } },
+    },
+    401: {
+      description: "Unauthorized",
+      content: { "application/json": { schema: ApiErrorSchema } },
+    },
+    409: {
+      description: "The link is used up: someone else's, or too many wrong codes",
+      content: { "application/json": { schema: ApiErrorSchema } },
+    },
+  },
+  security: [{ bearerAuth: [] }],
+});
+
+app.openapi(createConnectCodeRoute, async (c) => {
+  const repo = new SupabaseGameConnectionRepository(c.var.supabase);
+  const code = await repo.createCode(c.req.valid("json"));
+  if (!code) {
+    throw new ConflictError("This link is used up");
+  }
+
+  return c.json({ code, returnUrl: gameReturnUrl(code) }, 200);
+});
+
+// GET /game/connections - The player's connected apps
+const listConnectionsRoute = createRoute({
+  method: "get",
+  path: "/game/connections",
+  tags: ["game"],
+  summary: "List the connected Biergarten Rush apps",
+  description: "Returns the player's connected games, the last used one first",
+  responses: {
+    200: {
+      description: "Connections retrieved successfully",
+      content: { "application/json": { schema: GameConnectionsResponseSchema } },
+    },
+    401: {
+      description: "Unauthorized",
+      content: { "application/json": { schema: ApiErrorSchema } },
+    },
+  },
+  security: [{ bearerAuth: [] }],
+});
+
+app.openapi(listConnectionsRoute, async (c) => {
+  const repo = new SupabaseGameConnectionRepository(c.var.supabase);
+  return c.json({ connections: await repo.list() }, 200);
+});
+
+// DELETE /game/connections/:id - Disconnect one
+const removeConnectionRoute = createRoute({
+  method: "delete",
+  path: "/game/connections/{id}",
+  tags: ["game"],
+  summary: "Disconnect a Biergarten Rush app",
+  description: "Its key stops working; the scores stay",
+  request: { params: GameConnectionIdParamSchema },
+  responses: {
+    204: { description: "Disconnected, or it already was" },
+    401: {
+      description: "Unauthorized",
+      content: { "application/json": { schema: ApiErrorSchema } },
+    },
+  },
+  security: [{ bearerAuth: [] }],
+});
+
+app.openapi(removeConnectionRoute, async (c) => {
+  const repo = new SupabaseGameConnectionRepository(c.var.supabase);
+  await repo.remove(c.req.valid("param").id);
+  return c.body(null, 204);
 });
 
 export default app;

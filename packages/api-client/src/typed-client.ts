@@ -40,6 +40,8 @@ import type {
   AttendanceByDate,
   CarryOverCandidatesResponse,
   Consumption,
+  CreateGameConnectCodeInput,
+  CreateGameConnectCodeResponse,
   CreateMessageResponse,
   CreateAdminFestivalInput,
   CreateAdminTentInput,
@@ -56,6 +58,7 @@ import type {
   FriendActionResponse,
   FriendRequestCountResponse,
   FriendshipStatusCheck,
+  GameConnectionsResponse,
   GameContextResponse,
   GetAchievementLeaderboardResponse,
   GetAchievementsWithProgressResponse,
@@ -616,6 +619,43 @@ export function createTypedApiClient(config: ApiClientConfig) {
           await extractApiError(response, "Failed to submit game score");
         }
         return parseJsonResponse<SubmitGameScoreResponse>(response);
+      },
+
+      async createConnectCode(
+        data: CreateGameConnectCodeInput,
+      ): Promise<CreateGameConnectCodeResponse> {
+        const headers = await getAuthHeaders();
+        const response = await fetchWithLogging("POST", `${baseUrl}/v1/game/connect-codes`, {
+          method: "POST",
+          headers,
+          body: JSON.stringify(data),
+        });
+        if (!response.ok) {
+          await extractApiError(response, "Failed to connect the game");
+        }
+        return parseJsonResponse<CreateGameConnectCodeResponse>(response);
+      },
+
+      async connections(): Promise<GameConnectionsResponse> {
+        const headers = await getAuthHeaders();
+        const response = await fetchWithLogging("GET", `${baseUrl}/v1/game/connections`, {
+          headers,
+        });
+        if (!response.ok) {
+          await extractApiError(response, "Failed to fetch connected games");
+        }
+        return parseJsonResponse<GameConnectionsResponse>(response);
+      },
+
+      async removeConnection(id: string): Promise<void> {
+        const headers = await getAuthHeaders();
+        const response = await fetchWithLogging("DELETE", `${baseUrl}/v1/game/connections/${id}`, {
+          method: "DELETE",
+          headers,
+        });
+        if (!response.ok) {
+          await extractApiError(response, "Failed to disconnect the game");
+        }
       },
     },
 

@@ -57,6 +57,23 @@ describe("Game Routes - Unit Tests", () => {
     expect(mockSupabase.rpc).not.toHaveBeenCalled();
   });
 
+  it("answers a yes with a code and the way back to the game, or 409", async () => {
+    const request = () =>
+      createAuthRequest("/game/connect-codes", {
+        method: "POST",
+        body: JSON.stringify({ challenge: "0f".repeat(32), device: "mac" }),
+      });
+
+    vi.mocked(mockSupabase.rpc).mockResolvedValueOnce({ data: "K7PQ4", error: null } as never);
+    const res = await app.request(request());
+    expect(await res.json()).toEqual({
+      code: "K7PQ4",
+      returnUrl: "https://biergarten-rush.vercel.app/connected/K7PQ4",
+    });
+
+    expect((await app.request(request())).status).toBe(409);
+  });
+
   it("answers 403 for a group the user isn't in", async () => {
     vi.mocked(mockSupabase.from)
       .mockReturnValueOnce(

@@ -4,6 +4,7 @@ import { ChevronRight, Gamepad2 } from "lucide-react-native";
 
 import { GameBestsRow } from "@/components/game/game-bests-row";
 import { useMyGameBests } from "@/components/game/use-my-game-bests";
+import { GameConnections } from "@/components/profile/game-connections";
 import { Card } from "@/components/ui/card";
 import { Pressable } from "@/components/ui/pressable";
 import { Text } from "@/components/ui/text";
@@ -37,6 +38,7 @@ export function GameSection() {
           <GameBestsRow bests={bests} />
         </View>
       )}
+      <GameConnections />
     </Card>
   );
 }

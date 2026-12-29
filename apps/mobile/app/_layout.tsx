@@ -10,6 +10,7 @@ import { UnlockQueueProvider } from "@prostcounter/shared/hooks";
 import { I18nextProvider } from "@prostcounter/shared/i18n";
 import { i18n } from "@prostcounter/shared/i18n";
 import {
+  type Href,
   Stack,
   useGlobalSearchParams,
   usePathname,
@@ -64,12 +65,6 @@ import {
 } from "@/lib/database/background-sync";
 import { OfflineDataProvider } from "@/lib/database/offline-provider";
 import { mobileFestivalStorage } from "@/lib/festival-storage";
-import {
-  clearPendingInvite,
-  getInviteTokenFromRoute,
-  readPendingInvite,
-  savePendingInvite,
-} from "@/lib/groups/pending-invite";
 import { initMobileI18n } from "@/lib/i18n";
 import { LiveActivityController } from "@/lib/live-activity/LiveActivityController";
 import { LocationProvider } from "@/lib/location";
@@ -87,6 +82,12 @@ import {
 import { NovuProviderWrapper } from "@/lib/notifications/NovuProvider";
 import { shouldSyncPushRegistration } from "@/lib/notifications/push-registration-rules";
 import { usePushRegistration } from "@/lib/notifications/usePushRegistration";
+import {
+  clearPendingLink,
+  getPendingPathFromRoute,
+  readPendingLink,
+  savePendingLink,
+} from "@/lib/pending-link";
 import { QuickAttendanceProvider } from "@/lib/quick-attendance";
 import { TutorialProvider } from "@/lib/tutorial";
 import { useWatchStatus } from "@/lib/watch/useWatchStatus";
@@ -117,9 +118,9 @@ function NavigationGuard({ children }: { children: React.ReactNode }) {
   const { isAuthenticated, isLoading } = useAuth();
   const segments = useSegments();
   const router = useRouter();
-  const inviteToken = getInviteTokenFromRoute(
+  const pendingPath = getPendingPathFromRoute(
     segments,
-    useGlobalSearchParams<{ token?: string }>(),
+    useGlobalSearchParams<{ token?: string; c?: string; on?: string }>(),
   );
 
   useEffect(() => {
@@ -128,15 +129,15 @@ function NavigationGuard({ children }: { children: React.ReactNode }) {
     const inAuthGroup = segments[0] === "(auth)";
 
     if (!isAuthenticated && !inAuthGroup) {
-      if (inviteToken) {
-        savePendingInvite(inviteToken);
+      if (pendingPath) {
+        savePendingLink(pendingPath);
       }
       router.replace("/(auth)/sign-in");
     } else if (isAuthenticated && inAuthGroup) {
       // @ts-ignore - Root route "/" works at runtime but isn't in typed routes with NativeTabs
       router.replace("/");
     }
-  }, [isAuthenticated, isLoading, segments, router, inviteToken]);
+  }, [isAuthenticated, isLoading, segments, router, pendingPath]);
 
   return <>{children}</>;
 }
@@ -167,8 +168,8 @@ function NotificationResponseHandler() {
   return null;
 }
 
-// Opens a group invite again that NavigationGuard had to send to sign-in
-function PendingInviteHandler() {
+// Opens a link again that NavigationGuard had to send to sign-in
+function PendingLinkHandler() {
   const canNavigate = useCanNavigateAfterLaunch();
   const router = useRouter();
 
@@ -179,15 +180,15 @@ function PendingInviteHandler() {
 
     // The router can move once more right after sign-in; the next run takes over
     let isCancelled = false;
-    const openPendingInvite = async () => {
-      const token = await readPendingInvite();
-      if (!token || isCancelled) {
+    const openPendingLink = async () => {
+      const path = await readPendingLink();
+      if (!path || isCancelled) {
         return;
       }
-      clearPendingInvite();
-      router.push(`/join-group/${encodeURIComponent(token)}`);
+      clearPendingLink();
+      router.push(path as Href);
     };
-    openPendingInvite();
+    openPendingLink();
 
     return () => {
       isCancelled = true;
@@ -461,7 +462,7 @@ export default function RootLayout() {
                                           <BackgroundSyncHandler />
                                           <SentryUserContextHandler />
                                           <NotificationResponseHandler />
-                                          <PendingInviteHandler />
+                                          <PendingLinkHandler />
                                           <WatchBridge />
                                           <LiveActivityController />
                                           <NovuAutoSubscriber />
@@ -546,6 +547,13 @@ export default function RootLayout() {
                                               />
                                               <Stack.Screen
                                                 name="join-group/[token]"
+                                                options={{
+                                                  headerShown: false,
+                                                  presentation: "fullScreenModal",
+                                                }}
+                                              />
+                                              <Stack.Screen
+                                                name="connect-game"
                                                 options={{
                                                   headerShown: false,
                                                   presentation: "fullScreenModal",

@@ -3774,6 +3774,7 @@
     "DAY_PLAN_DATE_IN_PAST": "You can only plan today or later.",
     "DAY_PLAN_DATE_MISMATCH": "The reservation time has to be on the selected day.",
     "DAY_PLAN_INVALID_COMPANION": "You can only go with your friends, group-mates and groups.",
+    "GAME_CODE_EXPIRED": "This code doesn't work anymore. Start again in the game.",
     "PHOTO_NOT_FOUND": "Photo not found.",
     "PHOTO_UPLOAD_FAILED": "Failed to upload photo.",
     "INVALID_FILE_TYPE": "Invalid file type.",
@@ -4369,6 +4370,30 @@
       "title": "Like it?",
       "body": "The app also works offline.",
       "dismiss": "Not now"
+    },
+    "connect": {
+      "title": "Connect Biergarten Rush?",
+      "body": "It can see your username and your game scores, and save new ones. Nothing else.",
+      "signedInAs": "Signed in as {{name}}",
+      "connect": "Connect",
+      "notNow": "Not now",
+      "signIn": "Sign in to connect",
+      "broken": "This link doesn't work anymore. Start again in the game.",
+      "failed": "That didn't work. Please try again.",
+      "done": "Almost done",
+      "doneBody": "Go back to the game. If it asks for a code, type this one:",
+      "openGame": "Open the game"
+    },
+    "connections": {
+      "title": "Connected apps",
+      "iphone": "iPhone",
+      "android": "Android",
+      "mac": "Mac",
+      "lastUsed": "Last used {{date}}",
+      "remove": "Disconnect",
+      "confirmTitle": "Disconnect this game?",
+      "confirmBody": "The game on that device stops saving to your account. Your scores stay.",
+      "removeFailed": "Couldn't disconnect the game. Please try again."
     }
   }
 }
