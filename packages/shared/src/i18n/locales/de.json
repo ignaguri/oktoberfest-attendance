@@ -3516,6 +3516,7 @@
         "instagram": "Instagram",
         "app_store": "Im App-Store",
         "web_search": "Websuche",
+        "game": "Biergarten Rush",
         "other": "Anders"
       },
       "optionHint": "Schickt diese Antwort und schließt die Karte",
@@ -4598,6 +4599,13 @@
     "loadFailed": "Das Spiel konnte nicht geladen werden. Prüfe deine Verbindung.",
     "frameTitle": "Das Spiel Biergarten Rush",
     "close": "Spiel schließen",
-    "saveFailed": "Dein Ergebnis konnte nicht gespeichert werden."
+    "saveFailed": "Dein Ergebnis konnte nicht gespeichert werden.",
+    "getApp": "App holen",
+    "getAppHint": "Öffnet die Seite des Spiels im App-Store",
+    "appPrompt": {
+      "title": "Gefällt's dir?",
+      "body": "Die App funktioniert auch offline.",
+      "dismiss": "Nicht jetzt"
+    }
   }
 }

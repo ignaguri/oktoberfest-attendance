@@ -33,6 +33,7 @@ export const TRACKED_PROMPTS = [
   "festival_alert",
   "invite_card",
   "signup_source",
+  "game_app",
 ] as const;
 export type TrackedPrompt = (typeof TRACKED_PROMPTS)[number];
 
@@ -45,6 +46,7 @@ export const SIGNUP_SOURCES = [
   "instagram",
   "app_store",
   "web_search",
+  "game",
   "other",
 ] as const;
 export type SignupSource = (typeof SIGNUP_SOURCES)[number];

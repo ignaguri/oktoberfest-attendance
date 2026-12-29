@@ -57,7 +57,7 @@ export function MarketingLanguageSelector() {
       const newUrl = getLocalizedUrl(pathname, lang);
       if (newUrl && newUrl !== pathname) {
         // A full load: the router still holds app pages prefetched in the old language
-        window.location.assign(newUrl);
+        window.location.assign(`${newUrl}${window.location.search}`);
       }
     },
     [pathname],

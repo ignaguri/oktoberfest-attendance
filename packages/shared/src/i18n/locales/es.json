@@ -3339,6 +3339,7 @@
         "instagram": "Instagram",
         "app_store": "En la tienda de apps",
         "web_search": "Buscando en la web",
+        "game": "Biergarten Rush",
         "other": "Otra forma"
       },
       "optionHint": "Envía esta respuesta y cierra la tarjeta",
@@ -4421,6 +4422,13 @@
     "loadFailed": "No pudimos cargar el juego. Revisá tu conexión.",
     "frameTitle": "El juego Biergarten Rush",
     "close": "Cerrar el juego",
-    "saveFailed": "No pudimos guardar tu puntaje."
+    "saveFailed": "No pudimos guardar tu puntaje.",
+    "getApp": "Bajar la app",
+    "getAppHint": "Abre la página del juego en la tienda de apps",
+    "appPrompt": {
+      "title": "¿Te gustó?",
+      "body": "La app también funciona sin conexión.",
+      "dismiss": "Ahora no"
+    }
   }
 }

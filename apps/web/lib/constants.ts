@@ -14,9 +14,13 @@ export const NON_DEFAULT_LOCALES: SupportedLanguage[] = ["de", "es"];
 
 /**
  * Store links with a campaign, shown in App Store Connect and Play Console.
- * Only two: Apple hides a campaign with fewer than 5 first-time downloads.
+ * Keep them few: Apple hides a campaign with fewer than 5 first-time downloads.
+ * "game" is everyone who comes from Biergarten Rush.
  */
-export function storeUrls(campaign: "website" | "invite"): { ios: string; android: string } {
+export function storeUrls(campaign: "website" | "invite" | "game"): {
+  ios: string;
+  android: string;
+} {
   const referrer = encodeURIComponent(
     `utm_source=prostcounter&utm_medium=referral&utm_campaign=${campaign}`,
   );
@@ -28,10 +32,12 @@ export function storeUrls(campaign: "website" | "invite"): { ios: string; androi
 
 export const { ios: IOS_APP_STORE_URL, android: ANDROID_PLAY_STORE_URL } = storeUrls("website");
 
+/** The game's menu links to /download with `?ref=biergarten-rush`. */
+const GAME_REF = "biergarten-rush";
+
+export function getDownloadCampaign(search: string): "website" | "game" {
+  return new URLSearchParams(search).get("ref") === GAME_REF ? "game" : "website";
+}
+
 /** The app's own link scheme, `scheme` in apps/mobile/app.config.ts */
 export const APP_URL_SCHEME = "prostcounter";
-
-/** Biergarten Rush in the stores. Null until each app is out: the game's page then says "coming soon". */
-export const GAME_IOS_URL: string | null =
-  "https://apps.apple.com/app/biergarten-rush/id6851695538";
-export const GAME_ANDROID_URL: string | null = null;
