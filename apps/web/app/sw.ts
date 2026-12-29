@@ -2,7 +2,7 @@ import { defaultCache } from "@serwist/turbopack/worker";
 import type { RuntimeCaching } from "serwist";
 import type { PrecacheEntry, SerwistGlobalConfig } from "serwist";
 import { Serwist } from "serwist";
-import { CacheFirst, NetworkFirst, StaleWhileRevalidate } from "serwist";
+import { CacheFirst, NetworkFirst, NetworkOnly, StaleWhileRevalidate } from "serwist";
 
 import { swLogger } from "@/lib/sw-logger";
 
@@ -65,6 +65,12 @@ const customRuntimeCaching: RuntimeCaching[] = [
     handler: new CacheFirst({
       cacheName: "supabase-storage",
     }),
+  },
+  // Connected games - never cached: the next person to log in here could see them.
+  // Without this rule, defaultCache would cache them too.
+  {
+    matcher: ({ url }) => url.pathname === "/api/v1/game/connections",
+    handler: new NetworkOnly(),
   },
   // API routes - Network First for fresh data
   {
