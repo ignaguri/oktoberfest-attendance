@@ -8,6 +8,8 @@ export * from "./feedback.repository";
 export * from "./festival.repository";
 export * from "./friend.repository";
 export * from "./friends-went.repository";
+export * from "./game-app.repository";
+export * from "./game-connection.repository";
 export * from "./game-score.repository";
 export * from "./group-invitation.repository";
 export * from "./group-join-request.repository";

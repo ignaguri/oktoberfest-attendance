@@ -23,6 +23,7 @@ import festivalRoute from "./routes/festival.route";
 import friendRoute from "./routes/friend.route";
 import friendsWentRoute from "./routes/friends-went.route";
 import gameRoute from "./routes/game.route";
+import gameAppRoute from "./routes/game-app.route";
 import groupRoute from "./routes/group.route";
 import groupInvitationRoute from "./routes/group-invitation.route";
 import groupJoinRequestRoute from "./routes/group-join-request.route";
@@ -64,6 +65,9 @@ app.get("/app-version", (c) => {
 
 // Public: images of Wrapped share links, fetched by link previews and the teaser page.
 app.route("/public", publicWrappedShareRoute);
+
+// The Biergarten Rush apps, with a key of their own instead of a session.
+app.route("/game-app", gameAppRoute);
 
 // Mount API v1 routes with authentication
 const apiV1 = new OpenAPIHono();

@@ -1,9 +1,7 @@
-import type { Database } from "@prostcounter/db";
 import {
   SUPPORTED_LANGUAGES,
   type SupportedLanguage,
 } from "@prostcounter/shared/i18n/core";
-import { createClient } from "@supabase/supabase-js";
 import { Hono } from "hono";
 
 import { NotFoundError } from "../middleware/error";
@@ -14,6 +12,7 @@ import {
   SHARE_IMAGE_VARIANTS,
   type ShareImageVariant,
 } from "../share-cards/render";
+import { createAnonClient } from "../utils/anon-client";
 
 const app = new Hono();
 
@@ -26,17 +25,6 @@ const app = new Hono();
  */
 const BROWSER_CACHE = "public, max-age=3600";
 const CDN_CACHE = "max-age=31536000";
-
-function publicShareRepository(): SupabaseWrappedShareRepository {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-  if (!url || !key) {
-    throw new Error("Supabase credentials not configured");
-  }
-  return new SupabaseWrappedShareRepository(
-    createClient<Database>(url, key, { auth: { persistSession: false } }),
-  );
-}
 
 // GET /public/wrapped-shares/:token/:variant - a live link's image, no auth
 app.get("/wrapped-shares/:token/:variant", async (c) => {
@@ -53,7 +41,8 @@ app.get("/wrapped-shares/:token/:variant", async (c) => {
   if (new URL(c.req.url).search !== `?lang=${lang}&v=${hash}`) {
     throw new NotFoundError("Unknown share image");
   }
-  const share = await publicShareRepository().getPublic(c.req.param("token"));
+  const repo = new SupabaseWrappedShareRepository(createAnonClient());
+  const share = await repo.getPublic(c.req.param("token"));
   if (!share) {
     throw new NotFoundError("This Wrapped isn't shared anymore");
   }

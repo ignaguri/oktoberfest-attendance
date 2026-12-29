@@ -11,6 +11,7 @@ import {
   createTestSupabaseAnon,
   createTestSupabaseWithAuth,
 } from "../../../__tests__/helpers/test-supabase";
+import { SupabaseGameConnectionRepository } from "../game-connection.repository";
 
 const PERMISSION_DENIED = "42501";
 const CODE = /^[A-HJ-NP-Z2-9]{5}$/;
@@ -83,9 +84,8 @@ describe("game connections (Local DB)", () => {
     const code = await sayYes(player, secret);
     expect(code).toMatch(CODE);
 
-    const { status, game_key: key, user_id: userId } = await connect(secret, code);
-    expect(status).toBe("ok");
-    expect(userId).toBe(player.id);
+    const { game_key: key, ...account } = await connect(secret, code);
+    expect(account).toMatchObject({ status: "ok", user_id: player.id, scores: [] });
 
     expect(await submit(key, 900)).toBe(true);
     expect(await submit(key, 700)).toBe(true);
@@ -111,7 +111,8 @@ describe("game connections (Local DB)", () => {
     for (let index = 0; index < MAX_WRONG_TRIES; index++) {
       expect((await connect(secret, WRONG_CODE)).status).toBe("wrong");
     }
-    expect((await connect(secret, await sayYes(player, secret))).status).toBe("gone");
+    expect((await connect(secret, WRONG_CODE)).status).toBe("gone");
+    expect(await sayYes(player, secret)).toBeNull();
   });
 
   it("refuses an old code and one for another secret", async () => {
@@ -174,10 +175,12 @@ describe("game connections (Local DB)", () => {
 
   it("ends when the player removes it or the account goes", async () => {
     const removed = await connectedKey(player);
-    await createTestSupabaseWithAuth(player.token)
-      .from("game_connections")
-      .delete()
-      .eq("user_id", player.id);
+    const connections = new SupabaseGameConnectionRepository(
+      createTestSupabaseWithAuth(player.token),
+    );
+    const [lastUsed, ...others] = await connections.list();
+    await connections.remove(lastUsed.id);
+    expect(await connections.list()).toEqual(others);
     expect(await readScores(removed)).toEqual([]);
 
     const leaver = await createTestUser("connect-leaver");

@@ -70,7 +70,14 @@ export {
 export { useGlobalLeaderboard, useGroupLeaderboard, useWinningCriterias } from "./useLeaderboard";
 
 // Game hooks
-export { useGameContext, useGroupGameLeaderboard, useSubmitGameScore } from "./useGame";
+export {
+  useCreateGameConnectCode,
+  useGameConnections,
+  useGameContext,
+  useGroupGameLeaderboard,
+  useRemoveGameConnection,
+  useSubmitGameScore,
+} from "./useGame";
 
 // Achievement hooks
 export {

@@ -4011,6 +4011,7 @@
     "DAY_PLAN_DATE_IN_PAST": "Du kannst nur ab heute planen.",
     "DAY_PLAN_DATE_MISMATCH": "Die Reservierungszeit muss am ausgewählten Tag liegen.",
     "DAY_PLAN_INVALID_COMPANION": "Du kannst nur Freunde, Gruppenmitglieder und deine Gruppen mitnehmen.",
+    "GAME_CODE_EXPIRED": "Dieser Code funktioniert nicht mehr. Starte im Spiel noch einmal.",
     "PHOTO_NOT_FOUND": "Foto nicht gefunden.",
     "PHOTO_UPLOAD_FAILED": "Hochladen des Fotos fehlgeschlagen.",
     "INVALID_FILE_TYPE": "Ungültiger Dateityp.",
