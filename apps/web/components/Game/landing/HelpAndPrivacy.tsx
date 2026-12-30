@@ -64,6 +64,10 @@ export function HelpAndPrivacy() {
             your game scores. It can&apos;t see your drinks, photos, groups or email address.
           </p>
           <p className="mt-4">
+            ProstCounter also saves which kind of device you connected, and when it was connected
+            and last used, until you disconnect it.
+          </p>
+          <p className="mt-4">
             You can disconnect in the game&apos;s Settings or in your ProstCounter profile. Scores
             saved by then stay there until you delete the account or ask us to delete them. The{" "}
             <Link href="/privacy" className={LINK_CLASS}>

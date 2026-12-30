@@ -6,7 +6,7 @@ export default function PrivacyPolicy() {
       <div className="prose prose-lg max-w-none space-y-6">
         <p className="mb-8 text-sm text-gray-600">
           <strong>Last updated:</strong>{" "}
-          {new Date("2026-12-28").toLocaleDateString("en-US", {
+          {new Date("2026-12-30").toLocaleDateString("en-US", {
             year: "numeric",
             month: "long",
             day: "numeric",
@@ -48,7 +48,14 @@ export default function PrivacyPolicy() {
             <li>Beer consumption records and attendance data</li>
             <li>Photos you choose to upload related to your festival attendance</li>
             <li>Group memberships and competition participation</li>
-            <li>Your best scores in Biergarten Rush, if you play it while signed in</li>
+            <li>
+              Your best scores in Biergarten Rush, if you play it while signed in or connect its
+              apps
+            </li>
+            <li>
+              Which kind of device you connected Biergarten Rush on, and when it was connected and
+              last used, until you disconnect it
+            </li>
             <li>How you found ProstCounter, if you answer that question</li>
           </ul>
 
